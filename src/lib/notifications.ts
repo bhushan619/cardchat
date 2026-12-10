@@ -28,6 +28,7 @@ export interface AppNotification {
   conversionGoal?: "none" | "registration" | "first_trade" | "order_success";
   conversionCount?: number;
   audienceMode?: "tags" | "aliases";
+  audienceFilters?: import("@/lib/audienceFilters").AudienceFilters;
   trigger: NotificationTrigger;
   messageType: NotificationMessageType;
   platforms: ("android" | "ios")[];

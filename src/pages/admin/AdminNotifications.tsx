@@ -58,6 +58,8 @@ import {
   notificationStatus,
   saveNotifications,
 } from "@/lib/notifications";
+import { AudienceFiltersEditor } from "@/components/admin/AudienceFiltersEditor";
+import { audienceFilterError } from "@/lib/audienceFilters";
 import { compareVersion, isValidSemver } from "@/lib/popups";
 
 type Mode = "add" | "edit" | "copy";
@@ -242,6 +244,8 @@ export default function AdminNotifications() {
     if (f.notificationType === "manual" && f.sendType === "scheduled" && !f.sendAt) e.sendAt = "Pick a send date & time";
     if (f.audience === "specified" && (f.audienceMode === "tags" ? !f.tagIds?.length : !f.recipients.length))
       e.recipients = f.audienceMode === "tags" ? "Select at least one customer tag" : "Upload at least one customer alias";
+    const filterError = audienceFilterError(f.audienceFilters);
+    if (filterError) e.audienceFilters = filterError;
     const ruleError = campaignRuleError(f);
     if (ruleError) e.rule = ruleError;
     if (f.remark.length > 1000) e.remark = "Max 1000 characters";
@@ -805,6 +809,13 @@ export default function AdminNotifications() {
               {errors.recipients && (
                 <p className="text-xs text-destructive">{errors.recipients}</p>
               )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Customer Filters</Label>
+              <p className="text-xs text-muted-foreground">Optional. Narrow the audience by registration time, transaction amount and last active time.</p>
+              <AudienceFiltersEditor value={form.audienceFilters} onChange={(audienceFilters) => setForm((c) => ({ ...c, audienceFilters }))} />
+              {errors.audienceFilters && <p className="text-xs text-destructive">{errors.audienceFilters}</p>}
             </div>
 
             <div className="flex items-center gap-2 text-sm">
