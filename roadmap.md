@@ -6,6 +6,7 @@
 ## Website announcement
 - [x] Add a themed notification banner above the website navigation; verify display and dismissal.
 - [x] Show the shared banner above admin pages, including Settings, without inheriting website dismissal; verify visibility and dismissal.
+- [x] Keep the maintenance banner admin-panel only, remove the Settings "Show on" selector, and verify the website no longer shows it.
 
 ## Admin filters and customer-list targeting
 - [x] Add order source, customer agent and customer tag filters with tests.

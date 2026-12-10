@@ -1,6 +1,6 @@
 # CardChat — Product Requirements Document (PRD)
 
-**Version:** 6.13
+**Version:** 6.14
 **Date:** December 10, 2026
 **Status:** Interactive Prototype (Frontend Only — Mock Data)  
 **Platform:** React 18 + Vite + Tailwind CSS + TypeScript  
@@ -9,6 +9,12 @@
 ---
 
 ## Table of Contents
+
+### v6.14 — Maintenance banner limited to the admin panel
+
+- Settings adds a **Maintenance banner** card with a **Banner message** box (200 characters) and **Save Banner**; the earlier **Show on** page selector was removed, so the banner is no longer configurable per page.
+- The banner renders as a slim amber strip above every admin page, including Settings, with the message, a megaphone icon and a dismiss button; dismissing it is remembered for the current browser session only.
+- The public website (Landing) no longer shows the banner. Leaving the message empty hides it everywhere; the copy is stored in `cardchat_maintenance_banner` in sessionStorage and applies immediately to open admin pages.
 
 ### v6.13 — Admin filters and customer-list targeting
 
@@ -1206,6 +1212,12 @@ Two-section management page:
 - **Message textarea** (`cc_customer_introduction_message`) holds the copy and is saved with **Save Message**; it becomes read-only while the switch is off, with a note explaining editing is paused.
 - The saved text is retained while disabled and restored when the switch is turned back on; the setting survives navigation within the session.
 - Prototype only: toggling stores the preference and does not automatically send anything to customers.
+
+#### Maintenance Banner (v6.14)
+- **Banner message** textarea (max 200 characters, live character count) with **Save Banner**, enabled only when the text has changed.
+- The saved message renders at the top of **every admin page** as a slim amber strip with a megaphone icon, the message and a dismiss button; dismissal is remembered for the current browser session (`cardchat_admin_announcement_dismissed`).
+- **Show on** page selection no longer exists — the banner is admin-panel only, and the public website no longer displays it.
+- An empty message hides the banner. Copy is stored in `cardchat_maintenance_banner` (sessionStorage) and applies immediately to open admin pages.
 
 #### Withdrawal Kill Switch (v5.2)
 

@@ -1,5 +1,5 @@
 # Project architecture
-- Render the shared website announcement in AdminLayout as well as Landing, with separate session dismissal keys so dismissing the website notice does not hide the admin notice.
+- Render the maintenance banner only in AdminLayout, driven by the message-only maintenanceBanner store; the website no longer shows it and there is no per-page selector.
 - Identify sign-in-help guests by explicit conversation origin in the shared session-scoped guestSupport store; customer support messages and App Messages consume the same threads so badges never rely on email guesses.
 
 - Compare buyer quotes with the created order's CNY rate through cardRateWarning, snapshotting its points conversion rate so later form edits cannot change the warning.

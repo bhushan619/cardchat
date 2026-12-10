@@ -1,5 +1,4 @@
 import Logo from "@/components/Logo";
-import WebsiteNotificationBanner from "@/components/WebsiteNotificationBanner";
 import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Shield, Zap, HeadphonesIcon, TrendingUp, Gift, Trophy, Calculator, Star, ArrowRight, CheckCircle2, Smartphone, Twitter, Instagram, Facebook, Linkedin, Youtube, Quote, Users, Target, Sparkles } from "lucide-react";
@@ -49,8 +48,6 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <WebsiteNotificationBanner />
-
       {/* Nav */}
       <nav className="sticky top-0 z-40 backdrop-blur-lg bg-background/70 border-b border-border/50">
         <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
