@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { Megaphone, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BannerPage, shouldShowBanner, useBannerConfig } from "@/lib/maintenanceBanner";
 
 const DISMISS_KEY = "cardchat_website_announcement_dismissed";
 
-export default function WebsiteNotificationBanner({ dismissalKey = DISMISS_KEY }: { dismissalKey?: string }) {
+export default function WebsiteNotificationBanner({ dismissalKey = DISMISS_KEY, page = "website" }: { dismissalKey?: string; page?: BannerPage }) {
+  const config = useBannerConfig();
   const [visible, setVisible] = useState(
     () => sessionStorage.getItem(dismissalKey) !== "true",
   );
 
-  if (!visible) return null;
+  if (!visible || !shouldShowBanner(config, page)) return null;
 
   const dismiss = () => {
     sessionStorage.setItem(dismissalKey, "true");
@@ -26,8 +28,7 @@ export default function WebsiteNotificationBanner({ dismissalKey = DISMISS_KEY }
           <Megaphone className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
         </span>
         <p className="flex-1 text-xs leading-5 text-foreground/80 sm:text-center sm:text-sm">
-          The agent is not set for guest users. Please set it in the{" "}
-          <span className="font-semibold text-foreground">'Settings'</span> page.
+          {config.message}
         </p>
         <Button
           type="button"

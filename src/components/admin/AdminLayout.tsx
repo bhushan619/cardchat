@@ -239,7 +239,7 @@ export default function AdminLayout({ children, topRight }: { children: ReactNod
 
   return (
     <div className="flex h-screen flex-col">
-      <WebsiteNotificationBanner dismissalKey="cardchat_admin_announcement_dismissed" />
+      <WebsiteNotificationBanner dismissalKey="cardchat_admin_announcement_dismissed" page="admin" />
       <div className="relative flex min-h-0 flex-1">
       {/* Sidebar */}
       <aside id="admin-menu" hidden={menuHidden} className={`w-60 bg-sidebar text-sidebar-foreground flex-col shrink-0 ${menuHidden ? "hidden" : "flex"}`}>

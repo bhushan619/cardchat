@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Lock, MessageCircle, Save } from "lucide-react";
 import AdminLayout from "@/components/admin/AdminLayout";
+import MaintenanceBannerSettings from "@/components/admin/MaintenanceBannerSettings";
 import WelcomeMessageSettings from "@/components/admin/WelcomeMessageSettings";
 import { useAdminRole } from "@/contexts/AdminRoleContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -43,6 +44,8 @@ export default function AdminApiConfig() {
             <h1 className="font-heading text-2xl font-bold">Settings</h1>
             <p className="mt-1 text-sm text-muted-foreground">Super Admin only · Platform configuration</p>
           </div>
+
+          <MaintenanceBannerSettings />
 
           <WelcomeMessageSettings />
 
