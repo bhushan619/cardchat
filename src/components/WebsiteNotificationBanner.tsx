@@ -25,8 +25,8 @@ export default function WebsiteNotificationBanner() {
           <Megaphone className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
         </span>
         <p className="flex-1 text-xs leading-5 text-foreground/80 sm:text-center sm:text-sm">
-          <span className="font-semibold text-foreground">Scheduled maintenance:</span>{" "}
-          12-Dec-2026, 02:00–02:30 (UTC+4). Some services may be briefly unavailable.
+          The agent is not set for guest users. Please set it in the{" "}
+          <span className="font-semibold text-foreground">'Settings'</span> page.
         </p>
         <button
           type="button"
