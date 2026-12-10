@@ -1,7 +1,7 @@
 # CardChat — Product Requirements Document (PRD)
 
-**Version:** 6.12  
-**Date:** October 29, 2026
+**Version:** 6.13
+**Date:** December 10, 2026
 **Status:** Interactive Prototype (Frontend Only — Mock Data)  
 **Platform:** React 18 + Vite + Tailwind CSS + TypeScript  
 **Live Preview:** https://cardchat.lovable.app
@@ -9,6 +9,14 @@
 ---
 
 ## Table of Contents
+
+### v6.13 — Admin filters and customer-list targeting
+
+- Orders adds an **All sources** filter with **In-App** and **WhatsApp** options. It combines with the existing search, status and card-type filters, and CSV export uses the filtered orders.
+- Customers adds **All agents** (including **Unassigned**) and **All tags** dropdowns. Agent names appear in the customer table; tag matching uses the same customer-note tag assignments as App Messages and combines with all existing filters. Prototype agent assignments use the configured WhatsApp line for WhatsApp customers and deterministic sample assignments for in-app customers.
+- Popup creation replaces its legacy importer with the shared **Upload customer list** control and **Download template** action. Notification creation supports either **Customer tags** or **Customer list** for Specified Users and uses the same upload/template control.
+- The CSV template contains an `alias` header and one six-character alphanumeric customer alias per row. Imports are limited to 5,000 rows and 1 MB; aliases are trimmed, uppercased and deduplicated, invalid row numbers are reported, and the selected recipient count is shown before saving. These are prototype browser imports, not production audience resolution.
+- Popup validity date inputs retain their required `YYYY-MM-DD` values and show readable validation messages; displayed popup dates continue to use the shared absolute timestamp formatter.
 
 ### v6.12 — Introduction message switch
 

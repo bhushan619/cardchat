@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
-import { conversations, customerWallets, walletTransactions } from "@/data/mock";
+import { adminUsers, conversations, customerWallets, walletTransactions } from "@/data/mock";
 import { Search, Users, Eye, ArrowDownLeft, ArrowUpRight, Coins, Landmark, Plus, Trash2, Loader2, CheckCircle2, Download, Eraser } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,37 @@ import { Crown } from "lucide-react";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { formatDateTime, formatDateAndTime, parseDateTime } from "@/lib/dateTime";
 import { customerMatchesDates, customersCsv, type CustomerDateFilters } from "@/lib/customerFilters";
+import { customerMatchesAgentAndTags } from "@/lib/adminListFilters";
+import { getActiveCustomerTags } from "@/lib/customerTags";
+
+const defaultCustomerTags: Record<string, string[]> = {
+  c1: ["VIP"],
+  c2: ["Bulk trader", "New customer"],
+  c3: ["VIP"],
+  c4: [],
+  c5: ["Bulk trader"],
+  c6: ["Fraud risk"],
+  c7: ["New customer"],
+};
+
+const inAppAgents: Record<string, string> = {
+  c1: "Mike Agent",
+  c3: "Tunde Agent",
+  c5: "Joy Agent",
+  c7: "Unassigned",
+};
+
+function loadCustomerNoteTags(): Record<string, string[]> {
+  try {
+    const notes = JSON.parse(localStorage.getItem("cardchat_customer_notes") ?? "{}") as Record<string, { tags?: unknown }>;
+    return Object.fromEntries(Object.entries(notes).map(([id, note]) => [
+      id,
+      Array.isArray(note?.tags) ? note.tags.filter((tag): tag is string => typeof tag === "string").slice(0, 20) : [],
+    ]));
+  } catch {
+    return {};
+  }
+}
 
 const customers = conversations.map((c, index) => {
   const wallet = customerWallets.find((w) => w.alias === c.alias);
@@ -30,7 +61,8 @@ const customers = conversations.map((c, index) => {
     status: c.status,
     goodRate: c.goodRate,
     totalValue: c.totalValue,
-    tags: c.tags,
+    tags: defaultCustomerTags[c.id] ?? c.tags,
+    agentName: c.channel === "whatsapp" ? inboundLine?.assignedAgent ?? "Unassigned" : inAppAgents[c.id] ?? "Unassigned",
     lastMessage: c.lastMessage,
     lastActive: parseDateTime(c.time)?.toISOString() ?? "",
     totalOrders: Math.floor(Math.random() * 20) + 1,
@@ -68,6 +100,8 @@ export default function AdminCustomers() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [channelFilter, setChannelFilter] = useState<string>("all");
   const [lineFilter, setLineFilter] = useState<string>("all");
+  const [agentFilter, setAgentFilter] = useState<string>("all");
+  const [tagFilter, setTagFilter] = useState<string>("all");
   const [dateFilters, setDateFilters] = useState<CustomerDateFilters>({});
   const [selectedCustomer, setSelectedCustomer] = useState<(typeof customers)[0] | null>(null);
   const [vipFilter, setVipFilter] = useState<string>("all");
@@ -76,6 +110,20 @@ export default function AdminCustomers() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkAction, setBulkAction] = useState<"set" | "cancel" | null>(null);
   const waNumbers = listWaNumbers();
+  const customerNoteTags = loadCustomerNoteTags();
+  const customersWithTags = customers.map((customer) => ({
+    ...customer,
+    tags: customerNoteTags[customer.id] ?? customer.tags,
+  }));
+  const agentOptions = Array.from(new Set([
+    ...adminUsers.filter((user) => user.role === "agent").map((user) => user.name),
+    ...customersWithTags.map((customer) => customer.agentName),
+    "Unassigned",
+  ])).sort();
+  const tagOptions = Array.from(new Set([
+    ...getActiveCustomerTags().map((tag) => tag.label),
+    ...customersWithTags.flatMap((customer) => customer.tags),
+  ])).sort((a, b) => a.localeCompare(b));
 
   useEffect(() => onVipChange(() => setVipAliases(listVipAliases())), []);
 
@@ -91,7 +139,7 @@ export default function AdminCustomers() {
     setVipConfirm(null);
   };
 
-  const filtered = customers.filter((c) => {
+  const filtered = customersWithTags.filter((c) => {
     const matchesSearch =
       c.alias.toLowerCase().includes(search.toLowerCase()) ||
       c.tags.some((t) => t.toLowerCase().includes(search.toLowerCase())) ||
@@ -102,7 +150,7 @@ export default function AdminCustomers() {
     const matchesLine = lineFilter === "all" || c.inboundLineId === lineFilter;
     const vip = vipAliases.includes(c.alias);
     const matchesVip = vipFilter === "all" || (vipFilter === "vip" ? vip : !vip);
-    return matchesSearch && matchesStatus && matchesChannel && matchesLine && matchesVip && customerMatchesDates(c, dateFilters);
+    return matchesSearch && matchesStatus && matchesChannel && matchesLine && matchesVip && customerMatchesDates(c, dateFilters) && customerMatchesAgentAndTags(c, agentFilter, tagFilter);
   });
 
   // Bulk VIP selection — VIP applies to in-app (TRTC) customers only.
@@ -193,6 +241,24 @@ export default function AdminCustomers() {
               ))}
             </SelectContent>
           </Select>
+          <Select value={agentFilter} onValueChange={setAgentFilter}>
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="All agents" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All agents</SelectItem>
+              {agentOptions.map((agent) => <SelectItem key={agent} value={agent}>{agent}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={tagFilter} onValueChange={setTagFilter}>
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="All tags" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All tags</SelectItem>
+              {tagOptions.map((tag) => <SelectItem key={tag} value={tag}>{tag}</SelectItem>)}
+            </SelectContent>
+          </Select>
           <Select value={vipFilter} onValueChange={setVipFilter}>
             <SelectTrigger className="w-36">
               <SelectValue placeholder="VIP" />
@@ -215,7 +281,7 @@ export default function AdminCustomers() {
               <DateTimePicker value={dateFilters[key]} onChange={value => setDateFilters(prev => ({ ...prev, [key]: value }))} placeholder={label} />
             </div>
           ))}
-          <Button variant="outline" size="sm" onClick={() => { setSearch(""); setStatusFilter("all"); setChannelFilter("all"); setLineFilter("all"); setVipFilter("all"); setDateFilters({}); }}><Eraser className="w-3.5 h-3.5 mr-1.5" />Clear</Button>
+          <Button variant="outline" size="sm" onClick={() => { setSearch(""); setStatusFilter("all"); setChannelFilter("all"); setLineFilter("all"); setAgentFilter("all"); setTagFilter("all"); setVipFilter("all"); setDateFilters({}); }}><Eraser className="w-3.5 h-3.5 mr-1.5" />Clear</Button>
         </div>
 
         {selectedIds.length > 0 && (
@@ -268,6 +334,7 @@ export default function AdminCustomers() {
                 <TableHead className="text-xs font-semibold text-center">Total Orders</TableHead>
                 <TableHead className="text-xs font-semibold text-right">Total points</TableHead>
                 <TableHead className="text-xs font-semibold text-right">Points account</TableHead>
+                <TableHead className="text-xs font-semibold">Agent Name</TableHead>
                 <TableHead className="text-xs font-semibold text-right">Last Active</TableHead>
                 <TableHead className="text-xs font-semibold text-right">Joined</TableHead>
                 <TableHead className="text-xs font-semibold text-right"></TableHead>
@@ -332,6 +399,7 @@ export default function AdminCustomers() {
                       <Coins className="w-3 h-3 text-accent" />{c.walletBalance.toLocaleString()}
                     </span>
                   </TableCell>
+                  <TableCell className="text-sm">{c.agentName}</TableCell>
                   <TableCell className="text-right text-xs text-muted-foreground whitespace-nowrap">{formatDateTime(c.lastActive)}</TableCell>
                   <TableCell className="text-right text-xs text-muted-foreground whitespace-nowrap">{formatDateTime(c.joinedDate)}</TableCell>
                   <TableCell className="text-right">
@@ -347,7 +415,7 @@ export default function AdminCustomers() {
 
               {filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={11} className="text-center py-8 text-muted-foreground text-sm">
+                  <TableCell colSpan={12} className="text-center py-8 text-muted-foreground text-sm">
                     No customers found
                   </TableCell>
                 </TableRow>

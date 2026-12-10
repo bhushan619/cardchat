@@ -4,6 +4,7 @@ import AdminLayout from "@/components/admin/AdminLayout";
 import { useHorizontalDragScroll } from "@/hooks/useHorizontalDragScroll";
 import { useIndependentOrders } from "@/hooks/useIndependentOrders";
 import { resolveProcessingEntry, workflowOrders } from "@/lib/independentOrders";
+import { orderMatchesSource } from "@/lib/adminListFilters";
 import type { CompletedOrder } from "@/components/admin/OrderWizardModal";
 import { Search, ChevronDown, ChevronUp, Download, Copy, CreditCard, Eye, EyeOff, Coins } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -178,6 +179,7 @@ export default function AdminOrders() {
   const [dateTo, setDateTo] = useState<Date | undefined>();
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [cardTypeFilter, setCardTypeFilter] = useState<string>("all");
+  const [sourceFilter, setSourceFilter] = useState<string>("all");
 
   const uniqueCardTypes = Array.from(new Set(orders.map((o) => o.cardType)));
 
@@ -187,7 +189,7 @@ export default function AdminOrders() {
       o.customer.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === "all" || o.status === statusFilter;
     const matchesType = cardTypeFilter === "all" || o.cardType === cardTypeFilter;
-    return matchesSearch && matchesStatus && matchesType;
+    return matchesSearch && matchesStatus && matchesType && orderMatchesSource(o.source, sourceFilter);
   });
 
   const handleExportCSV = () => {
@@ -278,6 +280,16 @@ export default function AdminOrders() {
                   {t}
                 </SelectItem>
               ))}
+            </SelectContent>
+          </Select>
+          <Select value={sourceFilter} onValueChange={setSourceFilter}>
+            <SelectTrigger className="w-40">
+              <SelectValue placeholder="All sources" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All sources</SelectItem>
+              <SelectItem value="in-app">In-App</SelectItem>
+              <SelectItem value="whatsapp">WhatsApp</SelectItem>
             </SelectContent>
           </Select>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">

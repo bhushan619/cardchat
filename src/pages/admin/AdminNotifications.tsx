@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { NotificationAudienceTags, NotificationImageUpload, NotificationAnalytics } from "@/components/admin/NotificationExtras";
+import CustomerListUpload from "@/components/admin/CustomerListUpload";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { useAdminRole } from "@/contexts/AdminRoleContext";
 import { Button } from "@/components/ui/button";
@@ -240,7 +241,7 @@ export default function AdminNotifications() {
       e.pathParam = "Path parameters are required for this action";
     if (f.notificationType === "manual" && f.sendType === "scheduled" && !f.sendAt) e.sendAt = "Pick a send date & time";
     if (f.audience === "specified" && (f.audienceMode === "tags" ? !f.tagIds?.length : !f.recipients.length))
-      e.recipients = "Select at least one customer tag";
+      e.recipients = f.audienceMode === "tags" ? "Select at least one customer tag" : "Upload at least one customer alias";
     const ruleError = campaignRuleError(f);
     if (ruleError) e.rule = ruleError;
     if (f.remark.length > 1000) e.remark = "Max 1000 characters";
@@ -258,6 +259,7 @@ export default function AdminNotifications() {
       imageUrl: form.messageType === "external" ? form.imageUrl : undefined,
       sendType: form.notificationType === "automatic" ? "immediate" : form.sendType,
       recipients: form.audienceMode === "tags" ? [] : form.recipients,
+      tagIds: form.audienceMode === "aliases" ? [] : form.tagIds,
       recipientCount: form.audienceMode === "tags" ? 0 : form.audience === "specified" ? form.recipients.length : form.recipientCount,
     };
     try {
@@ -470,7 +472,7 @@ export default function AdminNotifications() {
                       </span>
                     </td>
                     <td>{NOTIF_MSG_TYPE_LABEL[n.messageType]}</td>
-                    <td>{n.audience === "everyone" ? "Everyone" : "Audience User Label"}</td>
+                    <td>{n.audience === "everyone" ? "Everyone" : n.audienceMode === "tags" ? "Customer Tags" : "Customer List"}</td>
                     <td>{n.recipientCount.toLocaleString()}</td>
                     <td>{n.deliveredCount.toLocaleString()}</td>
                     <td>{clickRate(n)}%</td>
@@ -765,20 +767,40 @@ export default function AdminNotifications() {
               <Label>Target Audience *</Label>
               <RadioGroup
                 value={form.audience}
-                onValueChange={(v) =>
-                  setForm({ ...form, audience: v as NotificationAudience, audienceMode: "tags" })
-                }
+                onValueChange={(v) => setForm({ ...form, audience: v as NotificationAudience })}
                 className="flex gap-4"
               >
                 <label className="flex items-center gap-2 text-sm">
                   <RadioGroupItem value="everyone" /> Everyone
                 </label>
                 <label className="flex items-center gap-2 text-sm">
-                  <RadioGroupItem value="specified" /> Audience User Label
+                  <RadioGroupItem value="specified" /> Specified Users
                 </label>
               </RadioGroup>
               {form.audience === "specified" && (
-                <NotificationAudienceTags form={form} onChange={setForm} />
+                <div className="space-y-3 rounded-lg border p-3">
+                  <RadioGroup
+                    value={form.audienceMode ?? "aliases"}
+                    onValueChange={(value) => setForm({ ...form, audienceMode: value as "tags" | "aliases" })}
+                    className="flex gap-4"
+                    aria-label="Customer selection method"
+                  >
+                    <label className="flex items-center gap-2 text-sm">
+                      <RadioGroupItem value="tags" /> Customer tags
+                    </label>
+                    <label className="flex items-center gap-2 text-sm">
+                      <RadioGroupItem value="aliases" /> Customer list
+                    </label>
+                  </RadioGroup>
+                  {(form.audienceMode ?? "aliases") === "tags" ? (
+                    <NotificationAudienceTags form={form} onChange={setForm} />
+                  ) : (
+                    <CustomerListUpload
+                      aliases={form.recipients}
+                      onChange={(recipients) => setForm((current) => ({ ...current, recipients }))}
+                    />
+                  )}
+                </div>
               )}
               {errors.recipients && (
                 <p className="text-xs text-destructive">{errors.recipients}</p>

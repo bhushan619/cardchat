@@ -1,5 +1,9 @@
 # Roadmap — Conversion & Engagement Updates
 
+## Admin filters and customer-list targeting
+- [x] Add order source, customer agent and customer tag filters with tests.
+- [x] Add validated customer-list CSV uploads and templates to Popup and Notification creation; verify both flows.
+
 ## Sign-in support guests
 - [x] Show Guest badges in App Messages for users messaging through Having trouble; verify the customer-to-admin flow.
 
