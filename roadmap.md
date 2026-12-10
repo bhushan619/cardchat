@@ -1,5 +1,8 @@
 # Roadmap — Conversion & Engagement Updates
 
+## Website announcement
+- [x] Add a themed notification banner above the website navigation; verify display and dismissal.
+
 ## Admin filters and customer-list targeting
 - [x] Add order source, customer agent and customer tag filters with tests.
 - [x] Add validated customer-list CSV uploads and templates to Popup and Notification creation; verify both flows.
