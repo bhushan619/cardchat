@@ -1,24 +1,25 @@
 import { useState } from "react";
 import { Megaphone, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const DISMISS_KEY = "cardchat_website_announcement_dismissed";
 
-export default function WebsiteNotificationBanner() {
+export default function WebsiteNotificationBanner({ dismissalKey = DISMISS_KEY }: { dismissalKey?: string }) {
   const [visible, setVisible] = useState(
-    () => sessionStorage.getItem(DISMISS_KEY) !== "true",
+    () => sessionStorage.getItem(dismissalKey) !== "true",
   );
 
   if (!visible) return null;
 
   const dismiss = () => {
-    sessionStorage.setItem(DISMISS_KEY, "true");
+    sessionStorage.setItem(dismissalKey, "true");
     setVisible(false);
   };
 
   return (
     <section
       aria-label="Website announcement"
-      className="border-b border-warning/20 bg-warning/10"
+      className="shrink-0 border-b border-warning/20 bg-warning/10"
     >
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-warning/15">
@@ -28,14 +29,16 @@ export default function WebsiteNotificationBanner() {
           The agent is not set for guest users. Please set it in the{" "}
           <span className="font-semibold text-foreground">'Settings'</span> page.
         </p>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={dismiss}
           aria-label="Dismiss website announcement"
-          className="shrink-0 rounded-full p-1.5 text-muted-foreground hover:bg-warning/10 hover:text-foreground"
+          className="h-7 w-7 shrink-0 rounded-full text-muted-foreground hover:bg-warning/10 hover:text-foreground"
         >
           <X className="h-4 w-4" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
     </section>
   );

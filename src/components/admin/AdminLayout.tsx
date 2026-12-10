@@ -41,6 +41,7 @@ import { useAdminLang, useSetAdminLang } from "@/contexts/AdminLangContext";
 import { conversations, orders, cardRates, systemNairaRate, systemPriceControl } from "@/data/mock";
 import { useTheme } from "@/hooks/use-theme";
 import LangToggle from "@/components/admin/LangToggle";
+import WebsiteNotificationBanner from "@/components/WebsiteNotificationBanner";
 
 const navItems = [
   {
@@ -237,7 +238,9 @@ export default function AdminLayout({ children, topRight }: { children: ReactNod
   }, [searchQuery]);
 
   return (
-    <div className="flex h-screen">
+    <div className="flex h-screen flex-col">
+      <WebsiteNotificationBanner dismissalKey="cardchat_admin_announcement_dismissed" />
+      <div className="relative flex min-h-0 flex-1">
       {/* Sidebar */}
       <aside id="admin-menu" hidden={menuHidden} className={`w-60 bg-sidebar text-sidebar-foreground flex-col shrink-0 ${menuHidden ? "hidden" : "flex"}`}>
         <div className="p-5 border-b border-sidebar-border">
@@ -503,6 +506,7 @@ export default function AdminLayout({ children, topRight }: { children: ReactNod
 
         {/* Content */}
         <main className="flex-1 overflow-y-auto">{children}</main>
+      </div>
       </div>
     </div>
   );
