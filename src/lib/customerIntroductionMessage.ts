@@ -1,8 +1,9 @@
 const MESSAGE_KEY = "cc_customer_introduction_message";
 const ENABLED_KEY = "cc_customer_introduction_message_enabled";
+export const DEFAULT_CUSTOMER_INTRODUCTION_MESSAGE = "Welcome to CardChat support service.\n👋 Ready to sell your gift cards?";
 
 export function getCustomerIntroductionMessage(): string {
-  return sessionStorage.getItem(MESSAGE_KEY) ?? "";
+  return sessionStorage.getItem(MESSAGE_KEY) ?? DEFAULT_CUSTOMER_INTRODUCTION_MESSAGE;
 }
 
 export function saveCustomerIntroductionMessage(message: string): void {

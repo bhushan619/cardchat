@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  DEFAULT_CUSTOMER_INTRODUCTION_MESSAGE,
   getCustomerIntroductionMessage,
   isCustomerIntroductionMessageEnabled,
   saveCustomerIntroductionMessage,
@@ -9,6 +10,10 @@ import {
 beforeEach(() => sessionStorage.clear());
 
 describe("customer introduction message configuration", () => {
+  it("shows the guest-support introduction by default", () => {
+    expect(getCustomerIntroductionMessage()).toBe(DEFAULT_CUSTOMER_INTRODUCTION_MESSAGE);
+  });
+
   it("retains the configured message, including line breaks, within the session", () => {
     const message = "Welcome to CardChat!\nHow can we help you today?";
     saveCustomerIntroductionMessage(message);

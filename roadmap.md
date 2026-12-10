@@ -1,5 +1,8 @@
 # Roadmap — Conversion & Engagement Updates
 
+## Settings page redesign
+- [x] Match the supplied welcome-message and registration-support layout, with working settings and live preview.
+
 ## Website announcement
 - [x] Add a themed notification banner above the website navigation; verify display and dismissal.
 
