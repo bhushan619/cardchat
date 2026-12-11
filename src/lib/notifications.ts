@@ -1,5 +1,6 @@
 // Push notification campaign store (prototype: localStorage-backed).
 import { formatDateTime } from "@/lib/dateTime";
+import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
 
 export type NotificationStatus = "draft" | "active" | "scheduled" | "sent" | "ended";
 export type NotificationAction = "native" | "h5" | "browser" | "none";
@@ -262,7 +263,7 @@ const SEED: AppNotification[] = [
 
 export function loadNotifications(): AppNotification[] {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = readLocalValue(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<AppNotification>[];
       // Normalize records saved before the activity-code/trigger/stats fields existed.
@@ -284,12 +285,12 @@ export function loadNotifications(): AppNotification[] {
   } catch {
     /* ignore */
   }
-  localStorage.setItem(KEY, JSON.stringify(SEED));
+  writeLocalValue(KEY, JSON.stringify(SEED));
   return SEED;
 }
 
 export function saveNotifications(list: AppNotification[]) {
-  localStorage.setItem(KEY, JSON.stringify(list));
+  writeLocalValue(KEY, JSON.stringify(list));
   window.dispatchEvent(new Event("cc_notifications_changed"));
 }
 
