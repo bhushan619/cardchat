@@ -47,6 +47,7 @@ export interface Popup {
   addedBy: string;
   createdAt: string;
   endedManually?: boolean;
+  audienceFilters?: import("@/lib/audienceFilters").AudienceFilters;
 }
 
 const KEY = "cc_popups";
