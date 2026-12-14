@@ -55,3 +55,8 @@
 ## Audience selection visibility
 - [x] Add Customer filters as a Target Audience option in Notifications and Popups; show and validate filters only when selected and verify both forms.
 - [x] Match popup Specified Users to notification Customer tags / Customer list choices and verify saved selections.
+
+## Authentication security prototype
+- [ ] Add provider-aware email normalization and tests across customer/admin sign-in.
+- [ ] Add Turnstile-ready verification to customer OTP and admin login with preview-safe configuration.
+- [ ] Add conditional passkey registration, login and management UI; verify supported fallbacks and document backend-only checks.
