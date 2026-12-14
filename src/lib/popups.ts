@@ -42,6 +42,8 @@ export interface Popup {
   timezone: string; // e.g. "UTC+4"
   frequency: PopupFrequency;
   audience: PopupAudience;
+  audienceMode?: "tags" | "aliases";
+  tagIds?: string[];
   recipients: string[]; // aliases when audience === "specified"
   remark: string;
   addedBy: string;

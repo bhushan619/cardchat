@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { ChevronDown, Upload, Trash2, Expand } from "lucide-react";
 import { toast } from "sonner";
 
-export function NotificationAudienceTags({ form, onChange }: { form: AppNotification; onChange: (n: AppNotification) => void }) {
+export function NotificationAudienceTags<T extends Pick<AppNotification, "tagIds" | "audienceMode" | "recipients">>({ form, onChange }: { form: T; onChange: (n: NoInfer<T>) => void }) {
   const [tags, setTags] = useState<CustomerTagDef[]>(getCustomerTags);
   const [search, setSearch] = useState("");
   useEffect(() => { const refresh = () => setTags(getCustomerTags()); window.addEventListener("customer-tags-updated", refresh); return () => window.removeEventListener("customer-tags-updated", refresh); }, []);

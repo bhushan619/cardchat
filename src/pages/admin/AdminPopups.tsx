@@ -27,6 +27,7 @@ import {
 import { toast } from "sonner";
 import { Lock, Plus, Pencil, Copy, Square, Upload, Search, RotateCcw } from "lucide-react";
 import CustomerListUpload from "@/components/admin/CustomerListUpload";
+import { NotificationAudienceTags } from "@/components/admin/NotificationExtras";
 import { AudienceFiltersEditor } from "@/components/admin/AudienceFiltersEditor";
 import { audienceFilterError } from "@/lib/audienceFilters";
 import {
@@ -86,6 +87,8 @@ const emptyForm = (): Popup => ({
   timezone: "UTC+4",
   frequency: "once",
   audience: "everyone",
+  audienceMode: "tags",
+  tagIds: [],
   recipients: [],
   remark: "",
   addedBy: "Admin One",
@@ -231,8 +234,8 @@ export default function AdminPopups() {
     if (!f.endDate) e.endDate = "End date is required";
     if (f.startDate && f.endDate && f.endDate < f.startDate)
       e.endDate = "End date must be after start date";
-    if (f.audience === "specified" && !f.recipients.length)
-      e.recipients = "Add at least one customer alias";
+    if (f.audience === "specified" && (f.audienceMode === "tags" ? !f.tagIds?.length : !f.recipients.length))
+      e.recipients = f.audienceMode === "tags" ? "Select at least one customer tag" : "Add at least one customer alias";
     const filterError = f.audience === "filters" ? audienceFilterError(f.audienceFilters) : null;
     if (filterError) e.audienceFilters = filterError;
     if (f.remark.length > 1000) e.remark = "Max 1000 characters";
@@ -243,13 +246,18 @@ export default function AdminPopups() {
     const e = validate(form);
     setErrors(e);
     if (Object.keys(e).length) return;
+    const normalized = {
+      ...form,
+      recipients: form.audienceMode === "tags" ? [] : form.recipients,
+      tagIds: form.audienceMode === "tags" ? form.tagIds : [],
+      audienceFilters: form.audience === "filters" ? form.audienceFilters : undefined,
+    };
     if (modal === "edit") {
-      persist(popups.map((p) => (p.id === form.id ? { ...form, audienceFilters: form.audience === "filters" ? form.audienceFilters : undefined } : p)));
+      persist(popups.map((p) => (p.id === form.id ? normalized : p)));
       toast.success(`${form.code} updated`);
     } else {
       const rec: Popup = {
-        ...form,
-        audienceFilters: form.audience === "filters" ? form.audienceFilters : undefined,
+        ...normalized,
         id: `p${Date.now()}`,
         code: nextCode(popups),
         createdAt: new Date().toISOString(),
@@ -409,8 +417,8 @@ export default function AdminPopups() {
                       )}
                     </td>
                     <td>{FREQUENCY_LABEL[p.frequency]}</td>
-                    <td>{p.audience === "everyone" ? "Everyone" : p.audience === "filters" ? "Customer filters" : "Specified Users"}</td>
-                    <td>{p.audience === "everyone" ? "All" : p.audience === "filters" ? "—" : p.recipients.length}</td>
+                    <td>{p.audience === "everyone" ? "Everyone" : p.audience === "filters" ? "Customer filters" : p.audienceMode === "tags" ? "Customer Tags" : "Customer List"}</td>
+                    <td>{p.audience === "everyone" ? "All" : p.audience === "filters" || p.audienceMode === "tags" ? "—" : p.recipients.length}</td>
                     <td className="text-xs">
                       {formatDateTime(p.startDate)} → {formatDateTime(p.endDate)}
                       <span className="text-muted-foreground"> ({p.timezone || "UTC+4"}{tzName(p.timezone) ? ` · ${tzName(p.timezone)}` : ""})</span>
@@ -762,6 +770,23 @@ export default function AdminPopups() {
                   </label>
                 </RadioGroup>
                 {form.audience === "specified" && (
+                  <div className="space-y-3 rounded-lg border p-3">
+                    <RadioGroup
+                      value={form.audienceMode ?? "aliases"}
+                      onValueChange={(value) => setForm({ ...form, audienceMode: value as "tags" | "aliases" })}
+                      className="flex flex-wrap gap-4"
+                      aria-label="Customer selection method"
+                    >
+                      <label className="flex items-center gap-2 text-sm">
+                        <RadioGroupItem value="tags" /> Customer tags
+                      </label>
+                      <label className="flex items-center gap-2 text-sm">
+                        <RadioGroupItem value="aliases" /> Customer list
+                      </label>
+                    </RadioGroup>
+                    {(form.audienceMode ?? "aliases") === "tags" ? (
+                      <NotificationAudienceTags form={form} onChange={setForm} />
+                    ) : (
                   <>
                     <Textarea
                       rows={3}
@@ -782,6 +807,8 @@ export default function AdminPopups() {
                       onChange={(recipients) => setForm((current) => ({ ...current, recipients }))}
                     />
                   </>
+                    )}
+                  </div>
                 )}
                 {errors.recipients && (
                   <p className="text-xs text-destructive">{errors.recipients}</p>

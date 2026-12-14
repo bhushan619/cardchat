@@ -54,3 +54,4 @@
 
 ## Audience selection visibility
 - [x] Add Customer filters as a Target Audience option in Notifications and Popups; show and validate filters only when selected and verify both forms.
+- [x] Match popup Specified Users to notification Customer tags / Customer list choices and verify saved selections.
