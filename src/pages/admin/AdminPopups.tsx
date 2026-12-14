@@ -233,7 +233,7 @@ export default function AdminPopups() {
       e.endDate = "End date must be after start date";
     if (f.audience === "specified" && !f.recipients.length)
       e.recipients = "Add at least one customer alias";
-    const filterError = audienceFilterError(f.audienceFilters);
+    const filterError = f.audience === "filters" ? audienceFilterError(f.audienceFilters) : null;
     if (filterError) e.audienceFilters = filterError;
     if (f.remark.length > 1000) e.remark = "Max 1000 characters";
     return e;
@@ -244,11 +244,12 @@ export default function AdminPopups() {
     setErrors(e);
     if (Object.keys(e).length) return;
     if (modal === "edit") {
-      persist(popups.map((p) => (p.id === form.id ? { ...form } : p)));
+      persist(popups.map((p) => (p.id === form.id ? { ...form, audienceFilters: form.audience === "filters" ? form.audienceFilters : undefined } : p)));
       toast.success(`${form.code} updated`);
     } else {
       const rec: Popup = {
         ...form,
+        audienceFilters: form.audience === "filters" ? form.audienceFilters : undefined,
         id: `p${Date.now()}`,
         code: nextCode(popups),
         createdAt: new Date().toISOString(),
@@ -408,8 +409,8 @@ export default function AdminPopups() {
                       )}
                     </td>
                     <td>{FREQUENCY_LABEL[p.frequency]}</td>
-                    <td>{p.audience === "everyone" ? "Everyone" : "Specified Users"}</td>
-                    <td>{p.audience === "everyone" ? "All" : p.recipients.length}</td>
+                    <td>{p.audience === "everyone" ? "Everyone" : p.audience === "filters" ? "Customer filters" : "Specified Users"}</td>
+                    <td>{p.audience === "everyone" ? "All" : p.audience === "filters" ? "—" : p.recipients.length}</td>
                     <td className="text-xs">
                       {formatDateTime(p.startDate)} → {formatDateTime(p.endDate)}
                       <span className="text-muted-foreground"> ({p.timezone || "UTC+4"}{tzName(p.timezone) ? ` · ${tzName(p.timezone)}` : ""})</span>
@@ -756,6 +757,9 @@ export default function AdminPopups() {
                   <label className="flex items-center gap-2 text-sm">
                     <RadioGroupItem value="specified" /> Specified Users
                   </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <RadioGroupItem value="filters" /> Customer filters
+                  </label>
                 </RadioGroup>
                 {form.audience === "specified" && (
                   <>
@@ -785,12 +789,14 @@ export default function AdminPopups() {
               </div>
             </div>
 
+            {form.audience === "filters" && (
             <div className="space-y-1.5">
               <Label>Customer Filters</Label>
               <p className="text-xs text-muted-foreground">Optional. Narrow the audience by registration time, transaction amount and last active time.</p>
               <AudienceFiltersEditor value={form.audienceFilters} onChange={(audienceFilters) => setForm((c) => ({ ...c, audienceFilters }))} />
               {errors.audienceFilters && <p className="text-xs text-destructive">{errors.audienceFilters}</p>}
             </div>
+            )}
 
             <div className="flex items-center gap-2 text-sm">
               <Checkbox checked disabled /> Site: CardChat

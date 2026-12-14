@@ -244,7 +244,7 @@ export default function AdminNotifications() {
     if (f.notificationType === "manual" && f.sendType === "scheduled" && !f.sendAt) e.sendAt = "Pick a send date & time";
     if (f.audience === "specified" && (f.audienceMode === "tags" ? !f.tagIds?.length : !f.recipients.length))
       e.recipients = f.audienceMode === "tags" ? "Select at least one customer tag" : "Upload at least one customer alias";
-    const filterError = audienceFilterError(f.audienceFilters);
+    const filterError = f.audience === "filters" ? audienceFilterError(f.audienceFilters) : null;
     if (filterError) e.audienceFilters = filterError;
     const ruleError = campaignRuleError(f);
     if (ruleError) e.rule = ruleError;
@@ -258,6 +258,7 @@ export default function AdminNotifications() {
     if (Object.keys(e).length) return;
     const normalized: AppNotification = {
       ...form,
+      audienceFilters: form.audience === "filters" ? form.audienceFilters : undefined,
       lifecycle: draft ? "draft" : "active",
       trigger: form.notificationType === "manual" ? "manual" : form.trigger,
       imageUrl: form.messageType === "external" ? form.imageUrl : undefined,
@@ -476,7 +477,7 @@ export default function AdminNotifications() {
                       </span>
                     </td>
                     <td>{NOTIF_MSG_TYPE_LABEL[n.messageType]}</td>
-                    <td>{n.audience === "everyone" ? "Everyone" : n.audienceMode === "tags" ? "Customer Tags" : "Customer List"}</td>
+                    <td>{n.audience === "everyone" ? "Everyone" : n.audience === "filters" ? "Customer filters" : n.audienceMode === "tags" ? "Customer Tags" : "Customer List"}</td>
                     <td>{n.recipientCount.toLocaleString()}</td>
                     <td>{n.deliveredCount.toLocaleString()}</td>
                     <td>{clickRate(n)}%</td>
@@ -772,13 +773,16 @@ export default function AdminNotifications() {
               <RadioGroup
                 value={form.audience}
                 onValueChange={(v) => setForm({ ...form, audience: v as NotificationAudience })}
-                className="flex gap-4"
+                className="flex flex-wrap gap-4"
               >
                 <label className="flex items-center gap-2 text-sm">
                   <RadioGroupItem value="everyone" /> Everyone
                 </label>
                 <label className="flex items-center gap-2 text-sm">
                   <RadioGroupItem value="specified" /> Specified Users
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <RadioGroupItem value="filters" /> Customer filters
                 </label>
               </RadioGroup>
               {form.audience === "specified" && (
@@ -811,12 +815,14 @@ export default function AdminNotifications() {
               )}
             </div>
 
+            {form.audience === "filters" && (
             <div className="space-y-1.5">
               <Label>Customer Filters</Label>
               <p className="text-xs text-muted-foreground">Optional. Narrow the audience by registration time, transaction amount and last active time.</p>
               <AudienceFiltersEditor value={form.audienceFilters} onChange={(audienceFilters) => setForm((c) => ({ ...c, audienceFilters }))} />
               {errors.audienceFilters && <p className="text-xs text-destructive">{errors.audienceFilters}</p>}
             </div>
+            )}
 
             <div className="flex items-center gap-2 text-sm">
               <Checkbox checked disabled /> Site: CardChat

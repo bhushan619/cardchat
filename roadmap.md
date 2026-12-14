@@ -51,3 +51,6 @@
 - [x] Demonstrate multiple orders for one customer, reflect each completion on Orders, and verify unfinished siblings remain unchanged without payments.
 - [x] Replace misleading single-order summary with aggregate counts and separate active/completed sections; verify after completing one order.
 - [x] Show persistent successful-order alerts for every customer's conversation, clear only on staff action, and verify cross-customer updates.
+
+## Audience selection visibility
+- [x] Add Customer filters as a Target Audience option in Notifications and Popups; show and validate filters only when selected and verify both forms.

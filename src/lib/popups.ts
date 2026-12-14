@@ -3,7 +3,7 @@
 export type PopupStatus = "not_started" | "live" | "ended";
 export type PopupType = "full_screen" | "in_between";
 export type PopupFrequency = "once" | "daily" | "every_launch";
-export type PopupAudience = "everyone" | "specified";
+export type PopupAudience = "everyone" | "specified" | "filters";
 export type PopupAction = "native" | "h5" | "browser" | "none";
 export type PopupScreen =
   | "Home"

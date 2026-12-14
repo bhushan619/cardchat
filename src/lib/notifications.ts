@@ -4,7 +4,7 @@ import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
 
 export type NotificationStatus = "draft" | "active" | "scheduled" | "sent" | "ended";
 export type NotificationAction = "native" | "h5" | "browser" | "none";
-export type NotificationAudience = "everyone" | "specified";
+export type NotificationAudience = "everyone" | "specified" | "filters";
 export type NotificationSendType = "immediate" | "scheduled";
 export type NotificationTrigger =
   | "manual"
