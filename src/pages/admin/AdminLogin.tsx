@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Shield, ShieldAlert, Eye, EyeOff, AlertCircle } from "lucide-react";
+import Turnstile from "@/components/auth/Turnstile";
+import { normalizeEmail } from "@/lib/emailNormalization";
 
 // Prototype-only credential map. In a production build this MUST be replaced
 // with a server-validated auth call (e.g. Lovable Cloud / Supabase Auth).
@@ -37,16 +39,35 @@ export default function AdminLogin() {
   const [error, setError] = useState("");
   const [macError, setMacError] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileAttempt, setTurnstileAttempt] = useState(0);
   const deviceMac = getDeviceMac();
+
+  const resetTurnstile = () => {
+    setTurnstileToken("");
+    setTurnstileAttempt((value) => value + 1);
+  };
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setMacError(false);
+    if (!turnstileToken) {
+      setError("Complete verification before signing in.");
+      return;
+    }
     setLoading(true);
 
     setTimeout(() => {
-      const lowerEmail = email.trim().toLowerCase();
+      let lowerEmail: string;
+      try {
+        lowerEmail = normalizeEmail(email.trim()).normalized;
+      } catch {
+        setError("Enter a valid email address.");
+        setLoading(false);
+        resetTurnstile();
+        return;
+      }
       const stored = sessionStorage.getItem(`cc_password_${lowerEmail}`);
       const known = PROTOTYPE_ACCOUNTS[lowerEmail];
       const passwordMatches = stored
@@ -55,6 +76,7 @@ export default function AdminLogin() {
       if (!known || !passwordMatches) {
         setError("Invalid email or password.");
         setLoading(false);
+        resetTurnstile();
         return;
       }
       // Device MAC verification — account with no MAC set is not device-locked.
@@ -68,6 +90,7 @@ export default function AdminLogin() {
         setMacError(true);
         setError("Device not registered");
         setLoading(false);
+        resetTurnstile();
         return;
       }
       sessionStorage.setItem("adminAuth", JSON.stringify({ email: lowerEmail, role: known.role }));
@@ -153,7 +176,7 @@ export default function AdminLogin() {
                       // be an out-of-band admin action (e.g. hardware reset request).
                       try {
                         const macs = JSON.parse(localStorage.getItem("cc_admin_macs") || "{}");
-                        macs[email.trim().toLowerCase()] = deviceMac.toLowerCase();
+                        macs[normalizeEmail(email.trim()).normalized] = deviceMac.toLowerCase();
                         localStorage.setItem("cc_admin_macs", JSON.stringify(macs));
                       } catch { /* ignore */ }
                       setError("");
@@ -171,7 +194,12 @@ export default function AdminLogin() {
                 </div>
               )}
 
-              <Button type="submit" className="w-full" disabled={loading}>
+              <Turnstile
+                key={turnstileAttempt}
+                onVerify={setTurnstileToken}
+                onReset={() => setTurnstileToken("")}
+              />
+              <Button type="submit" className="w-full" disabled={loading || !turnstileToken}>
                 {loading ? "Signing in…" : "Sign In"}
               </Button>
             </form>

@@ -57,6 +57,6 @@
 - [x] Match popup Specified Users to notification Customer tags / Customer list choices and verify saved selections.
 
 ## Authentication security prototype
-- [ ] Add provider-aware email normalization and tests across customer/admin sign-in.
-- [ ] Add Turnstile-ready verification to customer OTP and admin login with preview-safe configuration.
-- [ ] Add conditional passkey registration, login and management UI; verify supported fallbacks and document backend-only checks.
+- [x] Add provider-aware email normalization and tests across customer/admin sign-in.
+- [x] Add Turnstile-ready verification to customer OTP and admin login with preview-safe configuration.
+- [x] Add conditional passkey registration, login and management UI; verify supported fallbacks and document backend-only checks.

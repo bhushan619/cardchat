@@ -1,7 +1,7 @@
 # CardChat — Product Requirements Document (PRD)
 
-**Version:** 6.14
-**Date:** December 10, 2026
+**Version:** 6.15
+**Date:** December 14, 2026
 **Status:** Interactive Prototype (Frontend Only — Mock Data)  
 **Platform:** React 18 + Vite + Tailwind CSS + TypeScript  
 **Live Preview:** https://cardchat.lovable.app
@@ -9,6 +9,14 @@
 ---
 
 ## Table of Contents
+
+### v6.15 — Email normalization, Turnstile and passkey prototype
+
+- A shared provider-aware normalizer preserves the original email while producing a separate identity for matching. It applies Unicode NFC first, converts internationalized domains to Punycode, retains accents, and never applies Gmail dot removal to unknown domains. Gmail/Googlemail remove dots and plus suffixes; Outlook/Hotmail/Live remove plus suffixes only; Yahoo/Ymail retain both; known-provider local parts are case-folded while unknown-provider local parts retain their case.
+- Customer email sign-in shows the normalized identity when an entered variation differs, while confirming that the OTP is sent to the original address. Admin prototype account lookup uses the same normalized identity.
+- Customer email OTP and admin password login embed Cloudflare Turnstile and require a token before submission. The preview uses Cloudflare's always-pass test site key by default; `VITE_CUSTOMER_TURNSTILE_SITE_KEY` and `VITE_TURNSTILE_SITE_KEY` can supply separate public site keys. Failed challenges offer retry, and rejected admin attempts request a fresh token.
+- Supported devices can offer passkey registration after email registration, biometric sign-in, and a Passkeys section under Security Settings with device name, created/last-used timestamps, add and remove controls. Unsupported devices hide passkey controls, and email + OTP remains available.
+- These are explicitly frontend prototype ceremonies. Production still requires the uploaded PRD's Spring Boot normalized-email unique index/backfill conflict review, Cloudflare siteverify with single-use tokens and failure policy, and WebAuthn relying-party endpoints with server challenges, credential storage, origin/signature and sign-count verification. Client tokens or stored credential IDs are not production authentication proof.
 
 ### v6.14 — Maintenance banner limited to the admin panel
 

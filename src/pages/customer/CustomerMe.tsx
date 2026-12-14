@@ -20,6 +20,7 @@ import { generateBase32Secret, buildOtpAuthUri, renderQrDataUrl } from "@/lib/to
 import { formatDate } from "@/lib/utils";
 import { isVip, CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
 import { Crown } from "lucide-react";
+import PasskeySettings from "@/components/customer/PasskeySettings";
 
 const PIN_STORAGE_KEY = "cc_customer_txn_pin";
 const TOTP_SECRET_KEY = "cc_customer_totp_secret";
@@ -96,7 +97,7 @@ export default function CustomerMe() {
   const location = useLocation();
 
   useEffect(() => {
-    if ((location.state as any)?.openWallet) {
+    if ((location.state as { openWallet?: boolean } | null)?.openWallet) {
       setActiveSection("wallet");
     }
   }, [location.state]);
@@ -1043,6 +1044,8 @@ export default function CustomerMe() {
               {twoFactorEnabled ? "Disable 2FA" : "Enable 2FA"}
             </Button>
           </div>
+
+          <PasskeySettings email={savedEmail} />
 
           {/* Transaction PIN Dialog */}
           <Dialog open={pinDialogOpen} onOpenChange={(o) => { setPinDialogOpen(o); if (!o) resetPinForm(); }}>
