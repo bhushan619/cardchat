@@ -1,7 +1,7 @@
 # CardChat — Product Requirements Document (PRD)
 
-**Version:** 6.15
-**Date:** December 14, 2026
+**Version:** 6.16
+**Date:** December 16, 2026
 **Status:** Interactive Prototype (Frontend Only — Mock Data)  
 **Platform:** React 18 + Vite + Tailwind CSS + TypeScript  
 **Live Preview:** https://cardchat.lovable.app
@@ -9,6 +9,16 @@
 ---
 
 ## Table of Contents
+
+### v6.16 — Customer filter audiences, popup tag targeting and preview stability
+
+- Notification and popup creation add a **Customer filters** option to **Target Audience** (Everyone / Specified Users / Customer filters). The filter section is shown, validated and saved only when that option is selected; tables label such records "Customer filters".
+- Three filters are available, each switched on independently: **Registration time** (days), **Transaction amount** and **Last active time** (days). Each supports **Single value** or **Range**, with a live sentence describing who will be targeted.
+- Single value N targets customers whose value is at least N but less than N+1 (e.g. 7 days = registered at least 7 days but less than 8 days). Range A–B targets values from A up to less than B+1 (e.g. 0–1 day includes customers who register after activation and those registered at least 1 but less than 2 days). Enabled filters combine (all must match). Negative or invalid values and From greater than To block saving. Rules live in `src/lib/audienceFilters.ts` with unit tests.
+- Popup **Specified Users** now offers the same **Customer selection method** as notifications: **Customer tags** (shared multi-select tag selector, stored by tag ID) or **Customer list** (alias entry plus Upload customer list / Download template). Validation is per method, the unused selection is cleared on save, and the popup table shows Customer Tags / Customer List.
+- Browser storage access is wrapped by `src/lib/browserStorage.ts`: if storage is full or blocked, notifications and the theme keep working for the current tab instead of crashing the page.
+- Changing the page address from outside the app (such as the preview's page selector) now updates the displayed screen without adding extra history entries.
+- Prototype only: customer filters and popup tag audiences are stored with each record but do not yet change who actually receives a notification or sees a popup; audience resolution remains backend work.
 
 ### v6.15 — Email normalization, Turnstile and passkey prototype
 
