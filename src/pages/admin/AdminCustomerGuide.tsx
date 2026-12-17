@@ -39,7 +39,7 @@ const guides: GuideSection[] = [
       { text: "The Home tab features a clean, iOS-inspired modular grid with four core actions: Sell Cards, Live Rates, Chat, and Guide." },
       { text: "A search bar allows filtering cards by name (e.g., 'iTunes', 'Amazon')." },
       { text: "A search bar allows filtering cards by name (e.g., 'iTunes', 'Amazon')." },
-      { text: "Live Rates section below the grid displays current buy rates with card type, format, currency, and ₦ per $1." },
+      { text: "Live Rates section below the grid displays current buy rates with card type, format, currency, and points per $1." },
       { text: "A 'Ready to trade?' CTA at the bottom directs customers to start chatting with an agent.", tip: "If a customer can't find a card, remind them to use the search bar — it filters in real-time." },
     ],
   },

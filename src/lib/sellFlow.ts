@@ -2,7 +2,7 @@
 // quotes, orders and wallet credits here are simulated and never reach the sales system.
 
 export const SELL_BRANDS = ["Razer", "iTunes", "Steam", "Amazon"] as const;
-export const SELL_CURRENCIES = ["USD", "GBP", "EUR"] as const;
+export const SELL_CURRENCIES = ["USD", "GBP", "EUR", "CAD"] as const;
 export const SELL_FORMATS = ["Physical", "E-Code"] as const;
 export const QUICK_VALUES = [50, 100, 200, 300, 400, 500];
 export const PHOTO_LIMIT = 10;
@@ -17,7 +17,7 @@ const BASE_RATES = [
   [1320, 1310],
   [1110, 1100],
 ];
-const CURRENCY_FACTOR = [1, 1.18, 1.08];
+const CURRENCY_FACTOR = [1, 1.18, 1.08, 0.74];
 
 /** A device photo is a blob URL; a sample photo is its index in the sample sheet. */
 export type SellPhoto = number | string;
@@ -54,8 +54,10 @@ export const isPhysical = (q: SellQuote) => q.format === 0;
 export const brandName = (q: SellQuote) => SELL_BRANDS[q.brand];
 export const formatName = (q: SellQuote) => SELL_FORMATS[q.format];
 export const currencyName = (q: SellQuote) => SELL_CURRENCIES[q.currency];
-export const formatPoints = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
-export const faceLabel = (q: SellQuote) => `${formatPoints(q.value)} ${currencyName(q)}`;
+export { formatPoints } from "@/components/PointsAmount";
+import { formatPoints } from "@/components/PointsAmount";
+import { faceValueLabel } from "@/lib/cardCurrency";
+export const faceLabel = (q: SellQuote) => faceValueLabel(currencyName(q), formatPoints(q.value));
 
 /** Custom card value: up to 5 digits and 2 decimals. */
 export const isValidAmountText = (text: string) => /^\d{1,5}(\.\d{0,2})?$/.test(text);

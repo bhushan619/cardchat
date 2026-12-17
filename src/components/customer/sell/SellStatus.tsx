@@ -53,7 +53,7 @@ export function SellOrderDetail({ order, now, onClose, onOrders, onAgain, onBrow
         <div className="mt-6 rounded-2xl border bg-card p-4">
           <div className="mb-1.5 border-b pb-3"><LineItem quote={order} tag={<StatusTag done={false} />} /></div>
           <InfoRow label="Order number">{order.id}</InfoRow>
-          <InfoRow label="Estimated credit"><Points value={order.total} /></InfoRow>
+          <InfoRow label="Estimated Points"><Points value={order.total} /></InfoRow>
         </div>
         <ol className="mt-6 space-y-4">
           {steps.map((s) => (

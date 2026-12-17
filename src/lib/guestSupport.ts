@@ -44,7 +44,7 @@ export function guestConversations(threads: GuestThread[]): AppConversation[] {
     return {
       id: thread.id, alias: thread.email || `Guest ${index + 1}`, alias2: "", waNickname: "",
       lastMessage: latest?.text ?? "", time: latest?.time ?? "", unread: thread.messages.filter((message) => message.from === "customer").length,
-      status: "consulting", goodRate: 0, totalValue: "₦0", tags: [], channel: "trtc", whatsappNumber: "", source: thread.source,
+      status: "consulting", goodRate: 0, totalValue: "0", tags: [], channel: "trtc", whatsappNumber: "", source: thread.source,
     };
   });
 }

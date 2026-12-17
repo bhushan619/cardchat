@@ -25,6 +25,7 @@ import { isVip, CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
 import { Crown, ChevronLeft } from "lucide-react";
 import PasskeySettings from "@/components/customer/PasskeySettings";
 import { AccountHeader } from "@/components/customer/account/AccountParts";
+import { PointMark, PointsAmount } from "@/components/PointsAmount";
 import { BankAccountsV2, SecurityV2, SettingsV2 } from "@/components/customer/account/AccountScreensV2";
 
 const PIN_STORAGE_KEY = "cc_customer_txn_pin";
@@ -59,10 +60,10 @@ const TIMELINE_STEPS = [
 ];
 
 const customerOrders: CustomerOrder[] = [
-  { id: "ORD-20260318-001", cardType: "iTunes US", totalFaceValue: "$200", rate: "₦680", totalPayout: "₦215,200", status: "success", date: "18/03/2026", bank: "First Bank ****1234" },
-  { id: "ORD-20260317-005", cardType: "Amazon US", totalFaceValue: "$150", rate: "₦620", totalPayout: "₦93,000", status: "success", date: "17/03/2026", bank: "GTBank ****5678" },
-  { id: "ORD-20260316-003", cardType: "Steam US", totalFaceValue: "$200", rate: "₦600", totalPayout: "₦120,000", status: "failed", date: "16/03/2026", bank: "Access Bank ****9012" },
-  { id: "ORD-20260315-008", cardType: "iTunes UK", totalFaceValue: "$100", rate: "₦850", totalPayout: "₦85,000", status: "order_processing", date: "15/03/2026", bank: "First Bank ****1234" },
+  { id: "ORD-20260318-001", cardType: "iTunes US", totalFaceValue: "$200", rate: "680", totalPayout: "215,200", status: "success", date: "18/03/2026", bank: "First Bank ****1234" },
+  { id: "ORD-20260317-005", cardType: "Amazon US", totalFaceValue: "$150", rate: "620", totalPayout: "93,000", status: "success", date: "17/03/2026", bank: "GTBank ****5678" },
+  { id: "ORD-20260316-003", cardType: "Steam US", totalFaceValue: "$200", rate: "600", totalPayout: "120,000", status: "failed", date: "16/03/2026", bank: "Access Bank ****9012" },
+  { id: "ORD-20260315-008", cardType: "iTunes UK", totalFaceValue: "$100", rate: "850", totalPayout: "85,000", status: "order_processing", date: "15/03/2026", bank: "First Bank ****1234" },
 ];
 
 function NotificationToggle({ label, desc, defaultOn }: { label: string; desc: string; defaultOn: boolean }) {
@@ -352,7 +353,7 @@ export default function CustomerMe() {
                   {balanceVisible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                 </button>
               </div>
-              <p className="text-3xl font-heading font-bold mt-1">{balanceVisible ? `₦${availableBalance.toLocaleString()}` : "₦ ••••••"}</p>
+              <p className="text-3xl font-heading font-bold mt-1">{balanceVisible ? <PointsAmount value={availableBalance} /> : <span className="inline-flex items-center gap-1"><PointMark className="h-[0.84em] w-[0.84em]" /> ••••••</span>}</p>
               {balanceVisible && (
                 <p className="text-xs opacity-80 mt-1">
                   ({tradingBalance.toLocaleString()} Trading + {(rewardsBalance + rewardCredit).toLocaleString()} Rewards)
@@ -380,7 +381,7 @@ export default function CustomerMe() {
                         <Clock className="w-4 h-4 text-warning" />
                       </div>
                       <div>
-                        <p className="text-xs font-medium">₦{pw.amount.toLocaleString()}</p>
+                        <p className="text-xs font-medium"><PointsAmount value={pw.amount} /></p>
                         <p className="text-[10px] text-muted-foreground">{pw.bank}</p>
                       </div>
                     </div>
@@ -400,7 +401,7 @@ export default function CustomerMe() {
                       <CheckCircle className="w-6 h-6 text-success" />
                     </div>
                     <p className="font-heading font-semibold">Withdrawal Successful</p>
-                    <p className="text-xs text-muted-foreground">₦{parseInt(withdrawAmount).toLocaleString()} sent to your bank</p>
+                    <p className="text-xs text-muted-foreground"><PointsAmount value={parseInt(withdrawAmount)} /> sent to your bank</p>
                   </div>
                 ) : (
                   <>
@@ -409,10 +410,10 @@ export default function CustomerMe() {
                       <button onClick={() => setShowWithdraw(false)} className="text-muted-foreground text-sm">✕</button>
                     </div>
                     <div>
-                      <label className="text-xs text-muted-foreground">Amount (₦)</label>
+                      <label className="text-xs text-muted-foreground">Amount (points)</label>
                       <Input
                         type="number"
-                        placeholder={`Min ₦${MIN_WITHDRAWAL.toLocaleString()} — Max ₦${MAX_WITHDRAWAL.toLocaleString()}`}
+                        placeholder={`Min ${MIN_WITHDRAWAL.toLocaleString()} — Max ${MAX_WITHDRAWAL.toLocaleString()} points`}
                         value={withdrawAmount}
                         onChange={e => setWithdrawAmount(e.target.value)}
                         className="mt-1"
@@ -422,7 +423,7 @@ export default function CustomerMe() {
                           Amount must be between {withdrawalLimitsLabel}
                         </p>
                       )}
-                      <p className="text-[10px] text-muted-foreground mt-1">Available: ₦{availableBalance.toLocaleString()}</p>
+                      <p className="text-[10px] text-muted-foreground mt-1">Available: <PointsAmount value={availableBalance} /></p>
                     </div>
                     <div>
                       <label className="text-xs text-muted-foreground">Select Bank Account</label>
@@ -484,7 +485,7 @@ export default function CustomerMe() {
                       <p className="text-[10px] text-muted-foreground">{formatDateAndTime(t.date, t.time)}</p>
                     </div>
                     <p className={`text-sm font-bold shrink-0 ${t.type === "credit" ? "text-success" : "text-warning"}`}>
-                      {t.type === "credit" ? "+" : "-"}₦{t.amount.toLocaleString()}
+                      <PointsAmount value={t.amount} prefix={t.type === "credit" ? "+" : "-"} />
                     </p>
                   </>
                 );
@@ -530,7 +531,7 @@ export default function CustomerMe() {
                 {/* Amount */}
                 <div className="text-center py-4 bg-warning/5 rounded-xl">
                   <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Amount</p>
-                  <p className="text-3xl font-bold text-warning">-₦{selectedWithdrawal.amount.toLocaleString()}</p>
+                  <p className="text-3xl font-bold text-warning"><PointsAmount value={selectedWithdrawal.amount} prefix="-" /></p>
                   <span className="inline-flex items-center gap-1 mt-2 px-2 py-0.5 rounded-full bg-success/10 text-success text-[10px] font-medium">
                     <CheckCircle className="w-3 h-3" /> Successful
                   </span>
@@ -542,7 +543,7 @@ export default function CustomerMe() {
                     { label: "Destination", value: selectedWithdrawal.description.replace(/^Withdrawal to\s*/i, "") },
                     { label: "Date", value: formatDateAndTime(selectedWithdrawal.date, selectedWithdrawal.time) },
                     { label: "Reference ID", value: selectedWithdrawal.id, copy: true },
-                    { label: "Transaction Fee", value: "₦0.00" },
+                    { label: "Transaction Fee", value: <PointsAmount value="0.00" /> },
                     { label: "Payment Method", value: "Bank Transfer" },
                   ].map(row => (
                     <div key={row.label} className="flex items-center justify-between px-3 py-2.5">
@@ -551,7 +552,7 @@ export default function CustomerMe() {
                         <p className="text-xs font-medium text-right">{row.value}</p>
                         {row.copy && (
                           <button
-                            onClick={() => { navigator.clipboard.writeText(row.value); toast.success("Copied"); }}
+                            onClick={() => { navigator.clipboard.writeText(String(row.value)); toast.success("Copied"); }}
                             className="p-1 hover:bg-muted rounded"
                           >
                             <Copy className="w-3 h-3 text-muted-foreground" />
@@ -584,7 +585,7 @@ export default function CustomerMe() {
                 {/* Amount */}
                 <div className="text-center py-4 bg-success/5 rounded-xl">
                   <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Amount Credited</p>
-                  <p className="text-3xl font-bold text-success">+₦{selectedCreditTx.amount.toLocaleString()}</p>
+                  <p className="text-3xl font-bold text-success"><PointsAmount value={selectedCreditTx.amount} plus /></p>
                   <span className="inline-flex items-center gap-1 mt-2 px-2 py-0.5 rounded-full bg-success/10 text-success text-[10px] font-medium">
                     <CheckCircle className="w-3 h-3" /> Successful
                   </span>
@@ -617,7 +618,7 @@ export default function CustomerMe() {
                             <p className="text-xs font-medium text-right">{row.value}</p>
                             {'copy' in row && row.copy && (
                               <button
-                                onClick={() => { navigator.clipboard.writeText(row.value); toast.success("Copied"); }}
+                                onClick={() => { navigator.clipboard.writeText(String(row.value)); toast.success("Copied"); }}
                                 className="p-1 hover:bg-muted rounded"
                               >
                                 <Copy className="w-3 h-3 text-muted-foreground" />
@@ -646,7 +647,7 @@ export default function CustomerMe() {
                 Enter Transaction PIN
               </DialogTitle>
               <DialogDescription>
-                Confirm your 6-digit Transaction PIN to authorize this withdrawal of ₦{withdrawAmount ? Number(withdrawAmount).toLocaleString() : "0"}.
+                Confirm your 6-digit Transaction PIN to authorize this withdrawal of <PointsAmount value={withdrawAmount ? Number(withdrawAmount) : 0} />.
               </DialogDescription>
             </DialogHeader>
             <div className="flex flex-col items-center gap-3 py-2">
@@ -816,7 +817,7 @@ export default function CustomerMe() {
             <div className={`w-12 h-12 mx-auto rounded-full flex items-center justify-center bg-card`}>
               <StatusIcon className={`w-6 h-6 ${cfg.color}`} />
             </div>
-            <p className="text-lg font-heading font-bold">{selectedOrder.totalPayout}</p>
+            <p className="text-lg font-heading font-bold"><PointsAmount value={selectedOrder.totalPayout} /></p>
             <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${cfg.bg} ${cfg.color}`}>
               {cfg.label}
             </span>
@@ -862,8 +863,8 @@ export default function CustomerMe() {
               {[
                 { label: "Card Type", value: selectedOrder.cardType },
                 { label: "Amount", value: selectedOrder.totalFaceValue },
-                { label: "Card Rate", value: selectedOrder.rate },
-                { label: "Payout", value: selectedOrder.totalPayout },
+                { label: "Card Rate", value: <PointsAmount value={selectedOrder.rate} /> },
+                { label: "Payout", value: <PointsAmount value={selectedOrder.totalPayout} /> },
               ].map(item => (
                 <div key={item.label} className="flex items-center justify-between">
                   <p className="text-xs text-muted-foreground">{item.label}</p>
@@ -975,7 +976,7 @@ export default function CustomerMe() {
                       {cfg.label}
                     </span>
                   </div>
-                  <p className="text-xs text-muted-foreground">{order.totalFaceValue} · {order.totalPayout}</p>
+                  <p className="text-xs text-muted-foreground">{order.totalFaceValue} · <PointsAmount value={order.totalPayout} /></p>
                   <p className="text-[10px] text-muted-foreground mt-0.5">{formatDateTime(order.date)}</p>
                 </div>
                 <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -1004,7 +1005,7 @@ export default function CustomerMe() {
           <div className="grid grid-cols-2 gap-3">
             {[
               { label: "Total Trades", value: "24" },
-              { label: "Total Value", value: "₦1.2M" },
+              { label: "Total Value", value: <PointsAmount value="1.2M" /> },
               { label: "Success Rate", value: "96%" },
               { label: "Avg. Turnaround", value: "12 min" },
             ].map(s => (
@@ -1426,7 +1427,7 @@ export default function CustomerMe() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs opacity-80">Wallet Balance</p>
-              <p className="text-2xl font-heading font-bold">{balanceVisible ? `₦${(walletBalance + rewardCredit).toLocaleString()}` : "₦ ••••••"}</p>
+              <p className="text-2xl font-heading font-bold">{balanceVisible ? <PointsAmount value={walletBalance + rewardCredit} /> : <span className="inline-flex items-center gap-1"><PointMark className="h-[0.84em] w-[0.84em]" /> ••••••</span>}</p>
               {balanceVisible && (
                 <p className="text-[11px] opacity-80 mt-0.5">
                   ({tradingBalance.toLocaleString()} Trading + {(rewardsBalance + rewardCredit).toLocaleString()} Rewards)

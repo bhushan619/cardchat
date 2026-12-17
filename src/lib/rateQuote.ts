@@ -3,6 +3,8 @@
 // 15-minute lock so an accepted quote pre-fills the Sales Order wizard.
 
 import { cardRates } from "@/data/mock";
+import { perUnitLabel } from "@/lib/cardCurrency";
+import { pointsText } from "@/components/PointsAmount";
 
 export interface DetectedRateQuote {
   cardType: string;
@@ -184,8 +186,8 @@ export function buildQuoteMessage(q: {
   return [
     "📋 Rate Quote",
     `Card: ${q.cardType} ${symbol}${q.amount} (${q.cardFormat})`,
-    `Rate: Pts ${q.rate.toLocaleString()} / ${symbol === "$" ? "$" : q.currency}`,
-    `You receive: Pts ${total.toLocaleString()}`,
+    `Current Points: ${pointsText(q.rate)} ${perUnitLabel(q.currency)}`,
+    `Estimated Points: ${pointsText(total)}`,
     "",
     'Reply "Accept" to start the trade.',
   ].join("\n");

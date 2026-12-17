@@ -339,7 +339,7 @@ export default function AdminWallets() {
                   <RefreshCw className="w-3 h-3" />
                 </button>
               </div>
-              <p className="text-xl font-heading font-bold text-accent">₦{p.balance.toLocaleString()}</p>
+              <p className="text-xl font-heading font-bold text-accent"><PointsAmount value={p.balance} /></p>
               <p className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-success" /> Connected · {formatDateTime(p.lastSync)}
               </p>

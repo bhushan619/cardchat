@@ -5,7 +5,7 @@ import { Shield, Zap, HeadphonesIcon, TrendingUp, Gift, Trophy, Calculator, Star
 
 const features = [
   { icon: Shield, title: "Bank-Grade Security", desc: "End-to-end encryption, PIN-protected withdrawals, and verified agents on every trade." },
-  { icon: Zap, title: "Instant Settlements", desc: "Get paid in Naira to your wallet within minutes of card verification." },
+  { icon: Zap, title: "Instant Settlements", desc: "Get paid in points to your wallet within minutes of card verification." },
   { icon: HeadphonesIcon, title: "24/7 Live Support", desc: "Real humans on chat around the clock — never wait for help." },
   { icon: TrendingUp, title: "$50M+ Traded", desc: "Trusted by thousands of traders since 2019 with industry-best rates." },
 ];
@@ -13,7 +13,7 @@ const features = [
 const steps = [
   { n: "01", title: "Pick a card", desc: "Browse live rates for Amazon, iTunes, Steam, Google Play and more." },
   { n: "02", title: "Chat with an agent", desc: "Connect with a verified trader. Share your card details securely." },
-  { n: "03", title: "Get paid instantly", desc: "Naira hits your wallet the moment your card is confirmed." },
+  { n: "03", title: "Get paid instantly", desc: "Points hit your wallet the moment your card is confirmed." },
 ];
 
 const perks = [
@@ -82,7 +82,7 @@ export default function Landing() {
             Trade gift cards at the <span className="text-accent">best rates</span> in Nigeria
           </h1>
           <p className="text-muted-foreground text-lg mt-6 max-w-2xl mx-auto">
-            CardChat is the secure marketplace where verified agents pay you Naira for your gift cards — instantly, transparently, and around the clock.
+            CardChat is the secure marketplace where verified agents pay you points for your gift cards — instantly, transparently, and around the clock.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center mt-8">
             <Button
@@ -99,7 +99,7 @@ export default function Landing() {
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-8 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-accent" /> No hidden fees</span>
             <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-accent" /> Verified agents</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-accent" /> Instant Naira payouts</span>
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-accent" /> Instant points payouts</span>
           </div>
         </div>
       </header>
@@ -229,7 +229,7 @@ export default function Landing() {
       <section className="max-w-4xl mx-auto px-6 py-20 text-center">
         <h2 className="font-heading text-3xl md:text-4xl font-bold">Ready to trade?</h2>
         <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
-          Join thousands getting the best Naira rates on their gift cards every day.
+          Join thousands getting the best points rates on their gift cards every day.
         </p>
         <Button
           size="lg"

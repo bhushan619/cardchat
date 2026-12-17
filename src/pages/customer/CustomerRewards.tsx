@@ -14,6 +14,7 @@ import { currentUserAlias } from "@/data/rankingMock";
 
 import { rewardHistory, LIMIT_REACHED_CODES } from "@/data/customerRewardsMock";
 import { Navigate } from "react-router-dom";
+import { PointsAmount } from "@/components/PointsAmount";
 
 export default function CustomerRewards() {
   const { navigate, version, destination } = useCustomerNavigation();
@@ -76,15 +77,15 @@ export default function CustomerRewards() {
         {/* Total Rewards Card */}
         <div className="bg-gradient-to-br from-accent to-accent/80 rounded-2xl p-4 text-accent-foreground text-center">
           <p className="text-[11px] opacity-80">Total Rewards Earned</p>
-          <p className="text-2xl font-heading font-bold mt-0.5">₦{rewardsBalance.toLocaleString()}</p>
+          <p className="text-2xl font-heading font-bold mt-0.5"><PointsAmount value={rewardsBalance} /></p>
           <div className="flex justify-center gap-6 mt-2.5">
             <div>
-              <p className="text-base font-heading font-bold">₦{totalRanking.toLocaleString()}</p>
+              <p className="text-base font-heading font-bold"><PointsAmount value={totalRanking} /></p>
               <p className="text-[10px] opacity-70">Ranking</p>
             </div>
             <div className="w-px bg-accent-foreground/20" />
             <div>
-              <p className="text-base font-heading font-bold">₦{totalReferral.toLocaleString()}</p>
+              <p className="text-base font-heading font-bold"><PointsAmount value={totalReferral} /></p>
               <p className="text-[10px] opacity-70">Referral</p>
             </div>
           </div>
@@ -196,7 +197,7 @@ export default function CustomerRewards() {
                 </div>
                 <p className="text-sm font-bold text-success shrink-0 flex items-center gap-0.5">
                   <ArrowDownLeft className="w-3 h-3" />
-                  ₦{r.amount.toLocaleString()}
+                  <PointsAmount value={r.amount} />
                 </p>
               </div>
             );})}

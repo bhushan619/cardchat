@@ -1,4 +1,5 @@
 import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
+import { PointsAmount } from "@/components/PointsAmount";
 import { formatDateTime } from "@/lib/dateTime";
 import NotificationPermissionBar from "@/components/customer/NotificationPermissionBar";
 import { useRef, useState } from "react";
@@ -60,9 +61,9 @@ type PinnedOrder = {
 };
 
 const PINNED_ORDERS: PinnedOrder[] = [
-  { id: "ORD-20260318-001", cardType: "iTunes US",  amount: "$200", rate: "₦680", payout: "₦136,000", status: "success" },
-  { id: "ORD-20260318-002", cardType: "Amazon US",  amount: "$150", rate: "₦620", payout: "₦93,000",  status: "order_processing" },
-  { id: "ORD-20260318-003", cardType: "Steam US",   amount: "$100", rate: "₦600", payout: "₦60,000",  status: "order_created" },
+  { id: "ORD-20260318-001", cardType: "iTunes US",  amount: "$200", rate: "680", payout: "136,000", status: "success" },
+  { id: "ORD-20260318-002", cardType: "Amazon US",  amount: "$150", rate: "620", payout: "93,000",  status: "order_processing" },
+  { id: "ORD-20260318-003", cardType: "Steam US",   amount: "$100", rate: "600", payout: "60,000",  status: "order_created" },
 ];
 
 
@@ -253,8 +254,8 @@ export default function CustomerChatView({ onBack }: { onBack: () => void }) {
                     {cfg.label}
                   </span>
                 </div>
-                <p className="text-[10px] text-muted-foreground truncate">{o.cardType} · {o.amount} · {o.rate}</p>
-                <p className="text-[10px] font-medium text-accent mt-0.5">Payout {o.payout}</p>
+                <p className="text-[10px] text-muted-foreground truncate">{o.cardType} · {o.amount} · <PointsAmount value={o.rate} /></p>
+                <p className="text-[10px] font-medium text-accent mt-0.5">Payout <PointsAmount value={o.payout} /></p>
               </button>
             );
           })}
@@ -355,7 +356,7 @@ export default function CustomerChatView({ onBack }: { onBack: () => void }) {
 
         {(currentIdx >= 2) && (
           <div className="bg-success/10 border border-success/30 rounded-lg p-3 text-center">
-            <p className="text-xs text-success font-semibold">✅ ₦136,000 has been added to your wallet</p>
+            <p className="text-xs text-success font-semibold">✅ <PointsAmount value={136000} /> has been added to your wallet</p>
             <p className="text-[10px] text-muted-foreground mt-1">10:40 AM</p>
           </div>
         )}
@@ -408,8 +409,8 @@ export default function CustomerChatView({ onBack }: { onBack: () => void }) {
                 {[
                   { label: "Card Type", value: selectedOrder.cardType },
                   { label: "Amount", value: selectedOrder.amount },
-                  { label: "Card Rate", value: selectedOrder.rate },
-                  { label: "Payout", value: selectedOrder.payout },
+                  { label: "Card Rate", value: <PointsAmount value={selectedOrder.rate} /> },
+                  { label: "Payout", value: <PointsAmount value={selectedOrder.payout} /> },
                 ].map(item => (
                   <div key={item.label} className="flex items-center justify-between">
                     <p className="text-xs text-muted-foreground">{item.label}</p>

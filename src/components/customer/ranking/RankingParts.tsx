@@ -1,16 +1,10 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
-import { POINT_GLYPH } from "@/components/customer/sell/SellParts";
 import { cn } from "@/lib/utils";
+import { PointMark } from "@/components/PointsAmount";
 
-export function PointMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 100 100" className={className} fill="currentColor" aria-hidden>
-      <path d={POINT_GLYPH} />
-    </svg>
-  );
-}
+export { PointMark } from "@/components/PointsAmount";
 
 /** Coloured place chip for the Top 10; a plain number below that. */
 export function RankBadge({ rank, large }: { rank: number; large?: boolean }) {

@@ -1,6 +1,6 @@
 # CardChat — Product Requirements Document (PRD)
 
-**Version:** 6.17
+**Version:** 6.18
 **Date:** December 17, 2026
 **Status:** Interactive Prototype (Frontend Only — Mock Data)  
 **Platform:** React 18 + Vite + Tailwind CSS + TypeScript  
@@ -9,6 +9,11 @@
 ---
 
 ## Table of Contents
+
+### v6.18 — Points currency, card-currency selectors and chart labels
+- Replaced visible Naira (`₦`) amounts with the Figma CardChat points mark across customer and admin screens, including wallets, orders, chat, rewards, ranking and settlement displays. Plain-text messages and validation use "points" where an icon cannot be embedded.
+- Calculator labels are **Estimated Points** and **Current Points**. Currency choices follow the selected card, and card face values retain their currency symbols: USD `$`, EUR `€`, GBP `£`, CAD `₵`, AUD `A$`, and HKD `HK$`. A CAD 100 card therefore shows `₵100` and `per ₵1`, while its estimate remains points. CAD rates are prototype sample data.
+- V2 Home chart axes use the points mark and lowercase compact values such as `90k` and `120k`. Interactive transaction markers show tooltips such as "Sold for $200 at [points icon]176,800"; only the point amount changes symbol, not the card's face value.
 
 ### v6.17 — New User 7-Day Trading Reward and ₦8,000 minimum withdrawal
 - V2 Bank accounts, Security, App settings and User guide follow the CardChat 2.0 Figma frames (grouped rows, security score, notification and language sub-screens, searchable guide topics); V1 unchanged.

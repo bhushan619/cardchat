@@ -3,24 +3,15 @@ import { ChevronLeft, ReceiptText, X } from "lucide-react";
 import cardArt from "@/assets/sell-card-art.webp.asset.json";
 import samplePhotos from "@/assets/sell-sample-photos.webp.asset.json";
 import { cn } from "@/lib/utils";
-import {
-  brandName, currencyName, faceLabel, formatName, formatPoints, type SellPhoto, type SellQuote,
-} from "@/lib/sellFlow";
+import { formatPoints, PointsAmount } from "@/components/PointsAmount";
+import { brandName, currencyName, faceLabel, formatName, type SellPhoto, type SellQuote } from "@/lib/sellFlow";
+import { perUnitLabel } from "@/lib/cardCurrency";
 
-export const POINT_GLYPH =
-  "M94.2562 23.8573 A48 48 0 0 0 6 50 A48 48 0 0 0 15.4648 78.6188 L7.5 96.5 L25.3812 88.5352 A48 48 0 0 0 94.2562 76.1427 L84.6953 69.9338 A36.6 36.6 0 1 1 84.6953 30.0662 Z M77.9021 34.4778 A28.5 28.5 0 1 0 77.9021 65.5222 L68.6767 59.5312 A17.5 17.5 0 1 1 68.6767 40.4688 Z";
+export { POINT_GLYPH } from "@/components/PointsAmount";
 
 /** An amount of CardChat points, with the points mark in front. */
-export function Points({ value, plus, className }: { value: number | null; plus?: boolean; className?: string }) {
-  return (
-    <span className={cn("inline-flex items-center gap-[0.12em] whitespace-nowrap tabular-nums align-middle", className)}>
-      {plus && <span>+</span>}
-      <svg viewBox="0 0 100 100" className="h-[0.84em] w-[0.84em]" fill="currentColor" role="img" aria-label="points">
-        <path d={POINT_GLYPH} />
-      </svg>
-      {value === null ? "—" : formatPoints(value)}
-    </span>
-  );
+export function Points({ value, plus, className }: { value: number | string | null; plus?: boolean; className?: string }) {
+  return <PointsAmount value={value} plus={plus} className={className} />;
 }
 
 /** Brand card artwork, cut from the shared 2×2 art sheet. */
@@ -75,7 +66,7 @@ export function QuoteHero({ quote, kind = "estimate" }: { quote: SellQuote; kind
         </>
       )}
       <p className="text-[13px] font-medium text-white/90">
-        {kind === "chat" ? "Calculator quote" : kind === "summary" ? "Estimated credit" : "You receive"}
+        {kind === "chat" ? "Current Points" : kind === "summary" ? "Current Points" : "Estimated Points"}
       </p>
       <p className={cn("font-heading font-bold tracking-tight mt-1", size)}>
         <Points value={quote.value ? quote.total : null} />
@@ -83,7 +74,7 @@ export function QuoteHero({ quote, kind = "estimate" }: { quote: SellQuote; kind
       {(kind === "estimate" || kind === "compact") && (
         <p className="flex items-center gap-1.5 text-[13px] text-white/95 mt-1.5">
           <span className="h-[7px] w-[7px] rounded-full" style={{ background: "var(--sell-shine)" }} />
-          1 {currencyName(quote)} = <Points value={quote.rate} />
+          Current Points <Points value={quote.rate} /> {perUnitLabel(currencyName(quote))}
         </p>
       )}
     </div>

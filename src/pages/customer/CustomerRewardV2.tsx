@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ArrowDownLeft, CheckCircle, Copy, Gift, Info, Timer, Trophy, Users, XCircle } from "lucide-react";
 import { toast } from "sonner";
-import { BottomSheet, SheetHead } from "@/components/customer/sell/SellParts";
+import { BottomSheet, Points, SheetHead } from "@/components/customer/sell/SellParts";
 import { primaryPill, ScreenHeader, Segmented } from "@/components/customer/ranking/RankingParts";
 import { Input } from "@/components/ui/input";
 import { LIMIT_REACHED_CODES, rewardHistory } from "@/data/customerRewardsMock";
@@ -11,7 +11,7 @@ import { formatDateTime } from "@/lib/dateTime";
 import { getReferralBonus } from "@/lib/referralBonus";
 import { cn, maskAlias } from "@/lib/utils";
 import {
-  activityEnd, claimTier, creditedTotal, formatCountdown, maxReward, ME_REWARD_ALIAS, naira, progressPercent,
+  activityEnd, claimTier, creditedTotal, formatCountdown, maxReward, ME_REWARD_ALIAS, pointsLabel, progressPercent,
   resetRewardState, showRewardIcon, STATUS_LABEL, successfulCount, successfulTotal, tierRequirement, tierStatus,
   updateParticipant, useRewardState, type Participant, type RewardConfig, type TierStatus,
 } from "@/lib/newUserReward";
@@ -74,11 +74,11 @@ export default function CustomerRewardV2() {
       <div className="flex-1 overflow-y-auto pb-10">
         <section className="rank-hero mx-5 rounded-3xl p-5" aria-label="Total rewards">
           <p className="text-[13px] opacity-85">Total rewards earned</p>
-          <p className="font-heading text-4xl font-bold tracking-tight" data-testid="rewards-total">{naira(ranking + referral + newUserEarned)}</p>
+          <p className="font-heading text-4xl font-bold tracking-tight" data-testid="rewards-total"><Points value={ranking + referral + newUserEarned} /></p>
           <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
             {[["New user", newUserEarned], ["Ranking", ranking], ["Referral", referral]].map(([label, value]) => (
               <div key={label} className="rounded-xl bg-white/12 px-1 py-2">
-                <dd className="font-heading text-[15px] font-bold">{naira(value as number)}</dd>
+                <dd className="font-heading text-[15px] font-bold"><Points value={value as number} /></dd>
                 <dt className="text-[11px] opacity-80">{label}</dt>
               </div>
             ))}
@@ -101,7 +101,7 @@ export default function CustomerRewardV2() {
           <SheetHead title="How rewards work" onClose={() => setShowInfo(false)} />
           <ul className="space-y-3.5 pt-4">
             {[
-              ...(newUserOpen ? [{ icon: Gift, title: "New user reward", desc: `Trade within ${config.windowDays} days of registering and claim up to ${naira(maxReward(config))} as your successful trades add up.` }] : []),
+              ...(newUserOpen ? [{ icon: Gift, title: "New user reward", desc: `Trade within ${config.windowDays} days of registering and claim up to ${pointsLabel(maxReward(config))} as your successful trades add up.` }] : []),
               { icon: Trophy, title: "Ranking rewards", desc: "Earn rewards based on your trading volume in each round (1st–15th and 16th–end of month)." },
               { icon: Users, title: "Referral rewards", desc: "Share your referral code and earn an automatic bonus when a friend completes their first trade." },
               { icon: CheckCircle, title: "Invite limit", desc: bonus.maxReferralsPerUser > 0 ? `You can earn referral bonuses for up to ${bonus.maxReferralsPerUser} invited friends.` : "There's no limit on how many friends you can invite." },
@@ -126,7 +126,7 @@ function NewUserPanel({ me, config, now, onTick }: { me: Participant; config: Re
   const end = activityEnd(me, config);
   const claim = (tierId: string, reward: number) => {
     updateParticipant(ME_REWARD_ALIAS, (p) => claimTier(p, tierId, config, Date.now()));
-    toast.success(me.suspicious ? "Claim received — it will be credited after review." : `${naira(reward)} credited to your account.`);
+    toast.success(me.suspicious ? "Claim received — it will be credited after review." : `${pointsLabel(reward)} credited to your account.`);
   };
   const addOrder = (status: "success" | "cancelled") => {
     updateParticipant(ME_REWARD_ALIAS, (p) => ({
@@ -139,12 +139,12 @@ function NewUserPanel({ me, config, now, onTick }: { me: Participant; config: Re
     <>
       <section className={card} aria-label="Reward progress">
         <p className="text-[13px] text-muted-foreground">
-          Trade within {config.windowDays} days of registering and earn up to {naira(maxReward(config))}.
+          Trade within {config.windowDays} days of registering and earn up to <Points value={maxReward(config)} />.
         </p>
         <div className="mt-3 flex items-end justify-between gap-3">
           <div>
             <p className="text-xs text-muted-foreground">Total successful trades</p>
-            <p className="font-heading text-3xl font-bold tracking-tight" data-testid="reward-total">{naira(total)}</p>
+            <p className="font-heading text-3xl font-bold tracking-tight" data-testid="reward-total"><Points value={total} /></p>
           </div>
           <p className="pb-1 text-xs text-muted-foreground">{successfulCount(me, config)} successful order(s)</p>
         </div>
@@ -172,13 +172,13 @@ function NewUserPanel({ me, config, now, onTick }: { me: Participant; config: Re
                 <Gift className="h-5 w-5" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-heading text-lg font-bold leading-tight">{naira(t.reward)}</p>
+                <p className="font-heading text-lg font-bold leading-tight"><Points value={t.reward} /></p>
                 <p className="text-xs text-muted-foreground">{tierRequirement(t)}</p>
                 <span className={cn("mt-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium", STATUS_STYLE[status])}>{STATUS_LABEL[status]}</span>
               </div>
               <button
                 type="button" disabled={status !== "ready"} onClick={() => claim(t.id, t.reward)}
-                aria-label={`${status === "claimed" ? "Claimed" : "Claim"} ${naira(t.reward)}`}
+                aria-label={`${status === "claimed" ? "Claimed" : "Claim"} ${pointsLabel(t.reward)}`}
                 className={cn("h-10 shrink-0 rounded-full px-5 text-sm font-semibold", status === "ready" ? "bg-accent text-accent-foreground hover:bg-accent/90" : "cursor-not-allowed bg-secondary text-muted-foreground")}
               >
                 {settled ? (status === "claimed" ? "Claimed" : STATUS_LABEL[status]) : "Claim"}
@@ -195,14 +195,14 @@ function NewUserPanel({ me, config, now, onTick }: { me: Participant; config: Re
           <li>Successful transaction amounts add up during the activity. Claim each reward once you meet its requirement.</li>
           <li>Each reward can be claimed only once.</li>
           <li>Only successful transactions count. Failed, cancelled or invalid orders are excluded.</li>
-          <li>Earn up to {naira(maxReward(config))} by completing all {config.tiers.length} rewards.</li>
+          <li>Earn up to <Points value={maxReward(config)} /> by completing all {config.tiers.length} rewards.</li>
         </ol>
       </section>
 
       <section className="rounded-2xl border border-dashed p-4 text-xs" aria-label="Prototype controls">
         <p className="mb-2 text-muted-foreground">Prototype: simulate orders created by an agent</p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="rounded-full border px-3 py-1.5 font-medium" onClick={() => addOrder("success")}>Add successful ₦60,000 order</button>
+          <button type="button" className="rounded-full border px-3 py-1.5 font-medium" onClick={() => addOrder("success")}>Add successful 60,000-point order</button>
           <button type="button" className="rounded-full border px-3 py-1.5 font-medium" onClick={() => addOrder("cancelled")}>Add cancelled order</button>
           <button type="button" className="rounded-full border px-3 py-1.5 font-medium" onClick={() => { resetRewardState(); onTick(); }}>Start over</button>
         </div>
@@ -325,7 +325,7 @@ function HistoryPanel({ me, config }: { me?: Participant; config: RewardConfig }
             <p className="truncate text-sm font-medium">{r.text}</p>
             <p className="text-xs text-muted-foreground">{formatDateTime(r.at)}</p>
           </div>
-          <p className="flex shrink-0 items-center gap-0.5 text-sm font-bold text-success"><ArrowDownLeft className="h-3.5 w-3.5" />{naira(r.amount)}</p>
+          <p className="flex shrink-0 items-center gap-0.5 text-sm font-bold text-success"><ArrowDownLeft className="h-3.5 w-3.5" /><Points value={r.amount} /></p>
         </li>
       ))}
     </ul>

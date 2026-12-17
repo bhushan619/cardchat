@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import PointsAmount from "@/components/admin/PointsAmount";
 
 const statusColors: Record<string, string> = {
   pending_sale: "bg-warning/10 text-warning",
@@ -516,10 +517,7 @@ export default function AdminOrders() {
                                         <div className="flex justify-between text-sm">
                                           <span className="text-muted-foreground">Settlement amount</span>
                                           <span className="font-medium">
-                                            ₦
-                                            {(details.settleRate * details.settleFaceValue).toLocaleString(undefined, {
-                                              maximumFractionDigits: 2,
-                                            })}
+                                            <PointsAmount value={details.settleRate * details.settleFaceValue} />
                                           </span>
                                         </div>
                                         <div className="flex justify-between text-sm border-t pt-2 mt-1">

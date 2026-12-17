@@ -18,6 +18,7 @@ import {
 } from "@/data/rankingMock";
 import { buildScenarioList, scenarioOptions, type Scenario } from "@/data/rankingScenarios";
 import { maskAlias } from "@/lib/utils";
+import { PointsAmount } from "@/components/PointsAmount";
 
 function getMedalIcon(rank: number) {
   if (rank === 1) return <Medal className="w-5 h-5 text-[hsl(45,93%,47%)]" />;
@@ -140,7 +141,7 @@ export default function CustomerRanking() {
                 {rankingTiers.map((t) => (
                   <div key={t.threshold} className="flex justify-between text-xs">
                     <span>≥ {formatVolume(t.threshold)} volume</span>
-                    <span className="font-semibold text-accent">₦{formatVolume(t.reward)}</span>
+                    <span className="font-semibold text-accent"><PointsAmount value={formatVolume(t.reward)} /></span>
                   </div>
                 ))}
               </div>
@@ -184,7 +185,7 @@ export default function CustomerRanking() {
                       Current Reward
                     </p>
                     <p className={`text-xl font-bold ${isUnranked ? "text-muted-foreground" : "text-accent"}`}>
-                      ₦{formatVolume(myReward)}
+                      <PointsAmount value={formatVolume(myReward)} />
                     </p>
                   </div>
                 </div>
@@ -229,7 +230,7 @@ export default function CustomerRanking() {
                   <Flame className="inline w-4 h-4 text-warning mr-1 -mt-0.5" />
                   Trade <span className="font-bold text-warning">{formatVolume(remaining)}</span> more
                   to unlock{" "}
-                  <span className="font-bold text-accent">₦{formatVolume(nextTier.reward)}</span>{" "}
+                  <span className="font-bold text-accent"><PointsAmount value={formatVolume(nextTier.reward)} /></span>{" "}
                   reward{isUnranked ? " — start your first trade!" : " — almost there!"}
                 </p>
               ) : (
@@ -337,7 +338,7 @@ export default function CustomerRanking() {
                           isMe ? "text-accent" : "text-foreground"
                         }`}
                       >
-                        ₦{formatVolume(item.reward)}
+                        <PointsAmount value={formatVolume(item.reward)} />
                       </span>
                     </div>
                   );

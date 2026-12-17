@@ -15,7 +15,7 @@ const user = (amounts: number[], extra: Partial<Participant> = {}): Participant 
 const now = T0 + DAY_MS;
 
 describe("new user 7-day trading reward", () => {
-  it("pays ₦1,000, ₦1,500, ₦2,000, ₦4,000 and ₦7,000, up to ₦15,500", () => {
+  it("pays 1,000, 1,500, 2,000, 4,000 and 7,000, up to 15,500", () => {
     expect(C.tiers.map((t) => [t.threshold, t.reward])).toEqual([[0, 1000], [50000, 1500], [150000, 2000], [350000, 4000], [700000, 7000]]);
     expect(maxReward(C)).toBe(15_500);
   });
@@ -90,7 +90,7 @@ describe("new user 7-day trading reward", () => {
 });
 
 describe("withdrawal limits", () => {
-  it("requires at least ₦8,000 and at most ₦790,000", () => {
+  it("requires at least 8,000 and at most 790,000", () => {
     expect(MIN_WITHDRAWAL).toBe(8_000);
     expect(withdrawalWithinLimits(7_999)).toBe(false);
     expect(withdrawalWithinLimits(8_000)).toBe(true);

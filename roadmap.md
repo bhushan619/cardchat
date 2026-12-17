@@ -87,3 +87,8 @@
 - [x] Confirmed: button reads Claimed; a rejected claim leaves later rewards claimable.
 - [x] Merge the Rewards and New User Reward pages into one V2-design Rewards screen; V1 Rewards unchanged.
 - [x] Give the V2 Bank accounts, Security, App settings, Wallet and User guide pages the new look; V1 unchanged.
+
+## Points currency and card-currency labels
+- [x] Replace visible Naira symbols with the Figma points mark across customer and admin screens.
+- [x] Rename calculator estimates to Estimated Points / Current Points and keep face values in the selected card currency, including CAD ₵.
+- [x] Add compact points chart axes and transaction tooltips; test and verify the affected screens.

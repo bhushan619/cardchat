@@ -1,4 +1,5 @@
 import { formatDateTime } from "@/lib/dateTime";
+import PointsAmount from "@/components/admin/PointsAmount";
 import { appendGuestMessage, guestConversations, isGuestConversation, useGuestThreads } from "@/lib/guestSupport";
 import { Badge } from "@/components/ui/badge";
 import { isVip } from "@/lib/vipCustomers";
@@ -2758,7 +2759,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
                         </div>
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">Monthly Value</span>
-                          <span className="font-medium">{panelConvo.totalValue}</span>
+                          <span className="font-medium"><PointsAmount value={panelConvo.totalValue} /></span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">Tags</span>
@@ -2929,7 +2930,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
                     ["Settle rate", `${settleRate}`],
                     [
                       "Settlement amount",
-                      `₦${settlementAmountCalc.toLocaleString(undefined, { maximumFractionDigits: 2 })}`,
+                      <PointsAmount value={settlementAmountCalc} />,
                     ],
                     [
                       "Total Release",

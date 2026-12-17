@@ -512,7 +512,7 @@ export default function AdminCustomers() {
                   ["Status", statusLabels[selectedCustomer.status] || selectedCustomer.status],
                   ["Good Rate", `${selectedCustomer.goodRate}%`],
                   ["Total Orders", `${selectedCustomer.totalOrders}`],
-                  ["Total points", String(selectedCustomer.totalValue).replace(/₦/g, "")],
+                  ["Total points", String(selectedCustomer.totalValue)],
                   ["Last Active", formatDateTime(selectedCustomer.lastActive)],
                   ["Joined", formatDateTime(selectedCustomer.joinedDate)],
                   ["Last Message", selectedCustomer.lastMessage],

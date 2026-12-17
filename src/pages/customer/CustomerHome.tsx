@@ -30,10 +30,11 @@ import { Input } from "@/components/ui/input";
 import { useNavigate } from "react-router-dom";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { PointMark, PointsAmount } from "@/components/PointsAmount";
+import { currencySymbol, perUnitLabel } from "@/lib/cardCurrency";
 
 // Unique card types and currencies from rates data
 const uniqueCardTypes = [...new Set(cardRates.map((r) => r.cardType))];
-const uniqueCurrencies = [...new Set(cardRates.map((r) => r.currency))];
 
 export default function CustomerHome() {
   const [cardTypeSearch, setCardTypeSearch] = useState("");
@@ -69,6 +70,9 @@ export default function CustomerHome() {
   );
   const calcResult = calcRate && calcDenom ? Number(calcDenom) * (isVipCustomer ? calcRate.vipBuyRate : calcRate.buyRate) : null;
   const calcDenominations = calcRate ? expandDenominations(calcRate.denominationSpec) : [];
+  const calcCurrencies = calcCardType
+    ? [...new Set(cardRates.filter((r) => r.cardType === calcCardType).map((r) => r.currency))]
+    : [];
 
   const coreActions = [
     { icon: Gift, label: "Sell Cards", desc: "Best rates", onClick: () => navigate("/customer/contacts") },
@@ -124,7 +128,7 @@ export default function CustomerHome() {
             </button>
           </div>
           <p className="text-2xl font-heading font-bold">
-            {balanceVisible ? `₦${walletBalance.toLocaleString()}` : "₦ ••••••"}
+            {balanceVisible ? <PointsAmount value={walletBalance} /> : <span className="inline-flex items-center gap-1"><PointMark className="h-[0.84em] w-[0.84em]" /> ••••••</span>}
           </p>
           {balanceVisible && (
             <p className="text-[11px] opacity-80 mt-0.5">
@@ -230,11 +234,11 @@ export default function CustomerHome() {
                           </span>
                         )}
                         <p className="text-sm font-semibold text-accent tabular-nums">
-                          ₦{isVipCustomer ? rate.vipBuyRate : rate.buyRate}
+                          <PointsAmount value={isVipCustomer ? rate.vipBuyRate : rate.buyRate} />
                         </p>
                       </div>
                       {isVipCustomer && (
-                        <p className="text-[9px] text-muted-foreground line-through tabular-nums">₦{rate.buyRate}</p>
+                        <p className="text-[9px] text-muted-foreground line-through tabular-nums"><PointsAmount value={rate.buyRate} /></p>
                       )}
 
                       {(() => {
@@ -377,7 +381,7 @@ export default function CustomerHome() {
                     <SelectValue placeholder="Select currency" />
                   </SelectTrigger>
                   <SelectContent>
-                    {uniqueCurrencies.map((c) => (
+                    {calcCurrencies.map((c) => (
                       <SelectItem key={c} value={c}>
                         {c}
                       </SelectItem>
@@ -397,7 +401,7 @@ export default function CustomerHome() {
                   <SelectContent>
                     {calcDenominations.map((d) => (
                       <SelectItem key={d} value={String(d)}>
-                        ${d}
+                        {currencySymbol(calcCurrency)}{d}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -410,11 +414,12 @@ export default function CustomerHome() {
               >
                 {calcResult ? (
                   <>
-                    <p className="text-xs text-muted-foreground mb-1">You will receive</p>
-                    <p className="text-3xl font-heading font-bold text-accent">₦{calcResult.toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground mb-1">Estimated Points</p>
+                    <p className="text-3xl font-heading font-bold text-accent"><PointsAmount value={calcResult} /></p>
+                    {calcRate && <p className="mt-1 flex items-center justify-center gap-1 text-xs text-muted-foreground">Current Points <PointsAmount value={isVipCustomer ? calcRate.vipBuyRate : calcRate.buyRate} /> {perUnitLabel(calcCurrency)}</p>}
                   </>
                 ) : (
-                  <p className="text-sm text-muted-foreground">Fill in the fields above to see your estimated payout</p>
+                  <p className="text-sm text-muted-foreground">Fill in the fields above to see your estimated points</p>
                 )}
               </div>
 

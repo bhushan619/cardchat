@@ -38,9 +38,9 @@ export const STATUS_LABEL: Record<TierStatus, string> = {
   expired: "Expired",
 };
 
-export const naira = (n: number) => `₦${Math.round(n).toLocaleString("en-US")}`;
+export const pointsLabel = (n: number) => `${Math.round(n).toLocaleString("en-US")} points`;
 export const tierRequirement = (t: RewardTier) =>
-  t.threshold === 0 ? "First successful transaction" : `Total successful transactions ≥ ${naira(t.threshold)}`;
+  t.threshold === 0 ? "First successful transaction" : `Total successful transactions ≥ ${pointsLabel(t.threshold)}`;
 
 export const activityEnd = (p: Participant, c: RewardConfig) => p.registeredAt + c.windowDays * DAY_MS;
 
@@ -107,7 +107,7 @@ export function validateConfig(c: RewardConfig): string | null {
   if (!c.tiers.length || c.tiers[0].threshold !== 0) return "The first reward must be for the first successful transaction.";
   for (let i = 0; i < c.tiers.length; i++) {
     const t = c.tiers[i];
-    if (!Number.isFinite(t.reward) || t.reward <= 0) return "Every reward must be more than ₦0.";
+    if (!Number.isFinite(t.reward) || t.reward <= 0) return "Every reward must be more than 0 points.";
     if (i > 0 && (!Number.isFinite(t.threshold) || t.threshold <= c.tiers[i - 1].threshold)) return "Each requirement must be higher than the one before it.";
   }
   return null;

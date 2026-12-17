@@ -115,7 +115,7 @@ export default function SellChat({ quote: initialQuote, orders, now, onBack, onO
               <LineItem quote={quote} />
               {order ? <InfoRow label="Order number">{order.id}</InfoRow> : <InfoRow label="Exchange rate">1 {currencyName(quote)} = <Points value={quote.rate} /></InfoRow>}
               <div className="flex items-center justify-between border-t pt-3 text-sm">
-                <span>{stage === 4 ? "Credited" : "You receive"}</span>
+                <span>{stage === 4 ? "Credited" : "Estimated Points"}</span>
                 <b className="text-lg text-primary"><Points value={quote.total} plus={stage === 4} /></b>
               </div>
               {stage === 2 ? (

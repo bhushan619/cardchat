@@ -42,6 +42,7 @@ import { conversations, orders, cardRates, systemNairaRate, systemPriceControl }
 import { useTheme } from "@/hooks/use-theme";
 import LangToggle from "@/components/admin/LangToggle";
 import WebsiteNotificationBanner from "@/components/WebsiteNotificationBanner";
+import PointsAmount from "@/components/admin/PointsAmount";
 
 const navItems = [
   {
@@ -446,7 +447,7 @@ export default function AdminLayout({ children, topRight }: { children: ReactNod
                             <span className="status-badge bg-accent/10 text-accent text-[10px]">Customer</span>
                             <span className="text-sm font-medium">{c.alias}</span>
                             <span className="text-xs text-muted-foreground ml-auto">
-                              {c.tags.join(", ")} · {c.totalValue}
+                              {c.tags.join(", ")} · <PointsAmount value={c.totalValue} />
                             </span>
                           </button>
                         ))}

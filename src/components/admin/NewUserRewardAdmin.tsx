@@ -7,8 +7,9 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/dateTime";
+import PointsAmount from "@/components/admin/PointsAmount";
 import {
-  activityEnd, creditedTotal, maxReward, naira, reviewClaim, rewardCost, saveRewardConfig, STATUS_LABEL, successfulCount,
+  activityEnd, creditedTotal, maxReward, pointsLabel, reviewClaim, rewardCost, saveRewardConfig, STATUS_LABEL, successfulCount,
   successfulTotal, tierRequirement, tierStatus, updateParticipant, useRewardState, validateConfig, type RewardConfig,
 } from "@/lib/newUserReward";
 
@@ -49,11 +50,11 @@ export default function NewUserRewardAdmin({ canEdit }: { canEdit: boolean }) {
         {[
           ["New users in activity", participants.length.toLocaleString()],
           ["Rewards claimed", paidCount.toLocaleString()],
-          ["Total reward cost", naira(rewardCost(participants))],
+          ["Total reward cost", rewardCost(participants)],
           ["Waiting for review", pending.toLocaleString()],
         ].map(([label, value]) => (
           <div key={label} className="rounded-xl border bg-card p-4 text-center">
-            <p className="font-heading text-2xl font-bold">{value}</p>
+            <p className="font-heading text-2xl font-bold">{typeof value === "number" ? <PointsAmount value={value} /> : value}</p>
             <p className="mt-1 text-xs text-muted-foreground">{label}</p>
           </div>
         ))}
@@ -63,7 +64,7 @@ export default function NewUserRewardAdmin({ canEdit }: { canEdit: boolean }) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-heading text-sm font-semibold">Activity rules</h3>
-            <p className="text-xs text-muted-foreground">Up to {naira(maxReward(draft))} per new user. Changes apply to rewards not yet claimed.</p>
+            <p className="text-xs text-muted-foreground">Up to <PointsAmount value={maxReward(draft)} /> per new user. Changes apply to rewards not yet claimed.</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
@@ -85,12 +86,12 @@ export default function NewUserRewardAdmin({ canEdit }: { canEdit: boolean }) {
                 <p className="flex h-8 items-center text-xs text-muted-foreground">First successful transaction</p>
               ) : (
                 <div>
-                  <Label htmlFor={`nur-th-${t.id}`} className="text-[11px] text-muted-foreground">Total successful ≥ (₦)</Label>
+                  <Label htmlFor={`nur-th-${t.id}`} className="text-[11px] text-muted-foreground">Total successful ≥ (points)</Label>
                   <Input id={`nur-th-${t.id}`} type="number" className="h-8" disabled={!canEdit} value={t.threshold} onChange={(e) => setTier(t.id, "threshold", e.target.value)} />
                 </div>
               )}
               <div>
-                <Label htmlFor={`nur-rw-${t.id}`} className="text-[11px] text-muted-foreground">Reward (₦)</Label>
+                <Label htmlFor={`nur-rw-${t.id}`} className="text-[11px] text-muted-foreground">Reward (points)</Label>
                 <Input id={`nur-rw-${t.id}`} type="number" className="h-8" disabled={!canEdit} value={t.reward} onChange={(e) => setTier(t.id, "reward", e.target.value)} />
               </div>
             </div>
@@ -135,20 +136,20 @@ export default function NewUserRewardAdmin({ canEdit }: { canEdit: boolean }) {
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-xs">{formatDateTime(p.registeredAt)}</TableCell>
                   <TableCell className="whitespace-nowrap text-xs">{formatDateTime(activityEnd(p, config))}{now >= activityEnd(p, config) && <span className="ml-1 text-muted-foreground">(ended)</span>}</TableCell>
-                  <TableCell className="text-right text-xs font-medium">{naira(successfulTotal(p, config))}</TableCell>
+                  <TableCell className="text-right text-xs font-medium"><PointsAmount value={successfulTotal(p, config)} /></TableCell>
                   <TableCell className="text-right text-xs">{successfulCount(p, config)}</TableCell>
                   <TableCell>
                     <div className="flex gap-1">
                       {config.tiers.map((t) => {
                         const s = tierStatus(p, t, config, now);
                         return (
-                          <span key={t.id} title={`${naira(t.reward)} · ${STATUS_LABEL[s]}`}
+                          <span key={t.id} title={`${pointsLabel(t.reward)} · ${STATUS_LABEL[s]}`}
                             className={`h-2.5 w-6 rounded-full ${s === "claimed" ? "bg-success" : s === "ready" ? "bg-sky-400" : s === "in_review" ? "bg-warning" : s === "rejected" ? "bg-destructive" : "bg-secondary"}`} />
                         );
                       })}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right text-xs font-medium">{naira(creditedTotal(p))}</TableCell>
+                  <TableCell className="text-right text-xs font-medium"><PointsAmount value={creditedTotal(p)} /></TableCell>
                 </TableRow>
               ))}
               {!shown.length && <TableRow><TableCell colSpan={7} className="py-8 text-center text-xs text-muted-foreground">No customers found</TableCell></TableRow>}
@@ -172,7 +173,7 @@ export default function NewUserRewardAdmin({ canEdit }: { canEdit: boolean }) {
                 <TableRow key={`${p.alias}-${tierId}`}>
                   <TableCell className="font-mono text-xs font-semibold">{p.alias}</TableCell>
                   <TableCell className="text-xs">{tier ? tierRequirement(tier) : tierId}</TableCell>
-                  <TableCell className="text-right text-xs font-medium">{naira(c.amount)}</TableCell>
+                  <TableCell className="text-right text-xs font-medium"><PointsAmount value={c.amount} /></TableCell>
                   <TableCell className="text-xs">
                     <span className={c.status === "claimed" ? "text-success" : c.status === "in_review" ? "text-warning" : "text-destructive"}>{STATUS_LABEL[c.status]}</span>
                   </TableCell>
