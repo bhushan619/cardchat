@@ -9,6 +9,7 @@ describe("new leaderboard rules", () => {
     expect(tierReward(1_999_999)).toBe(0);
     expect(tierReward(2_000_000)).toBe(10_000);
     expect(tierReward(7_280_400)).toBe(50_000);
+    expect(tierReward(10_000_000)).toBe(100_000);
     expect(tierReward(19_864_000)).toBe(100_000);
     expect(tierReward(22_160_400)).toBe(170_000);
   });
@@ -32,9 +33,9 @@ describe("new leaderboard rules", () => {
     expect(tierProgress(25_000_000)).toMatchObject({ next: null, percent: 100 });
   });
   it("splits each month into two rounds", () => {
-    expect(roundLabel({ year: 2026, month: 11, half: 1 })).toBe("Dec 1–15, 2026");
-    expect(roundLabel({ year: 2026, month: 10, half: 2 }, false)).toBe("Nov 16–30");
-    expect(roundLabel({ year: 2026, month: 7, half: 2 })).toBe("Aug 16–31, 2026");
+    expect(roundLabel({ year: 2026, month: 11, half: 1 })).toBe("01-Dec-2026 – 15-Dec-2026");
+    expect(roundLabel({ year: 2026, month: 10, half: 2 })).toBe("16-Nov-2026 – 30-Nov-2026");
+    expect(roundLabel({ year: 2026, month: 7, half: 2 })).toBe("16-Aug-2026 – 31-Aug-2026");
   });
   it("counts past awards by tier and by Top 10 place", () => {
     const awards = volumeAwards(MY_HISTORY);

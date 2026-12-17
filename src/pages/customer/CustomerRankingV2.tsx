@@ -195,7 +195,7 @@ export default function CustomerRankingV2() {
                 <span className="block text-[13px] text-muted-foreground">Highest volume tier</span>
                 <span className="block font-heading text-2xl font-bold">{tierShort(topAward.threshold)} tier</span>
                 <span className="block text-[13px] text-muted-foreground">
-                  {topAward.times} times · Latest {roundLabel(topAward.rounds[0], false)}
+                  {topAward.times} times · Latest {roundLabel(topAward.rounds[0])}
                 </span>
               </span>
               <ChevronRight className="h-5 w-5 text-accent" />
@@ -211,7 +211,7 @@ export default function CustomerRankingV2() {
                 <span className="block text-[13px] text-muted-foreground">Best finish</span>
                 <span className="block font-heading text-2xl font-bold">{ordinal(topFinish.rank)} place</span>
                 <span className="block text-[13px] text-muted-foreground">
-                  {topFinish.times} times · Latest {roundLabel(topFinish.rounds[0], false)}
+                  {topFinish.times} times · Latest {roundLabel(topFinish.rounds[0])}
                 </span>
               </span>
               <ChevronRight className="h-5 w-5 text-accent" />

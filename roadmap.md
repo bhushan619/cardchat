@@ -66,4 +66,5 @@
 
 ## New Me page and leaderboard (separate version)
 - [x] Add the uploaded Me, Trading leaderboard, Leaderboard (Top 10 / All traders), My records (Volume / Top 10) and Ranking rules screens as new versions at their own addresses, with an entry on Home; verify in the preview.
-- [ ] Waiting on the user: 10M tier reward (100,000 as drawn vs current 80,000) and round date style.
+- [x] Confirm 100,000 for the new version's 10M tier only; leave current ranking and admin unchanged.
+- [x] Use 01-Dec-2026 – 15-Dec-2026 round dates throughout the new screens and verify.

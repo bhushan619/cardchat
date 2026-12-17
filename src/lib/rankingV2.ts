@@ -1,4 +1,5 @@
 import { CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
+import { formatDateTime } from "@/lib/dateTime";
 
 /** Rules and sample data for the new-version leaderboard screens (/customer/ranking-v2). */
 export type Tier = { threshold: number; reward: number };
@@ -15,8 +16,6 @@ export const V2_TIERS: Tier[] = [
 export type Round = { year: number; month: number; half: 1 | 2 };
 export const CURRENT_ROUND: Round = { year: 2026, month: 11, half: 1 };
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
 /** First and last day of a round: the month is split into two halves. */
 export function roundDays(round: Round): [number, number] {
   const days = new Date(round.year, round.month + 1, 0).getDate();
@@ -24,9 +23,10 @@ export function roundDays(round: Round): [number, number] {
   return round.half === 1 ? [1, split] : [split + 1, days];
 }
 
-export function roundLabel(round: Round, withYear = true): string {
+export function roundLabel(round: Round): string {
   const [first, last] = roundDays(round);
-  return `${MONTHS[round.month]} ${first}–${last}${withYear ? `, ${round.year}` : ""}`;
+  const date = (day: number) => formatDateTime(new Date(round.year, round.month, day)).split(" ")[0];
+  return `${date(first)} – ${date(last)}`;
 }
 
 export type Trader = { alias: string; volume: number; reachedAt?: number };
