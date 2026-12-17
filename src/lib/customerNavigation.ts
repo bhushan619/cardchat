@@ -12,6 +12,7 @@ export function customerDestination(to: string, version: CustomerVersion, shared
     "/customer": "/customer/home-v2",
     "/customer/me": "/customer/me-v2",
     "/customer/ranking": "/customer/ranking-v2",
+    "/customer/rewards": "/customer/reward-v2",
   };
   const shared = sharedMe || url.searchParams.get("shared") === "1";
   url.pathname = url.pathname === "/customer/me" && shared ? url.pathname : pages[url.pathname] ?? url.pathname;

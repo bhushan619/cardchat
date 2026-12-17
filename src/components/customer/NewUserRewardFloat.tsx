@@ -24,7 +24,7 @@ export default function NewUserRewardFloat() {
 
   return (
     <Link
-      to={REWARD_PAGE}
+      to={`${REWARD_PAGE}?tab=new-user`}
       aria-label={ready ? `New User Reward, ${ready} ready to claim` : "New User Reward"}
       className="fixed bottom-24 right-[max(0.75rem,calc(50%-14rem+0.75rem))] z-40 flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white shadow-lg ring-4 ring-accent/25 transition-transform hover:scale-105"
     >

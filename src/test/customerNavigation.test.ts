@@ -11,6 +11,7 @@ describe("customer version navigation", () => {
     expect(customerDestination("/customer", "v2")).toBe("/customer/home-v2");
     expect(customerDestination("/customer/me", "v2")).toBe("/customer/me-v2");
     expect(customerDestination("/customer/ranking", "v2")).toBe("/customer/ranking-v2");
+    expect(customerDestination("/customer/rewards", "v2")).toBe("/customer/reward-v2");
   });
   it("keeps the V2 identity through shared screens and their query parameters", () => {
     expect(customerDestination("/customer/chat?conversation=7#latest", "v2")).toBe("/customer/chat?conversation=7&version=v2#latest");

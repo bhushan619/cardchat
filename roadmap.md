@@ -85,3 +85,4 @@
 - [x] Admin: rule configuration, progress tracking, claim records with review, total cost.
 - [x] Raise minimum withdrawal to ₦8,000 in the app, guide and PRD.
 - [x] Confirmed: button reads Claimed; a rejected claim leaves later rewards claimable.
+- [x] Merge the Rewards and New User Reward pages into one V2-design Rewards screen; V1 Rewards unchanged.
