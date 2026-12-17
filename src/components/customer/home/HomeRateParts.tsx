@@ -21,7 +21,7 @@ export function CardIcon({ card, small = false }: { card: string; small?: boolea
   return <span className={`v2-card-icon ${small ? "h-7 w-7" : "h-12 w-12"}`} aria-hidden="true">{card === "iTunes" ? <span className="v2-music-icon"><Music2 className={small ? "h-4 w-4" : "h-7 w-7"} /></span> : <span className={`v2-brand-icon ${small ? "text-base" : "text-3xl"}`}>{card === "Amazon" ? "a" : card === "Steam" ? "S" : card === "Google Play" ? "▷" : "●"}</span>}</span>;
 }
 export function RateRow({ rate, onClick, compact = false }: { rate: HomeRate; onClick?: () => void; compact?: boolean }) {
-  const body = <><CardIcon card={rate.card} /><div className="min-w-0 flex-1 text-left"><div className="flex items-center gap-2"><span className="text-sm font-semibold">{rate.card}</span><span className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium ${rate.format === "E-Code" ? "bg-blue-100 text-blue-600" : "bg-orange-100 text-orange-700"}`}>{rate.format}</span></div><p className="mt-1 text-[11px] text-muted-foreground">{rate.currency} · {rate.range}{!compact && ` · ${formatDateTime("2026-12-17T12:20:00Z")}`}</p></div><div className="shrink-0 text-right"><p className="flex items-center justify-end gap-1 text-sm font-bold"><PointsAmount value={rate.rate} iconClassName="h-3.5 w-3.5 text-accent" /></p><p className={`mt-1 text-[11px] ${rate.change >= 0 ? "text-success" : "text-destructive"}`}>{rate.change >= 0 ? "+" : ""}{rate.change}%</p></div>{onClick && <ChevronRight className="h-4 w-4 text-muted-foreground" />}</>;
+  const body = <><CardIcon card={rate.card} /><div className="min-w-0 flex-1 text-left"><div className="flex items-center gap-2"><span className="text-base font-semibold">{rate.card}</span><span className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium ${rate.format === "E-Code" ? "bg-blue-100 text-blue-600" : "bg-orange-100 text-orange-700"}`}>{rate.format}</span></div><p className="mt-1 text-xs text-muted-foreground">{rate.currency} · {rate.range}{!compact && ` · ${formatDateTime("2026-12-17T12:20:00Z")}`}</p></div><div className="shrink-0 text-right"><p className="flex items-center justify-end gap-1 text-base font-bold"><PointsAmount value={rate.rate} iconClassName="h-3.5 w-3.5 text-accent" /></p><p className={`mt-1 text-xs ${rate.change >= 0 ? "text-success" : "text-destructive"}`}>{rate.change >= 0 ? "+" : ""}{rate.change}%</p></div>{onClick && <ChevronRight className="h-4 w-4 text-muted-foreground" />}</>;
   return onClick ? <button onClick={onClick} aria-label={`Sell ${rate.card} ${rate.currency} ${rate.format} at ${rate.rate}`} className="v2-rate-row hover:border-accent/50">{body}</button> : <div className="v2-rate-row bg-accent/5 border-accent/25">{body}</div>;
 }
 export function RateChart({ card, period, rate, currency }: { card: string; period: string; rate: number; currency: string }) {
@@ -66,15 +66,15 @@ export function RateChart({ card, period, rate, currency }: { card: string; peri
         {[0,1,2].map((i) => (
           <g key={i} opacity=".6" aria-label={`${formatCompactPoints(axisTop - i * 1000)} points`}>
             <path d={POINT_GLYPH} transform={`translate(303 ${17 + i * 29}) scale(0.085)`} fill="currentColor" />
-            <text x="315" y={25 + i * 29} fontSize="10" fill="currentColor">{formatCompactPoints(axisTop - i * 1000)}</text>
+            <text x="315" y={25 + i * 29} fontSize="11" fill="currentColor">{formatCompactPoints(axisTop - i * 1000)}</text>
           </g>
         ))}
-        <text x="5" y="133" fontSize="10" fill="currentColor" opacity=".6">17-Nov-2026</text><text x="124" y="133" fontSize="10" fill="currentColor" opacity=".6">25-Nov-2026</text><text x="237" y="133" fontSize="10" fill="currentColor" opacity=".6">17-Dec-2026</text>
+        <text x="5" y="133" fontSize="11" fill="currentColor" opacity=".6">17-Nov-2026</text><text x="124" y="133" fontSize="11" fill="currentColor" opacity=".6">25-Nov-2026</text><text x="237" y="133" fontSize="11" fill="currentColor" opacity=".6">17-Dec-2026</text>
       </svg>
       {trade && (
         <div
           role="tooltip" data-testid="rate-trade-tooltip"
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-foreground px-2.5 py-1.5 text-[10px] font-medium text-background shadow-lg"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-foreground px-2.5 py-1.5 text-[11px] font-medium text-background shadow-lg"
           style={{ left: `${Math.min(78, Math.max(22, trade.x / 3.48))}%`, top: `${Math.max(18, trade.y - 12) / 1.38}%` }}
         >
           Sold for {faceValueLabel(currency, trade.face)} at <PointsAmount value={trade.total} />
