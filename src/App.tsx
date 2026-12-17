@@ -20,6 +20,7 @@ import CustomerAuth from "./pages/customer/CustomerAuth";
 import CustomerSupportChat from "./pages/customer/CustomerSupportChat";
 import CustomerHome from "./pages/customer/CustomerHome";
 import CustomerHomeV2 from "./pages/customer/CustomerHomeV2";
+import CustomerSellV2 from "./pages/customer/CustomerSellV2";
 import CustomerChat from "./pages/customer/CustomerChat";
 import CustomerContacts from "./pages/customer/CustomerContacts";
 import CustomerMe from "./pages/customer/CustomerMe";
@@ -88,6 +89,7 @@ const App = () => (
               <Route path="/customer/support-chat" element={<CustomerSupportChat />} />
               <Route path="/customer" element={<CustomerHomeV2 />} />
               <Route path="/customer/home-v2" element={<CustomerHomeV2 />} />
+              <Route path="/customer/sell-v2" element={<CustomerSellV2 />} />
               <Route path="/customer/chat" element={<CustomerChat />} />
               <Route path="/customer/contacts" element={<CustomerContacts />} />
               <Route path="/customer/me" element={<CustomerMe />} />

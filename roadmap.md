@@ -60,3 +60,6 @@
 - [x] Add provider-aware email normalization and tests across customer/admin sign-in.
 - [x] Add Turnstile-ready verification to customer OTP and admin login with preview-safe configuration.
 - [x] Add conditional passkey registration, login and management UI; verify supported fallbacks and document backend-only checks.
+
+## Calculator-led sell flow (separate version)
+- [x] Add the uploaded demo's rate calculator, agent-chat sale, self-service sale with photos and codes, changed-quote confirmation, orders and receipt as a separate customer flow at its own address, with an entry on Home; verify in the preview.
