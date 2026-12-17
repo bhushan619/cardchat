@@ -97,8 +97,11 @@ export default function CustomerMe() {
   const location = useLocation();
 
   useEffect(() => {
-    if ((location.state as { openWallet?: boolean } | null)?.openWallet) {
+    const state = location.state as { openWallet?: boolean; openSection?: string } | null;
+    if (state?.openWallet) {
       setActiveSection("wallet");
+    } else if (state?.openSection) {
+      setActiveSection(state.openSection);
     }
   }, [location.state]);
 

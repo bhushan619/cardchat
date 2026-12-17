@@ -221,3 +221,76 @@
   .sell-hero-2 { --sell-shine: #89ddff; --sell-aura: #1bbfff6b; --sell-deck: linear-gradient(134deg, #0b1b35, #133a77 58%, #126bab); }
   .sell-hero-3 { --sell-shine: #ffb32e; --sell-aura: #ff931783; --sell-deck: linear-gradient(125deg, #1d222c, #2b3039 55%, #714315 96%); }
 }
+
+/* New-version leaderboard: place chips, tier cards and banner artwork */
+.rank-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--chip-bg);
+  color: var(--chip-fg);
+}
+.rank-chip::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 1.1em;
+  pointer-events: none;
+  background: radial-gradient(circle at 100% 50%, transparent 0 0.3em, var(--chip-ring) 0.3em 0.55em, transparent 0.55em 0.75em, var(--chip-ring) 0.75em 1em, transparent 1em);
+}
+.rank-chip-1 { --chip-bg: linear-gradient(135deg, #0a5843, #11805f); --chip-fg: #f6e3a6; --chip-ring: rgb(255 255 255 / 0.3); }
+.rank-chip-2 { --chip-bg: linear-gradient(135deg, #1c3152, #2d4b78); --chip-fg: #fff; --chip-ring: rgb(255 255 255 / 0.28); }
+.rank-chip-3 { --chip-bg: linear-gradient(135deg, #55291e, #7d4231); --chip-fg: #fde3d2; --chip-ring: rgb(255 255 255 / 0.28); }
+.rank-chip-4 { --chip-bg: #e3ebff; --chip-fg: #2146b0; --chip-ring: #b9c8f5; }
+.rank-chip-5 { --chip-bg: #fde4ec; --chip-fg: #b02a5b; --chip-ring: #f5bccd; }
+.rank-chip-6 { --chip-bg: #d9f1f4; --chip-fg: #12707c; --chip-ring: #a9dbe1; }
+.rank-chip-7 { --chip-bg: #ece4fb; --chip-fg: #6a3fb5; --chip-ring: #cfbff0; }
+.rank-chip-8 { --chip-bg: #fdf0c8; --chip-fg: #8a5a00; --chip-ring: #f0d68a; }
+.rank-chip-9 { --chip-bg: #e4f2d9; --chip-fg: #3d6b1f; --chip-ring: #bfdca6; }
+.rank-chip-10 { --chip-bg: #e6e8ee; --chip-fg: #2b3140; --chip-ring: #c3c8d4; }
+
+.tier-card-back { border-radius: 22%; background: var(--tier-bg); opacity: 0.45; }
+.tier-card-front {
+  border-radius: 22%;
+  background: var(--tier-bg);
+  color: var(--tier-fg);
+  box-shadow: 0 2px 6px rgb(6 47 37 / 0.18), inset 0 0 0 1px var(--tier-edge, rgb(255 255 255 / 0.25));
+}
+.tier-card-0 { --tier-bg: linear-gradient(135deg, #dcf3ea, #b9e5d3); --tier-fg: #0f7a5a; }
+.tier-card-1 { --tier-bg: linear-gradient(135deg, #a9e0c9, #7fcfb0); --tier-fg: #0b5a44; }
+.tier-card-2 { --tier-bg: linear-gradient(135deg, #3fbf95, #1fa57c); --tier-fg: #fff; }
+.tier-card-3 { --tier-bg: linear-gradient(135deg, #1c9a72, #0f7a5a); --tier-fg: #fff; }
+.tier-card-4 { --tier-bg: linear-gradient(135deg, #0f7a5a, #0a5440); --tier-fg: #fff; }
+.tier-card-5 { --tier-bg: linear-gradient(135deg, #0a4a39, #062f25); --tier-fg: #f1dc9c; --tier-edge: rgb(241 220 156 / 0.7); }
+
+.leader-card-back { border-radius: 14%; background: linear-gradient(135deg, #d9e6d4, #b4c9b6); opacity: 0.85; }
+.leader-card-front {
+  border-radius: 14%;
+  color: #ecd9a0;
+  background: linear-gradient(130deg, #0c5a45 0%, #063d2f 45%, #0d6a51 100%);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.3), inset 0 0 0 1px rgb(236 217 160 / 0.6);
+}
+.rank-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(120deg, #0a5843 0%, #12805f 55%, #22b188 100%);
+}
+.rank-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+  background: repeating-linear-gradient(165deg, transparent 0, transparent 5px, rgb(255 255 255 / 0.08) 5.25px, transparent 6px);
+  mask-image: linear-gradient(100deg, transparent 35%, #000);
+}
+.rank-hero-gold { color: #fbe9b0; }

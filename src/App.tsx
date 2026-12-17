@@ -27,6 +27,8 @@ import CustomerGuide from "./pages/customer/CustomerGuide";
 import AgentProfile from "./pages/customer/AgentProfile";
 import CustomerRewards from "./pages/customer/CustomerRewards";
 import CustomerRanking from "./pages/customer/CustomerRanking";
+import CustomerRankingV2 from "./pages/customer/CustomerRankingV2";
+import CustomerMeV2 from "./pages/customer/CustomerMeV2";
 
 // Admin Panel
 import AdminLogin from "./pages/admin/AdminLogin";
@@ -95,6 +97,8 @@ const App = () => (
               <Route path="/customer/agent/:id" element={<AgentProfile />} />
               <Route path="/customer/rewards" element={<CustomerRewards />} />
               <Route path="/customer/ranking" element={<CustomerRanking />} />
+              <Route path="/customer/ranking-v2" element={<CustomerRankingV2 />} />
+              <Route path="/customer/me-v2" element={<CustomerMeV2 />} />
 
               {/* Admin Login */}
               <Route path="/admin/login" element={<AdminLogin />} />

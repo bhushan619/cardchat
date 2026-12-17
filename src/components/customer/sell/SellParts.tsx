@@ -7,7 +7,7 @@ import {
   brandName, currencyName, faceLabel, formatName, formatPoints, type SellPhoto, type SellQuote,
 } from "@/lib/sellFlow";
 
-const POINT_GLYPH =
+export const POINT_GLYPH =
   "M94.2562 23.8573 A48 48 0 0 0 6 50 A48 48 0 0 0 15.4648 78.6188 L7.5 96.5 L25.3812 88.5352 A48 48 0 0 0 94.2562 76.1427 L84.6953 69.9338 A36.6 36.6 0 1 1 84.6953 30.0662 Z M77.9021 34.4778 A28.5 28.5 0 1 0 77.9021 65.5222 L68.6767 59.5312 A17.5 17.5 0 1 1 68.6767 40.4688 Z";
 
 /** An amount of CardChat points, with the points mark in front. */

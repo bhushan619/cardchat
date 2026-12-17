@@ -63,3 +63,7 @@
 
 ## Calculator-led sell flow (separate version)
 - [x] Add the uploaded demo's rate calculator, agent-chat sale, self-service sale with photos and codes, changed-quote confirmation, orders and receipt as a separate customer flow at its own address, with an entry on Home; verify in the preview.
+
+## New Me page and leaderboard (separate version)
+- [x] Add the uploaded Me, Trading leaderboard, Leaderboard (Top 10 / All traders), My records (Volume / Top 10) and Ranking rules screens as new versions at their own addresses, with an entry on Home; verify in the preview.
+- [ ] Waiting on the user: 10M tier reward (100,000 as drawn vs current 80,000) and round date style.
