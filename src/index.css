@@ -245,31 +245,29 @@
   .order-attention-blink { animation: none; background-color: hsl(var(--warning) / 0.15); }
 }
 
-/* Calculator-led sell flow: brand card art behind each quote */
-@layer components {
-  .sell-hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    color: #fff;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.11);
-    background: radial-gradient(ellipse 50% 96% at 94% 70%, var(--sell-aura), transparent 85%), var(--sell-deck);
-  }
-  .sell-hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.55;
-    background: repeating-linear-gradient(120deg, transparent 0, transparent 5px, rgb(255 255 255 / 0.075) 5.25px, transparent 6px);
-    mask-image: linear-gradient(90deg, transparent 33%, #000);
-  }
-  .sell-hero-0 { --sell-shine: #acff4d; --sell-aura: #85ec333d; --sell-deck: linear-gradient(124deg, #15171c 0%, #232931 58%, #101414 100%); }
-  .sell-hero-1 { --sell-shine: #ffc8e7; --sell-aura: #f252bc77; --sell-deck: linear-gradient(135deg, #c22568, #b42788 40%, #7a23c6 73%, #4148ea); }
-  .sell-hero-2 { --sell-shine: #89ddff; --sell-aura: #1bbfff6b; --sell-deck: linear-gradient(134deg, #0b1b35, #133a77 58%, #126bab); }
-  .sell-hero-3 { --sell-shine: #ffb32e; --sell-aura: #ff931783; --sell-deck: linear-gradient(125deg, #1d222c, #2b3039 55%, #714315 96%); }
+/* Calculator-led sell flow: brand card art behind each quote. Kept outside @layer so the brand classes, which are built from the quote, are never dropped. */
+.sell-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.11);
+  background: radial-gradient(ellipse 50% 96% at 94% 70%, var(--sell-aura), transparent 85%), var(--sell-deck);
 }
+.sell-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+  background: repeating-linear-gradient(120deg, transparent 0, transparent 5px, rgb(255 255 255 / 0.075) 5.25px, transparent 6px);
+  mask-image: linear-gradient(90deg, transparent 33%, #000);
+}
+.sell-hero-0 { --sell-shine: #acff4d; --sell-aura: #85ec333d; --sell-deck: linear-gradient(124deg, #15171c 0%, #232931 58%, #101414 100%); }
+.sell-hero-1 { --sell-shine: #ffc8e7; --sell-aura: #f252bc77; --sell-deck: linear-gradient(135deg, #c22568, #b42788 40%, #7a23c6 73%, #4148ea); }
+.sell-hero-2 { --sell-shine: #89ddff; --sell-aura: #1bbfff6b; --sell-deck: linear-gradient(134deg, #0b1b35, #133a77 58%, #126bab); }
+.sell-hero-3 { --sell-shine: #ffb32e; --sell-aura: #ff931783; --sell-deck: linear-gradient(125deg, #1d222c, #2b3039 55%, #714315 96%); }
 
 /* New-version leaderboard: place chips, tier cards and banner artwork */
 .rank-chip {
