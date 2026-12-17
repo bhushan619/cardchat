@@ -1,5 +1,5 @@
 # Project architecture
-- Keep external browser-history navigation synchronized inside BrowserRouter via ExternalNavigationSync so preview page selection updates the displayed route without extra history entries.
+- Install previewNavigationGuard from main.tsx (dev, embedded preview only): the editor's page list navigates the preview frame from outside, and the dev client's connection-loss reload must not cancel that page load; do not patch history or add router-level syncing for it.
 - Use browserStorage for notification and theme persistence with a current-tab fallback so storage quota or access failures cannot crash the preview.
 - Render the maintenance banner only in AdminLayout, driven by the message-only maintenanceBanner store; the website no longer shows it and there is no per-page selector.
 - Identify sign-in-help guests by explicit conversation origin in the shared session-scoped guestSupport store; customer support messages and App Messages consume the same threads so badges never rely on email guesses.

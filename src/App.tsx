@@ -7,7 +7,6 @@ import { AdminRoleProvider } from "@/contexts/AdminRoleContext";
 import { AdminLangProvider } from "@/contexts/AdminLangContext";
 import { ThemeProvider } from "@/hooks/use-theme";
 import Index from "./pages/Index";
-import ExternalNavigationSync from "./components/ExternalNavigationSync";
 
 import Landing from "./pages/Landing";
 import Privacy from "./pages/Privacy";
@@ -76,7 +75,6 @@ const App = () => (
         <Sonner />
         <AdminLangProvider>
           <BrowserRouter>
-            <ExternalNavigationSync />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/landing" element={<Landing />} />
