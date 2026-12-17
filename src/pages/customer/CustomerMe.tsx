@@ -24,6 +24,8 @@ import { formatDate } from "@/lib/utils";
 import { isVip, CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
 import { Crown, ChevronLeft } from "lucide-react";
 import PasskeySettings from "@/components/customer/PasskeySettings";
+import { AccountHeader } from "@/components/customer/account/AccountParts";
+import { BankAccountsV2, SecurityV2, SettingsV2 } from "@/components/customer/account/AccountScreensV2";
 
 const PIN_STORAGE_KEY = "cc_customer_txn_pin";
 const TOTP_SECRET_KEY = "cc_customer_totp_secret";
@@ -105,12 +107,7 @@ export default function CustomerMe() {
   // V2 gives the account pages the new header and sizing; V1 keeps the original look.
   const shell = version === "v2" ? " v2-account" : "";
   const sectionHeader = (title: string, v2Title: string, onBack: () => void) => version === "v2" ? (
-    <header className="flex shrink-0 items-center gap-2 px-3 pb-3 pt-4">
-      <button type="button" aria-label="Back" onClick={onBack} className="rounded-full p-2 hover:bg-secondary">
-        <ChevronLeft className="h-6 w-6" />
-      </button>
-      <h1 className="truncate font-heading text-[22px] font-bold leading-tight tracking-tight">{v2Title}</h1>
-    </header>
+    <AccountHeader title={v2Title} onBack={onBack} />
   ) : (
     <header className="flex items-center gap-3 px-4 py-3 border-b bg-card shrink-0">
       <button onClick={onBack} className="text-sm text-accent">← Back</button>
@@ -715,6 +712,22 @@ export default function CustomerMe() {
   ];
 
   // ── Bank Accounts ──
+  if (activeSection === "bank" && version === "v2") {
+    return (
+      <BankAccountsV2
+        accounts={bankAccounts}
+        limit={5}
+        banks={NIGERIAN_BANKS}
+        adding={showAddBank}
+        setAdding={setShowAddBank}
+        bankName={newBankName}
+        setBankName={setNewBankName}
+        accountNumber={newAccountNumber}
+        setAccountNumber={setNewAccountNumber}
+        onBack={() => { closeSection(); setShowAddBank(false); setNewBankName(""); setNewAccountNumber(""); }}
+      />
+    );
+  }
   if (activeSection === "bank") {
     return (
       <div className={`flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x${shell}`}>
@@ -1021,51 +1034,8 @@ export default function CustomerMe() {
 
   // ── Security Settings ──
   if (activeSection === "security") {
-    return (
-      <div className={`flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x${shell}`}>
-        {sectionHeader("Security Settings", "Security", () => closeSection())}
-        <div className="p-4 space-y-4 flex-1 overflow-y-auto">
-          {/* Transaction PIN */}
-          <div className="bg-card border rounded-xl p-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
-                <KeyRound className="w-5 h-5 text-accent" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-semibold">Transaction PIN</p>
-                <p className="text-xs text-muted-foreground">
-                  {txnPin ? "Used to confirm withdrawals and sensitive actions" : "Set a 6-digit PIN to confirm withdrawals"}
-                </p>
-              </div>
-              <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${txnPin ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>
-                {txnPin ? "Set" : "Not set"}
-              </span>
-            </div>
-            <Button size="sm" variant="outline" className="w-full mt-3 text-xs" onClick={openPinDialog}>
-              {txnPin ? "Change Transaction PIN" : "Create Transaction PIN"}
-            </Button>
-          </div>
-
-          {/* Two-Factor Authentication */}
-          <div className="bg-card border rounded-xl p-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
-                <Smartphone className="w-5 h-5 text-accent" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-semibold">Two-Factor Authentication</p>
-                <p className="text-xs text-muted-foreground">Add an extra layer of security</p>
-              </div>
-              <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${twoFactorEnabled ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>
-                {twoFactorEnabled ? "On" : "Off"}
-              </span>
-            </div>
-            <Button size="sm" variant="outline" className="w-full mt-3 text-xs" onClick={openTwoFactorDialog}>
-              {twoFactorEnabled ? "Disable 2FA" : "Enable 2FA"}
-            </Button>
-          </div>
-
-          <PasskeySettings email={savedEmail} />
+    const securityDialogs = (
+      <>
 
           {/* Transaction PIN Dialog */}
           <Dialog open={pinDialogOpen} onOpenChange={(o) => { setPinDialogOpen(o); if (!o) resetPinForm(); }}>
@@ -1256,12 +1226,73 @@ export default function CustomerMe() {
               ))}
             </div>
           </div>
+      </>
+    );
+    if (version === "v2") {
+      return (
+        <SecurityV2 pinSet={!!txnPin} twoFactorOn={twoFactorEnabled} onPin={openPinDialog} onTwoFactor={openTwoFactorDialog} onBack={() => closeSection()}>
+          <div className="v2-account space-y-5">
+            <PasskeySettings email={savedEmail} />
+            {securityDialogs}
+          </div>
+        </SecurityV2>
+      );
+    }
+    return (
+      <div className="flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x">
+        {sectionHeader("Security Settings", "Security", () => closeSection())}
+        <div className="p-4 space-y-4 flex-1 overflow-y-auto">
+          {/* Transaction PIN */}
+          <div className="bg-card border rounded-xl p-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
+                <KeyRound className="w-5 h-5 text-accent" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-semibold">Transaction PIN</p>
+                <p className="text-xs text-muted-foreground">
+                  {txnPin ? "Used to confirm withdrawals and sensitive actions" : "Set a 6-digit PIN to confirm withdrawals"}
+                </p>
+              </div>
+              <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${txnPin ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>
+                {txnPin ? "Set" : "Not set"}
+              </span>
+            </div>
+            <Button size="sm" variant="outline" className="w-full mt-3 text-xs" onClick={openPinDialog}>
+              {txnPin ? "Change Transaction PIN" : "Create Transaction PIN"}
+            </Button>
+          </div>
+
+          {/* Two-Factor Authentication */}
+          <div className="bg-card border rounded-xl p-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
+                <Smartphone className="w-5 h-5 text-accent" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-semibold">Two-Factor Authentication</p>
+                <p className="text-xs text-muted-foreground">Add an extra layer of security</p>
+              </div>
+              <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${twoFactorEnabled ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>
+                {twoFactorEnabled ? "On" : "Off"}
+              </span>
+            </div>
+            <Button size="sm" variant="outline" className="w-full mt-3 text-xs" onClick={openTwoFactorDialog}>
+              {twoFactorEnabled ? "Disable 2FA" : "Enable 2FA"}
+            </Button>
+          </div>
+
+          <PasskeySettings email={savedEmail} />
+          {securityDialogs}
         </div>
       </div>
     );
   }
 
   // ── App Settings ──
+  if (activeSection === "settings" && version === "v2") {
+    return <SettingsV2 theme={theme} onToggleTheme={toggleTheme} onBack={() => closeSection()} />;
+  }
   if (activeSection === "settings") {
     return (
       <div className={`flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x${shell}`}>

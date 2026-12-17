@@ -1,7 +1,7 @@
 import CustomerLayout from "@/components/customer/CustomerLayout";
 import { useState } from "react";
 import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
-import { ScreenHeader } from "@/components/customer/ranking/RankingParts";
+import GuideV2 from "@/components/customer/account/GuideV2";
 import { ChevronDown, ChevronRight, Home, MessageCircle, Users, User, CreditCard, Gift, BookOpen, CheckCircle2, ShieldCheck, Bell, Banknote, Settings } from "lucide-react";
 
 interface GuideStep {
@@ -270,27 +270,18 @@ export default function CustomerGuide() {
   const expandAll = () => setExpandedSections(new Set(guides.map(g => g.id)));
   const collapseAll = () => setExpandedSections(new Set());
 
+  if (v2) {
+    return (
+      <CustomerLayout>
+        <GuideV2 guides={guides} backTo={destination("/customer/me")} supportTo={destination("/customer/support-chat")} />
+      </CustomerLayout>
+    );
+  }
+
   return (
     <CustomerLayout>
-      {v2 && (
-        <ScreenHeader
-          title="User guide"
-          subtitle="Learn how to use CardChat"
-          backTo={destination("/customer/me")}
-          right={
-            <button
-              type="button"
-              onClick={expandedSections.size === guides.length ? collapseAll : expandAll}
-              className="px-2 py-2 text-[15px] font-medium text-accent"
-            >
-              {expandedSections.size === guides.length ? "Collapse all" : "Expand all"}
-            </button>
-          }
-        />
-      )}
-      <div className={v2 ? "v2-account space-y-4 px-5 pb-8" : "p-4 space-y-4"}>
+      <div className="p-4 space-y-4">
         {/* Header */}
-        {!v2 && (
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-accent/10 flex items-center justify-center">
@@ -306,7 +297,6 @@ export default function CustomerGuide() {
             <button onClick={collapseAll} className="text-[10px] text-accent hover:underline">None</button>
           </div>
         </div>
-        )}
 
         {/* Sections */}
         <div className="space-y-2">

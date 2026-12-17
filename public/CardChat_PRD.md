@@ -11,6 +11,7 @@
 ## Table of Contents
 
 ### v6.17 — New User 7-Day Trading Reward and ₦8,000 minimum withdrawal
+- V2 Bank accounts, Security, App settings and User guide follow the CardChat 2.0 Figma frames (grouped rows, security score, notification and language sub-screens, searchable guide topics); V1 unchanged.
 
 - **Rules:** valid for 7 days after registration. First successful transaction (no minimum) ₦1,000; total successful ≥ ₦50,000 → ₦1,500; ≥ ₦150,000 → ₦2,000; ≥ ₦350,000 → ₦4,000; ≥ ₦700,000 → ₦7,000 (maximum ₦15,500). Only successful orders inside the period count; failed, cancelled and invalid orders are excluded. Each reward is claimed once.
 - **Customer App V2 only:** a floating reward icon on every signed-in screen (with a count of rewards ready to claim) opens the **New User Reward** screen at `/customer/reward-v2`: total successful trades, order count, progress bar, countdown with the end date, and each reward with its status — **Not Qualified** (the first-visit status), **Ready to Claim**, **Claimed** — and a Claim button that becomes **Claimed** (greyed out) once used. Claimed amounts are added to the customer's rewards balance. V1 does not show the icon or screen.

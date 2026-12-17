@@ -19,6 +19,8 @@ export default function NewUserRewardFloat() {
 
   const me = participants.find((p) => p.alias === ME_REWARD_ALIAS);
   if (!me || customerVersion(pathname, search) !== "v2" || HIDDEN_ON.some((p) => pathname.startsWith(p))) return null;
+  // Account pages (bank, security, settings) end in full-width buttons the icon would cover.
+  if (pathname === "/customer/me") return null;
   if (!showRewardIcon(me, config, now)) return null;
   const ready = config.tiers.filter((t) => tierStatus(me, t, config, now) === "ready").length;
 
