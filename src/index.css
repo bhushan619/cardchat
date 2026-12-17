@@ -355,3 +355,15 @@
 .dark .v2-price-card { border-color: #663c60; background: linear-gradient(130deg,#362032,#171717 95%); }
 .dark .v2-price-amazon { border-color: #665632; background: linear-gradient(130deg,#392d1c,#171717 95%); }
 .v2-home-sheet { top: auto !important; bottom: 0; transform: translateX(-50%) !important; max-width: 448px; max-height: 92dvh; overflow-y: auto; border-radius: 24px 24px 0 0 !important; padding: 20px 20px 24px; }
+
+/* V2 account pages (bank accounts, security, app settings, wallet, user guide): same content, new-design sizing. */
+.customer-v2 .v2-account .rounded-xl { border-radius: 1.25rem; }
+.customer-v2 .v2-account .rounded-lg { border-radius: 0.875rem; }
+.customer-v2 .v2-account .bg-card.border.rounded-xl.p-4 { padding: 1.125rem; }
+.customer-v2 .v2-account .text-\[8px\] { font-size: 10px; }
+.customer-v2 .v2-account .text-\[10px\], .customer-v2 .v2-account .text-\[11px\] { font-size: 12.5px; line-height: 1.4; }
+.customer-v2 .v2-account .text-xs { font-size: 13.5px; line-height: 1.45; }
+.customer-v2 .v2-account .text-sm { font-size: 15.5px; line-height: 1.4; }
+.customer-v2 .v2-account h3.text-xs { font-size: 15.5px; }
+.customer-v2 .v2-account button.inline-flex:not([role="switch"]) { min-height: 2.75rem; border-radius: 9999px; padding-inline: 1.125rem; font-size: 15px; font-weight: 600; }
+.customer-v2 .v2-account input, .customer-v2 .v2-account button[role="combobox"] { height: 2.875rem; border-radius: 0.875rem; font-size: 15px; }

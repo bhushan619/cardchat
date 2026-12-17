@@ -22,7 +22,7 @@ import { hashPin, verifyPin } from "@/lib/securePin";
 import { generateBase32Secret, buildOtpAuthUri, renderQrDataUrl } from "@/lib/totpDemo";
 import { formatDate } from "@/lib/utils";
 import { isVip, CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
-import { Crown } from "lucide-react";
+import { Crown, ChevronLeft } from "lucide-react";
 import PasskeySettings from "@/components/customer/PasskeySettings";
 
 const PIN_STORAGE_KEY = "cc_customer_txn_pin";
@@ -102,6 +102,21 @@ export default function CustomerMe() {
   const rewardState = useRewardState();
   const rewardMe = rewardState.participants.find(p => p.alias === ME_REWARD_ALIAS);
   const rewardCredit = version === "v2" && rewardMe ? creditedTotal(rewardMe) : 0;
+  // V2 gives the account pages the new header and sizing; V1 keeps the original look.
+  const shell = version === "v2" ? " v2-account" : "";
+  const sectionHeader = (title: string, v2Title: string, onBack: () => void) => version === "v2" ? (
+    <header className="flex shrink-0 items-center gap-2 px-3 pb-3 pt-4">
+      <button type="button" aria-label="Back" onClick={onBack} className="rounded-full p-2 hover:bg-secondary">
+        <ChevronLeft className="h-6 w-6" />
+      </button>
+      <h1 className="truncate font-heading text-[22px] font-bold leading-tight tracking-tight">{v2Title}</h1>
+    </header>
+  ) : (
+    <header className="flex items-center gap-3 px-4 py-3 border-b bg-card shrink-0">
+      <button onClick={onBack} className="text-sm text-accent">← Back</button>
+      <h2 className="font-heading font-semibold">{title}</h2>
+    </header>
+  );
   const closeSection = () => {
     if (version === "v2") navigate("/customer/me-v2");
     else setActiveSection(null);
@@ -329,11 +344,8 @@ export default function CustomerMe() {
 
     return (
       <CustomerLayout>
-        <div className="flex flex-col h-full">
-          <header className="flex items-center gap-3 px-4 py-3 border-b bg-card shrink-0">
-            <button onClick={() => { closeSection(); setShowWithdraw(false); }} className="text-sm text-accent">← Back</button>
-            <h2 className="font-heading font-semibold">My Wallet</h2>
-          </header>
+        <div className={`flex flex-col h-full${shell}`}>
+          {sectionHeader("My Wallet", "Wallet", () => { closeSection(); setShowWithdraw(false); })}
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {/* Balance Card */}
             <div className="bg-gradient-to-br from-accent to-accent/80 rounded-2xl p-5 text-accent-foreground">
@@ -705,11 +717,8 @@ export default function CustomerMe() {
   // ── Bank Accounts ──
   if (activeSection === "bank") {
     return (
-      <div className="flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x">
-        <header className="flex items-center gap-3 px-4 py-3 border-b bg-card shrink-0">
-          <button onClick={() => { closeSection(); setShowAddBank(false); setNewBankName(""); setNewAccountNumber(""); }} className="text-sm text-accent">← Back</button>
-          <h2 className="font-heading font-semibold">Add Bank Accounts</h2>
-        </header>
+      <div className={`flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x${shell}`}>
+        {sectionHeader("Add Bank Accounts", "Bank accounts", () => { closeSection(); setShowAddBank(false); setNewBankName(""); setNewAccountNumber(""); })}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {bankAccounts.map(a => (
             <div key={a.id} className="bg-card border rounded-xl p-4 flex items-center gap-3">
@@ -1013,11 +1022,8 @@ export default function CustomerMe() {
   // ── Security Settings ──
   if (activeSection === "security") {
     return (
-      <div className="flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x">
-        <header className="flex items-center gap-3 px-4 py-3 border-b bg-card shrink-0">
-          <button onClick={() => closeSection()} className="text-sm text-accent">← Back</button>
-          <h2 className="font-heading font-semibold">Security Settings</h2>
-        </header>
+      <div className={`flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x${shell}`}>
+        {sectionHeader("Security Settings", "Security", () => closeSection())}
         <div className="p-4 space-y-4 flex-1 overflow-y-auto">
           {/* Transaction PIN */}
           <div className="bg-card border rounded-xl p-4">
@@ -1258,11 +1264,8 @@ export default function CustomerMe() {
   // ── App Settings ──
   if (activeSection === "settings") {
     return (
-      <div className="flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x">
-        <header className="flex items-center gap-3 px-4 py-3 border-b bg-card shrink-0">
-          <button onClick={() => closeSection()} className="text-sm text-accent">← Back</button>
-          <h2 className="font-heading font-semibold">App Settings</h2>
-        </header>
+      <div className={`flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x${shell}`}>
+        {sectionHeader("App Settings", "App settings", () => closeSection())}
         <div className="p-4 space-y-4 flex-1 overflow-y-auto">
           {/* Notifications */}
           <div className="bg-card border rounded-xl p-4 space-y-3">
