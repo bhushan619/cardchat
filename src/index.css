@@ -343,3 +343,17 @@
   mask-image: linear-gradient(100deg, transparent 35%, #000);
 }
 .rank-hero-gold { color: #fbe9b0; }
+
+/* Screen-export styling stays local to the V2 rate experience. */
+.customer-v2 .v2-home, .customer-v2 .v2-home-sheet { --accent: 145 70% 46%; --success: 145 70% 42%; }
+.v2-home-primary { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; background: hsl(var(--accent)); color: white; padding: 13px 10px; font-size: 14px; font-weight: 600; }
+.v2-home-primary:hover { filter: brightness(.95); }
+.v2-card-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid hsl(var(--border)/.5); background: hsl(var(--muted)/.35); }
+.v2-music-icon { display: inline-flex; width: 78%; height: 78%; align-items: center; justify-content: center; border-radius: 50%; background: linear-gradient(135deg,#fd595e,#ed32b0 45%,#656cf3 76%,#69aefa); color: white; box-shadow: 0 2px 3px #788bd833; }
+.v2-brand-icon { display: flex; width: 80%; height: 80%; align-items: center; justify-content: center; border-radius: 8px; background: #101010; color: white; font-family: Georgia,serif; font-weight: 700; }
+.v2-rate-row { display: flex; width: 100%; align-items: center; gap: 10px; border: 1px solid hsl(var(--border)/.75); border-radius: 18px; background: hsl(var(--card)); padding: 10px; }
+.v2-price-card { border: 1px solid #eac5e2; border-radius: 20px; padding: 14px; background: linear-gradient(130deg,#fbe8f5,#fff 95%); }
+.v2-price-amazon { border-color: #f2dba1; background: linear-gradient(130deg,#fff3d6,#fff 95%); }
+.dark .v2-price-card { border-color: #663c60; background: linear-gradient(130deg,#362032,#171717 95%); }
+.dark .v2-price-amazon { border-color: #665632; background: linear-gradient(130deg,#392d1c,#171717 95%); }
+.v2-home-sheet { top: auto !important; bottom: 0; transform: translateX(-50%) !important; max-width: 448px; max-height: 92dvh; overflow-y: auto; border-radius: 24px 24px 0 0 !important; padding: 20px 20px 24px; }

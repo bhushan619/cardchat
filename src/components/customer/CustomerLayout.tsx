@@ -37,11 +37,11 @@ export default function CustomerLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const activeTab = tabs.find(t => t.id !== "home" && location.pathname.startsWith(t.path))?.id || "home";
 
-  const [showGuide, setShowGuide] = useState(() => !localStorage.getItem(GUIDE_DONE_KEY));
-  const [guideStep, setGuideStep] = useState(getInitialGuideStep);
+  const [showGuide, setShowGuide] = useState(() => version === "v1" && !localStorage.getItem(GUIDE_DONE_KEY));
+  const [guideStep, setGuideStep] = useState(() => version === "v1" ? getInitialGuideStep() : 0);
 
   useEffect(() => {
-    if (!showGuide) return;
+    if (!showGuide || version === "v2") return;
     const expectedPath = guideSteps[guideStep]?.path && destination(guideSteps[guideStep].path);
     if (expectedPath && `${location.pathname}${location.search}` !== expectedPath) {
       navigate(expectedPath, { replace: true });
@@ -77,7 +77,7 @@ export default function CustomerLayout({ children }: { children: ReactNode }) {
       </div>
       <div className="flex-1 overflow-y-auto">{children}</div>
 
-      <nav className="relative z-50 flex items-center justify-around border-t bg-card py-2 px-2 shrink-0">
+      <nav data-v2-tour="navigation" className="relative z-50 flex items-center justify-around border-t bg-card py-2 px-2 shrink-0">
         {tabs.map(tab => (
           <button
             key={tab.id}
@@ -89,14 +89,14 @@ export default function CustomerLayout({ children }: { children: ReactNode }) {
           </button>
         ))}
       </nav>
-      {showGuide && (
+      {showGuide && version === "v1" && (
         <BeginnerGuide
           step={guideStep}
           onNext={handleGuideNext}
           onSkip={handleGuideComplete}
         />
       )}
-      {!showGuide && <PopupOverlay screen={screenForPath(location.pathname)} />}
+      {(!showGuide || version === "v2") && <PopupOverlay screen={screenForPath(location.pathname)} />}
     </div>
   );
 }

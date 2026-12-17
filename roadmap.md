@@ -73,3 +73,8 @@
 - [x] Add V1, V2 and supplied Figma prototype links on the start page.
 - [x] Keep home, selling, Me, leaderboard and shared-screen return links in the selected version.
 - [x] Verify both entrances and cross-screen navigation in the preview.
+
+## Additional V2 screen exports
+- [x] Match the new rate-led Home, card/currency/type selection sheets and live-rate cards.
+- [x] Add the five-step Home tour and rate-to-agent chat handoff.
+- [x] Verify V2 flows, mobile layout and V1 isolation.

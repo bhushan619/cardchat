@@ -1,5 +1,7 @@
 import { formatDateTime } from "@/lib/dateTime";
 import { useState } from "react";
+import RateAgentChat from "@/components/customer/home/RateAgentChat";
+import { customerVersion } from "@/lib/customerNavigation";
 import { useLocation } from "react-router-dom";
 import CustomerLayout from "@/components/customer/CustomerLayout";
 import CustomerChatView from "@/pages/customer/CustomerChatView";
@@ -15,6 +17,11 @@ export default function CustomerChat() {
   const location = useLocation();
   const agentChatId = (location.state as any)?.chatId ?? null;
   const [selectedChat, setSelectedChat] = useState<string | null>(agentChatId);
+
+  const rateState = location.state as any;
+  if (customerVersion(location.pathname, location.search) === "v2" && rateState?.v2Rate && rateState?.v2Agent) {
+    return <RateAgentChat rate={rateState.v2Rate} agent={rateState.v2Agent} />;
+  }
 
   if (selectedChat) {
     return <CustomerChatView onBack={() => setSelectedChat(null)} />;
