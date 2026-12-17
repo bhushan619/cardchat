@@ -7,6 +7,7 @@ import CustomerLayout from "@/components/customer/CustomerLayout";
 import { CardArt, Points } from "@/components/customer/sell/SellParts";
 import { primaryPill, RankBadge, TierCard } from "@/components/customer/ranking/RankingParts";
 import { walletBalance } from "@/data/mock";
+import { creditedTotal, ME_REWARD_ALIAS, useRewardState } from "@/lib/newUserReward";
 import { bestFinish, compactVolume, highestAward, ME_ALIAS, MY_HISTORY, tierLevel } from "@/lib/rankingV2";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,8 @@ const SAMPLE_ORDERS = [
 export default function CustomerMeV2() {
   const { navigate, destination, version } = useCustomerNavigation();
   const [shown, setShown] = useState(true);
+  const rewardMe = useRewardState().participants.find((p) => p.alias === ME_REWARD_ALIAS);
+  const rewardCredit = rewardMe ? creditedTotal(rewardMe) : 0;
   const openSection = (section: string) => navigate(CURRENT_ME, { state: { openSection: section } });
   const topAward = highestAward(MY_HISTORY);
   const topFinish = bestFinish(MY_HISTORY);
@@ -77,7 +80,7 @@ export default function CustomerMeV2() {
           </p>
           <div className="mt-1 flex items-center justify-between gap-3">
             <p className="font-heading text-4xl font-bold tracking-tight" data-testid="available-points">
-              {shown ? <Points value={walletBalance} /> : "••••••"}
+              {shown ? <Points value={walletBalance + rewardCredit} /> : "••••••"}
             </p>
             <button type="button" onClick={() => openSection("wallet")} className={cn(primaryPill, "h-12 shrink-0")}>Withdraw</button>
           </div>

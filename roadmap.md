@@ -78,3 +78,10 @@
 - [x] Match the new rate-led Home, card/currency/type selection sheets and live-rate cards.
 - [x] Add the five-step Home tour and rate-to-agent chat handoff.
 - [x] Verify V2 flows, mobile layout and V1 isolation.
+
+## New User 7-Day Trading Reward
+- [x] Reward rules, statuses and claim logic with tests.
+- [x] Customer floating reward icon on every screen and the reward screen in V2 only (user answer); V1 unchanged.
+- [x] Admin: rule configuration, progress tracking, claim records with review, total cost.
+- [x] Raise minimum withdrawal to ₦8,000 in the app, guide and PRD.
+- [x] Confirmed: button reads Claimed; a rejected claim leaves later rewards claimable.

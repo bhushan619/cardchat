@@ -31,6 +31,7 @@ import { Switch } from "@/components/ui/switch";
 import { getReferralBonus, setReferralBonus, type ReferralBonusSettings } from "@/lib/referralBonus";
 import { toast } from "sonner";
 import PointsAmount from "@/components/admin/PointsAmount";
+import NewUserRewardAdmin from "@/components/admin/NewUserRewardAdmin";
 
 
 
@@ -315,6 +316,9 @@ export default function AdminRewards() {
             <TabsTrigger value="records" className="text-xs gap-1.5">
               <Gift className="w-3.5 h-3.5" /> Reward Records
             </TabsTrigger>
+            <TabsTrigger value="new-user" className="text-xs gap-1.5">
+              <Users className="w-3.5 h-3.5" /> New User Reward
+            </TabsTrigger>
           </TabsList>
 
           {/* ---------- Leaderboard ---------- */}
@@ -479,6 +483,10 @@ export default function AdminRewards() {
                 </TableBody>
               </Table>
             </div>
+          </TabsContent>
+
+          <TabsContent value="new-user" className="mt-0">
+            <NewUserRewardAdmin canEdit={role === "super_admin"} />
           </TabsContent>
         </Tabs>
       </div>

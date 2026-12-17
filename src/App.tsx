@@ -52,6 +52,8 @@ import AdminCustomerGuide from "./pages/admin/AdminCustomerGuide";
 import AdminSensitiveWords from "./pages/admin/AdminSensitiveWords";
 import AdminCustomers from "./pages/admin/AdminCustomers";
 import AdminWallets from "./pages/admin/AdminWallets";
+import NewUserRewardFloat from "./components/customer/NewUserRewardFloat";
+import CustomerRewardV2 from "./pages/customer/CustomerRewardV2";
 import AdminWithdrawals from "./pages/admin/AdminWithdrawals";
 import AdminTransfers from "./pages/admin/AdminTransfers";
 import AdminTeamChat from "./pages/admin/AdminTeamChat";
@@ -79,6 +81,7 @@ const App = () => (
         <AdminLangProvider>
           <BrowserRouter>
             <CustomerVersionTheme />
+            <NewUserRewardFloat />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/landing" element={<Landing />} />
@@ -101,6 +104,7 @@ const App = () => (
               <Route path="/customer/ranking" element={<CustomerRanking />} />
               <Route path="/customer/ranking-v2" element={<CustomerRankingV2 />} />
               <Route path="/customer/me-v2" element={<CustomerMeV2 />} />
+              <Route path="/customer/reward-v2" element={<CustomerRewardV2 />} />
 
               {/* Admin Login */}
               <Route path="/admin/login" element={<AdminLogin />} />

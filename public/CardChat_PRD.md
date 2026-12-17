@@ -1,7 +1,7 @@
 # CardChat — Product Requirements Document (PRD)
 
-**Version:** 6.16
-**Date:** December 16, 2026
+**Version:** 6.17
+**Date:** December 17, 2026
 **Status:** Interactive Prototype (Frontend Only — Mock Data)  
 **Platform:** React 18 + Vite + Tailwind CSS + TypeScript  
 **Live Preview:** https://cardchat.lovable.app
@@ -9,6 +9,16 @@
 ---
 
 ## Table of Contents
+
+### v6.17 — New User 7-Day Trading Reward and ₦8,000 minimum withdrawal
+
+- **Rules:** valid for 7 days after registration. First successful transaction (no minimum) ₦1,000; total successful ≥ ₦50,000 → ₦1,500; ≥ ₦150,000 → ₦2,000; ≥ ₦350,000 → ₦4,000; ≥ ₦700,000 → ₦7,000 (maximum ₦15,500). Only successful orders inside the period count; failed, cancelled and invalid orders are excluded. Each reward is claimed once.
+- **Customer App V2 only:** a floating reward icon on every signed-in screen (with a count of rewards ready to claim) opens the **New User Reward** screen at `/customer/reward-v2`: total successful trades, order count, progress bar, countdown with the end date, and each reward with its status — **Not Qualified** (the first-visit status), **Ready to Claim**, **Claimed** — and a Claim button that becomes **Claimed** (greyed out) once used. Claimed amounts are added to the customer's rewards balance. V1 does not show the icon or screen.
+- **Risk control:** rewards claimed by an account flagged as suspicious (e.g. shared device ID) show **Under Review** and are credited only when an admin approves; a rejected reward shows **Rejected**, does not block the later rewards, and its trade amount still counts toward the total.
+- After the 7 days, rewards already earned stay claimable; rewards not earned show **Expired**, and the icon disappears once nothing is left to claim or review.
+- **Admin → Rewards → New User Reward tab:** activity rule configuration (on/off, days, requirement and reward per tier; Super Admin only), user transaction progress, reward claim records with Approve / Reject for held rewards, and total reward cost.
+- **Withdrawal rule:** minimum withdrawal raised from ₦2,000 to **₦8,000** (maximum ₦790,000 unchanged) in the wallet form, validation and User Guide.
+- Prototype only: orders are simulated from the reward screen, state is session-scoped, and duplicate-registration detection, automatic order accumulation and crediting are backend work.
 
 ### v6.16 — Customer filter audiences, popup tag targeting and preview stability
 
@@ -496,7 +506,7 @@ A multi-section profile page with drill-down sub-views.
 - **Balance card** (gradient) with eye-toggle to mask/unmask balance and a `Trading + Rewards` breakdown
 - **Withdraw form:**
   - Destination bank account selector (only verified accounts from Bank Accounts list)
-  - Amount input with validation: minimum **₦2,000**, maximum **₦790,000** per request
+  - Amount input with validation: minimum **₦8,000**, maximum **₦790,000** per request
   - Inline error states for under/over-limit and unverified-account selection
   - Confirm button → success toast and pending transaction row
 - **Transaction filter tabs:** All, Credits (rewards/payouts), Debits (withdrawals)
@@ -532,7 +542,7 @@ A multi-section profile page with drill-down sub-views.
   7. Managing Your Profile — alias display, bank accounts, settings
    8. Beginner's Guide — 3-step first-login overlay documentation
    9. Receiving Payments — bank verification, transfer tracking, proof screenshots
-   10. Wallet & Withdrawals — withdrawal limits (₦2,000–₦790,000)
+   10. Wallet & Withdrawals — withdrawal limits (₦8,000–₦790,000)
    11. Safety & Security Tips — never share passwords, verify agent badges
    12. Staying Updated — rate changes, app notifications
 - Each step has optional **Pro Tips** (accent-colored callouts)
@@ -1626,7 +1636,7 @@ walletBalance: number;    // tradingBalance + rewardsBalance (computed)
 - `systemPriceControl`: 85.00 (%)
 - Naira rate valid range: 99–299
 - Price control valid range: 1.00%–100.00%
-- Customer wallet withdrawal minimum: ₦2,000
+- Customer wallet withdrawal minimum: ₦8,000
 - Customer wallet withdrawal maximum: ₦790,000
 - Cardlight card sources: `["W", "E", "M"]`
 - Max cards per order: 15

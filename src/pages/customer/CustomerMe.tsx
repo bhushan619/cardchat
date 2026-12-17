@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { Switch } from "@/components/ui/switch";
 import { notificationPreference, saveNotificationPreference } from "@/lib/customerNotifications";
 import CustomerLayout from "@/components/customer/CustomerLayout";
+import { MIN_WITHDRAWAL, MAX_WITHDRAWAL, withdrawalWithinLimits, withdrawalLimitsLabel } from "@/lib/withdrawalRules";
+import { creditedTotal, ME_REWARD_ALIAS, useRewardState } from "@/lib/newUserReward";
 import { bankAccounts, walletBalance, tradingBalance, rewardsBalance, walletTransactions } from "@/data/mock";
 import { CreditCard, FileText, BarChart3, ChevronRight, Plus, Shield, Settings, LogOut, Trash2, CheckCircle, ArrowLeft, Copy, BookOpen, Sun, Moon, Clock, XCircle, Loader2, Mail, Pencil, ShieldCheck, Wallet, ArrowUpRight, ArrowDownLeft, Send, Eye, EyeOff, Smartphone, Bell, Globe, Palette, KeyRound } from "lucide-react";
 import { useTheme } from "@/hooks/use-theme";
@@ -96,6 +98,10 @@ export default function CustomerMe() {
   const { theme, toggleTheme } = useTheme();
   const { navigate, version } = useCustomerNavigation();
   const location = useLocation();
+  // New User Reward claims (V2 only) are credited to the rewards balance.
+  const rewardState = useRewardState();
+  const rewardMe = rewardState.participants.find(p => p.alias === ME_REWARD_ALIAS);
+  const rewardCredit = version === "v2" && rewardMe ? creditedTotal(rewardMe) : 0;
   const closeSection = () => {
     if (version === "v2") navigate("/customer/me-v2");
     else setActiveSection(null);
@@ -319,7 +325,7 @@ export default function CustomerMe() {
   // ── Wallet ──
   if (activeSection === "wallet") {
     const filteredTx = walletTxFilter === "all" ? walletTransactions : walletTransactions.filter(t => t.type === walletTxFilter);
-    const availableBalance = walletBalance - pendingWithdrawals.reduce((sum, w) => sum + w.amount, 0);
+    const availableBalance = walletBalance + rewardCredit - pendingWithdrawals.reduce((sum, w) => sum + w.amount, 0);
 
     return (
       <CustomerLayout>
@@ -340,7 +346,7 @@ export default function CustomerMe() {
               <p className="text-3xl font-heading font-bold mt-1">{balanceVisible ? `₦${availableBalance.toLocaleString()}` : "₦ ••••••"}</p>
               {balanceVisible && (
                 <p className="text-xs opacity-80 mt-1">
-                  ({tradingBalance.toLocaleString()} Trading + {rewardsBalance.toLocaleString()} Rewards)
+                  ({tradingBalance.toLocaleString()} Trading + {(rewardsBalance + rewardCredit).toLocaleString()} Rewards)
                 </p>
               )}
               <div className="flex gap-2 mt-4">
@@ -397,14 +403,14 @@ export default function CustomerMe() {
                       <label className="text-xs text-muted-foreground">Amount (₦)</label>
                       <Input
                         type="number"
-                        placeholder="Min ₦2,000 — Max ₦790,000"
+                        placeholder={`Min ₦${MIN_WITHDRAWAL.toLocaleString()} — Max ₦${MAX_WITHDRAWAL.toLocaleString()}`}
                         value={withdrawAmount}
                         onChange={e => setWithdrawAmount(e.target.value)}
                         className="mt-1"
                       />
-                      {withdrawAmount && (Number(withdrawAmount) < 2000 || Number(withdrawAmount) > 790000) && (
+                      {withdrawAmount && !withdrawalWithinLimits(Number(withdrawAmount)) && (
                         <p className="text-[10px] text-destructive mt-1">
-                          Amount must be between ₦2,000 and ₦790,000
+                          Amount must be between {withdrawalLimitsLabel}
                         </p>
                       )}
                       <p className="text-[10px] text-muted-foreground mt-1">Available: ₦{availableBalance.toLocaleString()}</p>
@@ -429,7 +435,7 @@ export default function CustomerMe() {
                       <Button
                         size="sm"
                         className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90"
-                        disabled={!withdrawAmount || !withdrawBank || Number(withdrawAmount) > availableBalance || Number(withdrawAmount) < 2000 || Number(withdrawAmount) > 790000}
+                        disabled={!withdrawAmount || !withdrawBank || Number(withdrawAmount) > availableBalance || !withdrawalWithinLimits(Number(withdrawAmount))}
                         onClick={handleConfirmWithdrawClick}
                       >
                         Confirm Withdrawal
@@ -1386,10 +1392,10 @@ export default function CustomerMe() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs opacity-80">Wallet Balance</p>
-              <p className="text-2xl font-heading font-bold">{balanceVisible ? `₦${walletBalance.toLocaleString()}` : "₦ ••••••"}</p>
+              <p className="text-2xl font-heading font-bold">{balanceVisible ? `₦${(walletBalance + rewardCredit).toLocaleString()}` : "₦ ••••••"}</p>
               {balanceVisible && (
                 <p className="text-[11px] opacity-80 mt-0.5">
-                  ({tradingBalance.toLocaleString()} Trading + {rewardsBalance.toLocaleString()} Rewards)
+                  ({tradingBalance.toLocaleString()} Trading + {(rewardsBalance + rewardCredit).toLocaleString()} Rewards)
                 </p>
               )}
             </div>

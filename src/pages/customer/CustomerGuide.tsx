@@ -167,7 +167,7 @@ const guides: GuideSection[] = [
       { text: "Trading Balance reflects earnings from completed card trades. Rewards Balance reflects earnings from ranking achievements and referral bonuses." },
       { text: "Tap the eye icon next to any balance to mask or unmask the amount for privacy in public spaces." },
       { text: "To withdraw funds, navigate to your wallet and tap 'Withdraw'." },
-      { text: "The minimum withdrawal amount is ₦2,000 per transaction.", tip: "Amounts below ₦2,000 will be rejected — accumulate a balance first." },
+      { text: "The minimum withdrawal amount is ₦8,000 per transaction.", tip: "Amounts below ₦8,000 will be rejected — accumulate a balance first." },
       { text: "The maximum withdrawal amount is ₦790,000 per transaction. For larger amounts, split into multiple transactions." },
       { text: "Withdrawals are sent to your verified bank account. Processing time depends on your bank." },
       { text: "Use the transaction filters (type, date range) to narrow down your wallet history when reviewing past activity." },
