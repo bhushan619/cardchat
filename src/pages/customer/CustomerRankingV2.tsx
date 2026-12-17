@@ -379,7 +379,7 @@ export default function CustomerRankingV2() {
                   onClick={() => setPick(t.rank)}
                   className={cn(
                     "h-8 w-8 rounded-lg text-[15px] font-medium tabular-nums transition-colors",
-                    t.rank === picked.rank ? "bg-[#fbe9b0] font-bold text-[#0a5843]" : "hover:bg-white/15",
+                    t.rank === picked.rank ? "bg-[#fbe9b0] font-bold text-[#255a44]" : "hover:bg-white/15",
                   )}
                 >
                   {t.rank}

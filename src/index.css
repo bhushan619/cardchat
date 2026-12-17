@@ -109,6 +109,55 @@
     --chat-bubble-other: 225 20% 12%;
     --chat-pinned: 38 60% 12%;
   }
+
+  /* Customer App V2: colours and fonts from the CardChat 2.0 Figma file (primary/50-900, text and background tokens). */
+  .customer-v2 {
+    --background: 190 25% 97%;
+    --foreground: 189 37% 7%;
+    --card: 0 0% 100%;
+    --card-foreground: 189 37% 7%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 189 37% 7%;
+    --primary: 157 40% 35%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 191 28% 92%;
+    --secondary-foreground: 189 37% 7%;
+    --muted: 190 25% 94%;
+    --muted-foreground: 189 13% 31%;
+    --accent: 157 40% 35%;
+    --accent-foreground: 0 0% 100%;
+    --success: 157 40% 35%;
+    --success-foreground: 0 0% 100%;
+    --border: 191 20% 88%;
+    --input: 191 20% 88%;
+    --ring: 157 40% 35%;
+    --chat-bubble-self: 147 36% 95%;
+    --chat-bubble-other: 190 25% 94%;
+    --font-body: 'TikTok Sans', 'Inter', sans-serif;
+  }
+  .customer-v2.dark {
+    --background: 0 0% 5%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 12%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 157 40% 35%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 13%;
+    --muted-foreground: 0 0% 78%;
+    --accent: 157 40% 35%;
+    --accent-foreground: 0 0% 100%;
+    --success: 157 40% 35%;
+    --success-foreground: 0 0% 100%;
+    --border: 0 0% 18%;
+    --input: 0 0% 18%;
+    --ring: 157 40% 35%;
+    --chat-bubble-self: 155 44% 14%;
+    --chat-bubble-other: 0 0% 13%;
+  }
 }
 
 @layer base {
@@ -244,7 +293,7 @@
   pointer-events: none;
   background: radial-gradient(circle at 100% 50%, transparent 0 0.3em, var(--chip-ring) 0.3em 0.55em, transparent 0.55em 0.75em, var(--chip-ring) 0.75em 1em, transparent 1em);
 }
-.rank-chip-1 { --chip-bg: linear-gradient(135deg, #0a5843, #11805f); --chip-fg: #f6e3a6; --chip-ring: rgb(255 255 255 / 0.3); }
+.rank-chip-1 { --chip-bg: linear-gradient(135deg, #255a44, #367d62); --chip-fg: #f6e3a6; --chip-ring: rgb(255 255 255 / 0.3); }
 .rank-chip-2 { --chip-bg: linear-gradient(135deg, #1c3152, #2d4b78); --chip-fg: #fff; --chip-ring: rgb(255 255 255 / 0.28); }
 .rank-chip-3 { --chip-bg: linear-gradient(135deg, #55291e, #7d4231); --chip-fg: #fde3d2; --chip-ring: rgb(255 255 255 / 0.28); }
 .rank-chip-4 { --chip-bg: #e3ebff; --chip-fg: #2146b0; --chip-ring: #b9c8f5; }
@@ -262,18 +311,18 @@
   color: var(--tier-fg);
   box-shadow: 0 2px 6px rgb(6 47 37 / 0.18), inset 0 0 0 1px var(--tier-edge, rgb(255 255 255 / 0.25));
 }
-.tier-card-0 { --tier-bg: linear-gradient(135deg, #dcf3ea, #b9e5d3); --tier-fg: #0f7a5a; }
-.tier-card-1 { --tier-bg: linear-gradient(135deg, #a9e0c9, #7fcfb0); --tier-fg: #0b5a44; }
-.tier-card-2 { --tier-bg: linear-gradient(135deg, #3fbf95, #1fa57c); --tier-fg: #fff; }
-.tier-card-3 { --tier-bg: linear-gradient(135deg, #1c9a72, #0f7a5a); --tier-fg: #fff; }
-.tier-card-4 { --tier-bg: linear-gradient(135deg, #0f7a5a, #0a5440); --tier-fg: #fff; }
-.tier-card-5 { --tier-bg: linear-gradient(135deg, #0a4a39, #062f25); --tier-fg: #f1dc9c; --tier-edge: rgb(241 220 156 / 0.7); }
+.tier-card-0 { --tier-bg: linear-gradient(135deg, #eef7f2, #d8eee3); --tier-fg: #255a44; }
+.tier-card-1 { --tier-bg: linear-gradient(135deg, #b2dcc8, #85c3a8); --tier-fg: #1c4636; }
+.tier-card-2 { --tier-bg: linear-gradient(135deg, #4b9e7b, #367d62); --tier-fg: #fff; }
+.tier-card-3 { --tier-bg: linear-gradient(135deg, #367d62, #2d6a53); --tier-fg: #fff; }
+.tier-card-4 { --tier-bg: linear-gradient(135deg, #2d6a53, #1c4636); --tier-fg: #fff; }
+.tier-card-5 { --tier-bg: linear-gradient(135deg, #1c4636, #143428); --tier-fg: #f1dc9c; --tier-edge: rgb(241 220 156 / 0.7); }
 
 .leader-card-back { border-radius: 14%; background: linear-gradient(135deg, #d9e6d4, #b4c9b6); opacity: 0.85; }
 .leader-card-front {
   border-radius: 14%;
   color: #ecd9a0;
-  background: linear-gradient(130deg, #0c5a45 0%, #063d2f 45%, #0d6a51 100%);
+  background: linear-gradient(130deg, #255a44 0%, #143428 45%, #2d6a53 100%);
   box-shadow: 0 10px 24px rgb(0 0 0 / 0.3), inset 0 0 0 1px rgb(236 217 160 / 0.6);
 }
 .rank-hero {
@@ -281,7 +330,7 @@
   isolation: isolate;
   overflow: hidden;
   color: #fff;
-  background: linear-gradient(120deg, #0a5843 0%, #12805f 55%, #22b188 100%);
+  background: linear-gradient(120deg, #255a44 0%, #367d62 55%, #4b9e7b 100%);
 }
 .rank-hero::before {
   content: "";

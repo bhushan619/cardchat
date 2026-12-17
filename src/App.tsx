@@ -29,6 +29,7 @@ import CustomerRewards from "./pages/customer/CustomerRewards";
 import CustomerRanking from "./pages/customer/CustomerRanking";
 import CustomerRankingV2 from "./pages/customer/CustomerRankingV2";
 import CustomerMeV2 from "./pages/customer/CustomerMeV2";
+import CustomerVersionTheme from "./components/customer/CustomerVersionTheme";
 
 // Admin Panel
 import AdminLogin from "./pages/admin/AdminLogin";
@@ -77,6 +78,7 @@ const App = () => (
         <Sonner />
         <AdminLangProvider>
           <BrowserRouter>
+            <CustomerVersionTheme />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/landing" element={<Landing />} />
