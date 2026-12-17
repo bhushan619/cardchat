@@ -1,7 +1,8 @@
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import { formatDateTime } from "@/lib/dateTime";
 import { useState } from "react";
 import { ArrowLeft, Gift, Users, Copy, CheckCircle, Trophy, ArrowDownLeft, X, XCircle } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -34,7 +35,7 @@ const rewardHistory: RewardEntry[] = [
 const LIMIT_REACHED_CODES = ["FULL00", "LMT999"];
 
 export default function CustomerRewards() {
-  const navigate = useNavigate();
+  const { navigate } = useCustomerNavigation();
   const [inviteCode, setInviteCode] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);

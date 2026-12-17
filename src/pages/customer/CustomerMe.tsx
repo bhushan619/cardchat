@@ -1,3 +1,4 @@
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import { formatDateTime, formatDateAndTime } from "@/lib/dateTime";
 import { useState, useEffect } from "react";
 import { Switch } from "@/components/ui/switch";
@@ -6,7 +7,7 @@ import CustomerLayout from "@/components/customer/CustomerLayout";
 import { bankAccounts, walletBalance, tradingBalance, rewardsBalance, walletTransactions } from "@/data/mock";
 import { CreditCard, FileText, BarChart3, ChevronRight, Plus, Shield, Settings, LogOut, Trash2, CheckCircle, ArrowLeft, Copy, BookOpen, Sun, Moon, Clock, XCircle, Loader2, Mail, Pencil, ShieldCheck, Wallet, ArrowUpRight, ArrowDownLeft, Send, Eye, EyeOff, Smartphone, Bell, Globe, Palette, KeyRound } from "lucide-react";
 import { useTheme } from "@/hooks/use-theme";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -93,8 +94,12 @@ export default function CustomerMe() {
   const [savedWhatsapp, setSavedWhatsapp] = useState("");
 
   const { theme, toggleTheme } = useTheme();
-  const navigate = useNavigate();
+  const { navigate, version } = useCustomerNavigation();
   const location = useLocation();
+  const closeSection = () => {
+    if (version === "v2") navigate("/customer/me-v2");
+    else setActiveSection(null);
+  };
 
   useEffect(() => {
     const state = location.state as { openWallet?: boolean; openSection?: string } | null;
@@ -320,7 +325,7 @@ export default function CustomerMe() {
       <CustomerLayout>
         <div className="flex flex-col h-full">
           <header className="flex items-center gap-3 px-4 py-3 border-b bg-card shrink-0">
-            <button onClick={() => { setActiveSection(null); setShowWithdraw(false); }} className="text-sm text-accent">← Back</button>
+            <button onClick={() => { closeSection(); setShowWithdraw(false); }} className="text-sm text-accent">← Back</button>
             <h2 className="font-heading font-semibold">My Wallet</h2>
           </header>
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -696,7 +701,7 @@ export default function CustomerMe() {
     return (
       <div className="flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x">
         <header className="flex items-center gap-3 px-4 py-3 border-b bg-card shrink-0">
-          <button onClick={() => { setActiveSection(null); setShowAddBank(false); setNewBankName(""); setNewAccountNumber(""); }} className="text-sm text-accent">← Back</button>
+          <button onClick={() => { closeSection(); setShowAddBank(false); setNewBankName(""); setNewAccountNumber(""); }} className="text-sm text-accent">← Back</button>
           <h2 className="font-heading font-semibold">Add Bank Accounts</h2>
         </header>
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
@@ -903,7 +908,7 @@ export default function CustomerMe() {
     return (
       <div className="flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x">
         <header className="flex items-center gap-3 px-4 py-3 border-b bg-card shrink-0">
-          <button onClick={() => setActiveSection(null)} className="text-sm text-accent">← Back</button>
+          <button onClick={() => closeSection()} className="text-sm text-accent">← Back</button>
           <h2 className="font-heading font-semibold">My Orders</h2>
         </header>
         <div className="p-4 space-y-2 flex-1 overflow-y-auto">
@@ -959,7 +964,7 @@ export default function CustomerMe() {
     return (
       <div className="flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x">
         <header className="flex items-center gap-3 px-4 py-3 border-b bg-card shrink-0">
-          <button onClick={() => setActiveSection(null)} className="text-sm text-accent">← Back</button>
+          <button onClick={() => closeSection()} className="text-sm text-accent">← Back</button>
           <h2 className="font-heading font-semibold">Data Dashboard</h2>
         </header>
         <div className="p-4 space-y-4 flex-1 overflow-y-auto">
@@ -1004,7 +1009,7 @@ export default function CustomerMe() {
     return (
       <div className="flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x">
         <header className="flex items-center gap-3 px-4 py-3 border-b bg-card shrink-0">
-          <button onClick={() => setActiveSection(null)} className="text-sm text-accent">← Back</button>
+          <button onClick={() => closeSection()} className="text-sm text-accent">← Back</button>
           <h2 className="font-heading font-semibold">Security Settings</h2>
         </header>
         <div className="p-4 space-y-4 flex-1 overflow-y-auto">
@@ -1249,7 +1254,7 @@ export default function CustomerMe() {
     return (
       <div className="flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x">
         <header className="flex items-center gap-3 px-4 py-3 border-b bg-card shrink-0">
-          <button onClick={() => setActiveSection(null)} className="text-sm text-accent">← Back</button>
+          <button onClick={() => closeSection()} className="text-sm text-accent">← Back</button>
           <h2 className="font-heading font-semibold">App Settings</h2>
         </header>
         <div className="p-4 space-y-4 flex-1 overflow-y-auto">

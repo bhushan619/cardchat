@@ -1,5 +1,7 @@
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+
 import SellCalculator from "@/components/customer/sell/SellCalculator";
 import SellChat from "@/components/customer/sell/SellChat";
 import SellOrder from "@/components/customer/sell/SellOrder";
@@ -19,14 +21,17 @@ const BANNER_MS = 12_000;
 
 /** Calculator-led sell flow: a separate version beside the existing chat-based selling. */
 export default function CustomerSellV2() {
-  const navigate = useNavigate();
+  const { navigate } = useCustomerNavigation();
+  const [params] = useSearchParams();
   const [quote, setQuote] = useState<SellQuote>(() => buildQuote(0, 100, 0, 0));
   const [orders, setOrders] = useState<Order[]>(loadSellOrders);
   const [now, setNow] = useState(() => Date.now());
-  const [stack, setStack] = useState<Screen[]>([{ key: 0, page: "calc" }]);
+  const [stack, setStack] = useState<Screen[]>(() => params.get("view") === "orders"
+    ? [{ key: 0, page: "calc" }, { key: 1, page: "orders" }]
+    : [{ key: 0, page: "calc" }]);
   const [alerts, setAlerts] = useState<string[]>([]);
   const [simulateChange, setSimulateChange] = useState(false);
-  const nextKey = useRef(1);
+  const nextKey = useRef(2);
   const announced = useRef(new Set(orders.filter((o) => isOrderCompleted(o, Date.now())).map((o) => o.id)));
 
   useEffect(() => {
@@ -98,7 +103,7 @@ export default function CustomerSellV2() {
               onSubmit={(sold) => submit(sold, true)} onOpenOrder={openDetail} />
           )}
           {screen.page === "orders" && (
-            <SellOrders orders={orders} now={now} onBack={back} onOpen={openDetail} onCalculator={toCalculator} />
+            <SellOrders orders={orders} now={now} onBack={() => params.get("view") === "orders" && stack.length === 2 ? navigate("/customer/me-v2") : back()} onOpen={openDetail} onCalculator={toCalculator} />
           )}
           {screen.page === "detail" && (() => {
             const order = orders.find((o) => o.id === screen.orderId);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import { X } from "lucide-react";
 import {
   Popup,
@@ -21,7 +21,7 @@ export default function PopupOverlay({
   appVersion = "2.4.0",
   alias,
 }: Props) {
-  const navigate = useNavigate();
+  const { navigate } = useCustomerNavigation();
   const [queue, setQueue] = useState<Popup[]>([]);
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState(false);

@@ -1,7 +1,7 @@
 import { formatDateTime } from "@/lib/dateTime";
 import { useEffect, useState } from "react";
 import { Bell, Megaphone, ArrowRight, CheckCheck } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { AppNotification, loadNotifications, scheduleUtc } from "@/lib/notifications";
@@ -14,7 +14,7 @@ export default function NotificationInbox() {
   const [reads, setReads] = useState<string[]>(readNotificationIds);
   const [campaigns, setCampaigns] = useState<AppNotification[]>([]);
   const [image, setImage] = useState<string | null>(null);
-  const navigate = useNavigate();
+  const { navigate } = useCustomerNavigation();
   useEffect(() => {
     const refresh = () => {
       setReads(readNotificationIds());

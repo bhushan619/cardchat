@@ -1,6 +1,7 @@
 import { ReactNode, useCallback, useEffect, useState } from "react";
 import { Home, MessageCircle, Users, User } from "lucide-react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import BeginnerGuide, { guideSteps } from "./BeginnerGuide";
 import NotificationPermissionBar from "./NotificationPermissionBar";
 import PopupOverlay from "./PopupOverlay";
@@ -32,20 +33,20 @@ const getInitialGuideStep = () => {
 };
 
 export default function CustomerLayout({ children }: { children: ReactNode }) {
-  const navigate = useNavigate();
+  const { navigate, destination, version } = useCustomerNavigation();
   const location = useLocation();
-  const activeTab = tabs.find(t => location.pathname.startsWith(t.path))?.id || "home";
+  const activeTab = tabs.find(t => t.id !== "home" && location.pathname.startsWith(t.path))?.id || "home";
 
   const [showGuide, setShowGuide] = useState(() => !localStorage.getItem(GUIDE_DONE_KEY));
   const [guideStep, setGuideStep] = useState(getInitialGuideStep);
 
   useEffect(() => {
     if (!showGuide) return;
-    const expectedPath = guideSteps[guideStep]?.path;
-    if (expectedPath && location.pathname !== expectedPath) {
+    const expectedPath = guideSteps[guideStep]?.path && destination(guideSteps[guideStep].path);
+    if (expectedPath && `${location.pathname}${location.search}` !== expectedPath) {
       navigate(expectedPath, { replace: true });
     }
-  }, [guideStep, location.pathname, navigate, showGuide]);
+  }, [guideStep, location.pathname, location.search, version, showGuide]);
 
   const handleGuideComplete = useCallback(() => {
     setShowGuide(false);
@@ -70,6 +71,10 @@ export default function CustomerLayout({ children }: { children: ReactNode }) {
   return (
     <div className="relative flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x">
       <NotificationPermissionBar />
+      <div className="flex items-center justify-between border-b px-4 py-1.5 text-[11px] text-muted-foreground">
+        <span>Customer App {version.toUpperCase()}</span>
+        <Link to="/" className="font-medium text-accent">Switch version</Link>
+      </div>
       <div className="flex-1 overflow-y-auto">{children}</div>
 
       <nav className="relative z-50 flex items-center justify-around border-t bg-card py-2 px-2 shrink-0">

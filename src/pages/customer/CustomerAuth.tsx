@@ -1,6 +1,7 @@
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import Logo from "@/components/Logo";
 import { useState, useCallback, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Mail, Apple, Chrome, Shield, LifeBuoy, Fingerprint } from "lucide-react";
@@ -34,7 +35,7 @@ export default function CustomerAuth() {
   const [hasPasskeys, setHasPasskeys] = useState(() => getPasskeys().length > 0);
   const [passkeyPrompt, setPasskeyPrompt] = useState(false);
   const [passkeyLoading, setPasskeyLoading] = useState(false);
-  const navigate = useNavigate();
+  const { navigate } = useCustomerNavigation();
 
   useEffect(() => {
     void isPasskeySupported().then(setPasskeySupported);

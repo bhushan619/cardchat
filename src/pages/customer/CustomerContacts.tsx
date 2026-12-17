@@ -1,10 +1,11 @@
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import CustomerLayout from "@/components/customer/CustomerLayout";
 import { customerContacts } from "@/data/mock";
 import { Search, Zap, Clock, AlertCircle, ShieldBan, ShieldCheck } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+
 import { toast } from "sonner";
 import { useBlockedAgents } from "@/lib/blockedAgents";
 import {
@@ -57,7 +58,7 @@ export default function CustomerContacts() {
   const [filter, setFilter] = useState("");
   const [saturatedAgent, setSaturatedAgent] = useState<typeof customerContacts[number] | null>(null);
   const [blockTarget, setBlockTarget] = useState<typeof customerContacts[number] | null>(null);
-  const navigate = useNavigate();
+  const { navigate } = useCustomerNavigation();
   const { isBlocked, blockAgent, unblockAgent } = useBlockedAgents();
 
   const filtered = customerContacts

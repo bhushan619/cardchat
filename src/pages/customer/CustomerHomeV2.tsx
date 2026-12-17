@@ -1,3 +1,4 @@
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import { formatDateTime } from "@/lib/dateTime";
 import NotificationInbox from "@/components/customer/NotificationInbox";
 import Logo from "@/components/Logo";
@@ -23,15 +24,10 @@ import {
 } from "lucide-react";
 import { isVip, CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
 import { Input } from "@/components/ui/input";
-import { useNavigate } from "react-router-dom";
+
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import {
-  currentUserAlias,
-  getNextTier,
-  getRankedUsers,
-  getCurrentBiWeeklyPeriod,
-} from "@/data/rankingMock";
+import { CURRENT_ROUND, ME_ALIAS, ROUND_TRADERS, nextTierFor, rankTraders, roundLabel } from "@/lib/rankingV2";
 
 // Unique card types and currencies from rates data
 const uniqueCardTypes = [...new Set(cardRates.map((r) => r.cardType))];
@@ -40,7 +36,7 @@ const uniqueCurrencies = [...new Set(cardRates.map((r) => r.currency))];
 export default function CustomerHomeV2() {
   const [cardTypeSearch, setCardTypeSearch] = useState("");
   const [currencySearch, setCurrencySearch] = useState("");
-  const navigate = useNavigate();
+  const { navigate } = useCustomerNavigation();
   const [showCalculator, setShowCalculator] = useState(false);
   const [calcCardType, setCalcCardType] = useState("");
   const [calcCurrency, setCalcCurrency] = useState("");
@@ -50,12 +46,12 @@ export default function CustomerHomeV2() {
   const isVipCustomer = isVip(CURRENT_CUSTOMER_ALIAS);
 
   // Ranking data (live scenario — same source as the Ranking page)
-  const period = getCurrentBiWeeklyPeriod(new Date(2026, 2, 10)); // Mock: March 2026
-  const ranked = getRankedUsers();
-  const me = ranked.find((u) => u.alias === currentUserAlias);
+  const period = { label: roundLabel(CURRENT_ROUND) };
+  const ranked = rankTraders(ROUND_TRADERS);
+  const me = ranked.find((u) => u.alias === ME_ALIAS);
   const myVolume = me?.volume ?? 0;
   const myReward = me?.reward ?? 0;
-  const nextTier = getNextTier(myVolume);
+  const nextTier = nextTierFor(myVolume);
   const remaining = nextTier ? nextTier.threshold - myVolume : 0;
   const progressPercent = nextTier
     ? Math.min(100, Math.round((myVolume / nextTier.threshold) * 100))
@@ -83,10 +79,10 @@ export default function CustomerHomeV2() {
   const calcDenominations = calcRate ? expandDenominations(calcRate.denominationSpec) : [];
 
   const coreActions = [
-    { icon: Gift, label: "Sell Cards", desc: "Best rates", onClick: () => navigate("/customer/contacts") },
+    { icon: Gift, label: "Sell Cards", desc: "Best rates", onClick: () => navigate("/customer/sell-v2") },
     { icon: Star, label: "Rewards", desc: "Earn more", onClick: () => navigate("/customer/rewards") },
     { icon: Wallet, label: "Wallet", desc: "Balance", onClick: () => navigate("/customer/me", { state: { openWallet: true } }) },
-    { icon: Calculator, label: "Calculator", desc: "Rate calc", onClick: () => setShowCalculator(true) },
+    { icon: Calculator, label: "Calculator", desc: "Rate calc", onClick: () => navigate("/customer/sell-v2") },
   ];
 
   return (
@@ -217,7 +213,7 @@ export default function CustomerHomeV2() {
               {/* Actions — one primary + text link */}
               <div className="flex items-center gap-3 pt-0.5">
                 <button
-                  onClick={() => navigate("/customer/contacts")}
+                  onClick={() => navigate("/customer/sell-v2")}
                   className="flex-1 bg-accent-foreground text-accent font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform"
                 >
                   Trade Now
@@ -239,7 +235,7 @@ export default function CustomerHomeV2() {
               </p>
               <div className="flex items-center gap-3 pt-0.5">
                 <button
-                  onClick={() => navigate("/customer/contacts")}
+                  onClick={() => navigate("/customer/sell-v2")}
                   className="flex-1 bg-accent-foreground text-accent font-bold py-3 rounded-xl text-sm active:scale-95 transition-transform"
                 >
                   Trade Now
@@ -537,7 +533,7 @@ export default function CustomerHomeV2() {
                 className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
                 onClick={() => {
                   setShowCalculator(false);
-                  navigate("/customer/contacts");
+                  navigate("/customer/sell-v2");
                 }}
               >
                 Start Trading

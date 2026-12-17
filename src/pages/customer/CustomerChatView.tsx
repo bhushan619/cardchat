@@ -1,7 +1,8 @@
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import { formatDateTime } from "@/lib/dateTime";
 import NotificationPermissionBar from "@/components/customer/NotificationPermissionBar";
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+
 import { blockAgent, unblockAgent, useBlockedAgents } from "@/lib/blockedAgents";
 import { ArrowLeft, Send, CheckCircle, Clock, Loader2, Smile, Camera, XCircle, MoreVertical, Flag, ShieldBan, ShieldCheck, UserCheck, ShieldAlert, Ban } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -76,7 +77,7 @@ const REPORT_REASONS = [
 
 
 export default function CustomerChatView({ onBack }: { onBack: () => void }) {
-  const navigate = useNavigate();
+  const { navigate } = useCustomerNavigation();
   const { isBlocked } = useBlockedAgents();
   const [message, setMessage] = useState("");
   const [showOrder, setShowOrder] = useState(false);

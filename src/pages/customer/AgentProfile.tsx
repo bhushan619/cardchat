@@ -1,6 +1,7 @@
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import { formatDateTime } from "@/lib/dateTime";
 import NotificationPermissionBar from "@/components/customer/NotificationPermissionBar";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { customerContacts } from "@/data/mock";
 import { ArrowLeft, MessageCircle, Star, Clock, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import { Separator } from "@/components/ui/separator";
 
 export default function AgentProfile() {
   const { id } = useParams();
-  const navigate = useNavigate();
+  const { navigate } = useCustomerNavigation();
   const agent = customerContacts.find(c => String(c.id) === id);
 
   if (!agent) {

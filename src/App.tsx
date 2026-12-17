@@ -87,7 +87,7 @@ const App = () => (
               {/* Customer App */}
               <Route path="/customer/auth" element={<CustomerAuth />} />
               <Route path="/customer/support-chat" element={<CustomerSupportChat />} />
-              <Route path="/customer" element={<CustomerHomeV2 />} />
+              <Route path="/customer" element={<CustomerHome />} />
               <Route path="/customer/home-v2" element={<CustomerHomeV2 />} />
               <Route path="/customer/sell-v2" element={<CustomerSellV2 />} />
               <Route path="/customer/chat" element={<CustomerChat />} />

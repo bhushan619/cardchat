@@ -68,3 +68,8 @@
 - [x] Add the uploaded Me, Trading leaderboard, Leaderboard (Top 10 / All traders), My records (Volume / Top 10) and Ranking rules screens as new versions at their own addresses, with an entry on Home; verify in the preview.
 - [x] Confirm 100,000 for the new version's 10M tier only; leave current ranking and admin unchanged.
 - [x] Use 01-Dec-2026 – 15-Dec-2026 round dates throughout the new screens and verify.
+
+## Version separation
+- [x] Add V1, V2 and supplied Figma prototype links on the start page.
+- [x] Keep home, selling, Me, leaderboard and shared-screen return links in the selected version.
+- [x] Verify both entrances and cross-screen navigation in the preview.

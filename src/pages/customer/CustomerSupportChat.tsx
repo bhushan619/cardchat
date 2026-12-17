@@ -1,6 +1,7 @@
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import { formatDateTime } from "@/lib/dateTime";
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft, Headset, Send } from "lucide-react";
@@ -18,7 +19,7 @@ const now = () =>
   formatDateTime(new Date());
 
 export default function CustomerSupportChat() {
-  const navigate = useNavigate();
+  const { navigate } = useCustomerNavigation();
   const location = useLocation();
   const email = (location.state as { email?: string } | null)?.email;
   const [thread] = useState(() => startGuestThread(email));

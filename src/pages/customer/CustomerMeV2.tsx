@@ -1,5 +1,6 @@
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { BookOpen, ChevronRight, Copy, Eye, EyeOff, Gift, Headset, Landmark, Pencil, Settings, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import CustomerLayout from "@/components/customer/CustomerLayout";
@@ -9,7 +10,7 @@ import { walletBalance } from "@/data/mock";
 import { bestFinish, compactVolume, highestAward, ME_ALIAS, MY_HISTORY, tierLevel } from "@/lib/rankingV2";
 import { cn } from "@/lib/utils";
 
-const CURRENT_ME = "/customer/me";
+const CURRENT_ME = "/customer/me?shared=1&version=v2";
 const RANKING = "/customer/ranking-v2";
 const NAME = "John Doe";
 const EMAIL = "jo••••@gmail.com";
@@ -21,7 +22,7 @@ const SAMPLE_ORDERS = [
 
 /** New-version Me page beside the current one; its sections open the current Me page's screens. */
 export default function CustomerMeV2() {
-  const navigate = useNavigate();
+  const { navigate, destination, version } = useCustomerNavigation();
   const [shown, setShown] = useState(true);
   const openSection = (section: string) => navigate(CURRENT_ME, { state: { openSection: section } });
   const topAward = highestAward(MY_HISTORY);
@@ -64,7 +65,7 @@ export default function CustomerMeV2() {
               <span className="truncate">{EMAIL}</span>
             </p>
           </div>
-          <Link to="/customer/chat" aria-label="Contact support" className="rounded-full p-2 hover:bg-secondary"><Headset className="h-6 w-6" /></Link>
+          <Link to={destination("/customer/chat")} aria-label="Contact support" className="rounded-full p-2 hover:bg-secondary"><Headset className="h-6 w-6" /></Link>
         </header>
 
         <section className="relative mt-7" aria-label="Available points">
@@ -97,14 +98,14 @@ export default function CustomerMeV2() {
         <section className="mt-8" aria-label="My orders">
           <div className="flex items-center justify-between">
             <h2 className="font-heading text-xl font-bold">My orders</h2>
-            <button type="button" onClick={() => openSection("orders")} className="flex items-center gap-1 text-[15px] font-medium text-accent">
+            <button type="button" onClick={() => navigate("/customer/sell-v2?view=orders")} className="flex items-center gap-1 text-[15px] font-medium text-accent">
               View all <ChevronRight className="h-4 w-4" />
             </button>
           </div>
           <ul className="mt-2 divide-y">
             {SAMPLE_ORDERS.map((o) => (
               <li key={o.title}>
-                <button type="button" onClick={() => openSection("orders")} className="flex w-full items-center gap-3 py-3.5 text-left">
+                <button type="button" onClick={() => navigate("/customer/sell-v2?view=orders")} className="flex w-full items-center gap-3 py-3.5 text-left">
                   <CardArt brand={o.brand} width={50} className="rounded-md" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[16px] font-medium">{o.title}</span>
@@ -148,7 +149,7 @@ export default function CustomerMeV2() {
           </div>
         </section>
 
-        <Link to="/customer/rewards" className="mt-7 flex items-center gap-3">
+        <Link to={destination("/customer/rewards")} className="mt-7 flex items-center gap-3">
           <Gift className="h-6 w-6 text-accent" />
           <span className="flex-1 text-[16px] font-medium">My rewards</span>
           <span className="flex items-center gap-1 text-[15px] text-muted-foreground">View history <ChevronRight className="h-4 w-4" /></span>
