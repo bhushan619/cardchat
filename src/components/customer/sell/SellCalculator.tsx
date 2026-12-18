@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { ArrowRight, Check, ChevronDown, CodeXml, CreditCard, Globe, Info, MessageCircleMore, PencilLine } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, CodeXml, CreditCard, Globe, Info, MessageCircleMore } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import {
-  buildQuote, brandName, currencyName, formatPoints, isValidAmountText,
+  buildQuote, brandName, currencyName, isValidAmountText,
   sellCardName, SELL_BRANDS, SELL_CURRENCIES, SELL_FORMATS, type SellQuote,
 } from "@/lib/sellFlow";
 import { rateCurrencies, rateFormats } from "@/lib/customerRateCatalog";
-import { BottomSheet, CardArt, QuoteHero, SheetHead, TopBar } from "./SellParts";
+import { BottomSheet, CardArt, QuoteHero, TopBar } from "./SellParts";
 
 type Props = {
   quote: SellQuote;
@@ -24,9 +24,8 @@ type Props = {
 };
 
 export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAgent, onSell, busy, simulateChange, onSimulateChange }: Props) {
-  const [sheet, setSheet] = useState<"brand" | "currency" | "amount" | null>(null);
-  const [amountText, setAmountText] = useState("");
-  const custom = buildQuote(quote.brand, Number(amountText) || 0, quote.format, quote.currency, quote.rate);
+  const [sheet, setSheet] = useState<"brand" | "currency" | null>(null);
+  const [amountText, setAmountText] = useState(() => quote.value ? String(quote.value) : "");
   const field = "flex h-[3.25rem] w-full items-center gap-2.5 rounded-xl border bg-secondary px-3 font-bold";
 
   const pick = (next: SellQuote) => { onQuote(next); setSheet(null); };
@@ -70,17 +69,18 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
           )}
         </div>
         <div className="mt-5">
-          <div className="mb-2 flex items-center justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Total card value</p>
-            <button type="button" onClick={() => { setAmountText(""); setSheet("amount"); }} className="flex items-center gap-1.5 text-sm font-medium text-primary">
-              <PencilLine className="h-3.5 w-3.5" />Custom amount
-            </button>
+          <label htmlFor="total-card-value" className="mb-2 block text-sm font-medium text-muted-foreground">Total card value</label>
+          <div className="relative">
+            <Input id="total-card-value" inputMode="decimal" placeholder="Enter an amount" value={amountText}
+              onChange={(e) => {
+                const text = e.target.value;
+                if (text !== "" && !isValidAmountText(text)) return;
+                setAmountText(text);
+                onQuote(buildQuote(quote.brand, Number(text) || 0, quote.format, quote.currency, quote.rate));
+              }}
+              className="h-14 rounded-xl pr-16 font-heading text-2xl font-bold" />
+            <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">{currencyName(quote)}</span>
           </div>
-          <button type="button" aria-label="Total card value" onClick={() => { setAmountText(""); setSheet("amount"); }}
-            className="flex h-14 w-full items-center justify-between rounded-xl border px-4">
-            {quote.value ? <b className="font-heading text-2xl">{formatPoints(quote.value)}</b> : <span className="text-muted-foreground">Enter an amount</span>}
-            <span className="text-sm text-muted-foreground">{currencyName(quote)}</span>
-          </button>
         </div>
         <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
           <Info className="h-4 w-4 shrink-0" />
@@ -123,21 +123,6 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
               {name}{j === quote.currency && <Check className="ml-auto h-5 w-5" />}
             </button>
           ))}
-        </BottomSheet>
-      )}
-      {sheet === "amount" && (
-        <BottomSheet label="Custom value" onClose={() => setSheet(null)}>
-          <SheetHead title="Custom value" onClose={() => setSheet(null)} />
-          <div className="my-4"><QuoteHero quote={custom} kind="compact" /></div>
-          <form onSubmit={(e) => { e.preventDefault(); if (custom.value > 0) pick(custom); }}>
-            <div className="relative">
-              <Input autoFocus inputMode="decimal" aria-label="Custom card value" placeholder="0" value={amountText}
-                onChange={(e) => { const t = e.target.value; if (t === "" || isValidAmountText(t)) setAmountText(t); }}
-                className="h-14 rounded-xl pr-16 font-heading text-2xl font-bold" />
-              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">{currencyName(quote)}</span>
-            </div>
-            <Button type="submit" disabled={!(custom.value > 0)} className="mt-4 h-[3.25rem] w-full rounded-2xl text-base">Use this value</Button>
-          </form>
         </BottomSheet>
       )}
     </>
