@@ -27,4 +27,10 @@ describe("customer version navigation", () => {
     expect(customerVersion("/customer/sell-v2")).toBe("v2");
     expect(customerVersion("/customer")).toBe("v1");
   });
+
+  it("keeps sign-in inside the chosen version", () => {
+    expect(customerDestination("/customer/auth?step=welcome", "v2")).toBe("/customer/auth-v2?step=welcome");
+    expect(customerDestination("/customer/auth", "v1")).toBe("/customer/auth");
+    expect(customerVersion("/customer/auth-v2")).toBe("v2");
+  });
 });

@@ -387,3 +387,7 @@
 .customer-v2 .v2-account h3.text-xs { font-size: 15.5px; }
 .customer-v2 .v2-account button.inline-flex:not([role="switch"]) { min-height: 2.75rem; border-radius: 9999px; padding-inline: 1.125rem; font-size: 15px; font-weight: 600; }
 .customer-v2 .v2-account input, .customer-v2 .v2-account button[role="combobox"] { height: 2.875rem; border-radius: 0.875rem; font-size: 15px; }
+
+/* V2 splash: the loading bar fills once while the splash is shown. */
+@keyframes v2-splash-fill { from { width: 8%; } to { width: 100%; } }
+.v2-splash-progress { animation: v2-splash-fill 2.4s ease-out forwards; }

@@ -6,6 +6,9 @@
 
 const SALT = "cardchat:v1";
 
+/** Session key holding the customer's hashed Transaction PIN. */
+export const CUSTOMER_PIN_KEY = "cc_customer_txn_pin";
+
 export async function hashPin(pin: string): Promise<string> {
   const data = new TextEncoder().encode(`${SALT}:${pin}`);
   const digest = await crypto.subtle.digest("SHA-256", data);

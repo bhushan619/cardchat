@@ -92,3 +92,8 @@
 - [x] Replace visible Naira symbols with the Figma points mark across customer and admin screens.
 - [x] Rename calculator estimates to Estimated Points / Current Points and keep face values in the selected card currency, including CAD ₵.
 - [x] Add compact points chart axes and transaction tooltips; test and verify the affected screens.
+
+## V2 sign-in and missing pages (Figma)
+- [x] V2 onboarding, sign-up, sign-in, password recovery and signed-out support chat from the Figma screens; 6-digit PIN kept (user answer).
+- [x] V2 wallet with filters and the withdraw flow (amount, PIN, receipt), chats list, agents list and agent profile; V1 unchanged.
+- [ ] Still on the old layout in V2 (waiting on the user's go-ahead): the open conversation screen, order list/detail, quick unlock, active devices, change password.

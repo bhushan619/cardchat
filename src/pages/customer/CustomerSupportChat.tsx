@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft, Headset, Send } from "lucide-react";
 import Logo from "@/components/Logo";
+import { GuestChatV2 } from "@/components/customer/v2/SupportV2";
 import { appendGuestMessage, startGuestThread, useGuestThreads } from "@/lib/guestSupport";
 
 interface ChatMessage {
@@ -19,7 +20,7 @@ const now = () =>
   formatDateTime(new Date());
 
 export default function CustomerSupportChat() {
-  const { navigate } = useCustomerNavigation();
+  const { navigate, version } = useCustomerNavigation();
   const location = useLocation();
   const email = (location.state as { email?: string } | null)?.email;
   const [thread] = useState(() => startGuestThread(email));
@@ -44,12 +45,25 @@ export default function CustomerSupportChat() {
   ]);
   const [draft, setDraft] = useState("");
 
-  const send = () => {
-    const text = draft.trim();
+  const send = (quick?: string) => {
+    const text = (quick ?? draft).trim();
     if (!text) return;
     appendGuestMessage(thread.id, { id: Date.now(), from: "customer", text, time: new Date().toISOString() });
-    setDraft("");
+    if (!quick) setDraft("");
   };
+
+  if (version === "v2") {
+    return (
+      <GuestChatV2
+        email={email}
+        messages={[...messages, ...sentMessages]}
+        draft={draft}
+        setDraft={setDraft}
+        onSend={send}
+        onBack={() => navigate("/customer/auth?step=welcome")}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x">
@@ -116,7 +130,7 @@ export default function CustomerSupportChat() {
           <Button
             size="icon"
             className="h-11 w-11 shrink-0 bg-accent text-accent-foreground hover:bg-accent/90"
-            onClick={send}
+            onClick={() => send()}
             aria-label="Send message"
           >
             <Send className="h-4 w-4" />

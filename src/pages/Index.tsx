@@ -32,6 +32,9 @@ export default function Index() {
         </div>
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">V1: original experience · V2: new selling flow, Me and leaderboard</p>
+          <p className="text-sm">
+            <Link to="/customer/auth-v2" className="font-medium text-accent underline-offset-4 hover:underline">Open the V2 sign-up and sign-in flow</Link>
+          </p>
           <a href="https://www.figma.com/proto/NW5jMjIr8Zl0SQDBAOTg3G/CardChat-%E2%80%94--2.0?node-id=386-10777&p=f&t=3r5g7802IOyH6C0X-1&scaling=min-zoom&content-scaling=fixed&page-id=386%3A10258&starting-point-node-id=386%3A10260&show-proto-sidebar=1" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-medium text-accent underline underline-offset-4">
             CardChat 2.0 · Figma prototype <ExternalLink className="h-4 w-4" />
           </a>

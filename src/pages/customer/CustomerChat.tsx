@@ -7,6 +7,9 @@ import CustomerLayout from "@/components/customer/CustomerLayout";
 import CustomerChatView from "@/pages/customer/CustomerChatView";
 import { MessageCircle, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { ChatsV2 } from "@/components/customer/v2/ChatsAgentsV2";
+import { customerContacts } from "@/data/mock";
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 
 const chatList = [
   { id: "1", name: "CardChat Support", lastMsg: "Cards verified ✅ Order created.", time: "10:38 AM", unread: 1, hasOrder: true },
@@ -15,6 +18,7 @@ const chatList = [
 
 export default function CustomerChat() {
   const location = useLocation();
+  const { navigate } = useCustomerNavigation();
   const agentChatId = (location.state as any)?.chatId ?? null;
   const [selectedChat, setSelectedChat] = useState<string | null>(agentChatId);
 
@@ -25,6 +29,19 @@ export default function CustomerChat() {
 
   if (selectedChat) {
     return <CustomerChatView onBack={() => setSelectedChat(null)} />;
+  }
+
+  if (customerVersion(location.pathname, location.search) === "v2") {
+    return (
+      <CustomerLayout>
+        <ChatsV2
+          chats={chatList}
+          active={customerContacts.filter(c => c.status === "online").map(c => ({ id: c.id, name: c.name, tier: "online" as const, blocked: false }))}
+          onOpen={setSelectedChat}
+          onAgent={(agent) => navigate(`/customer/agent/${agent.id}`)}
+        />
+      </CustomerLayout>
+    );
   }
 
   return (

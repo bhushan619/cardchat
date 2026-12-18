@@ -18,7 +18,8 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { toast } from "sonner";
-import { hashPin, verifyPin } from "@/lib/securePin";
+import { CUSTOMER_PIN_KEY, hashPin, verifyPin } from "@/lib/securePin";
+import WalletV2 from "@/components/customer/v2/WalletV2";
 import { generateBase32Secret, buildOtpAuthUri, renderQrDataUrl } from "@/lib/totpDemo";
 import { formatDate } from "@/lib/utils";
 import { isVip, CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
@@ -28,7 +29,7 @@ import { AccountHeader } from "@/components/customer/account/AccountParts";
 import { PointMark, PointsAmount } from "@/components/PointsAmount";
 import { BankAccountsV2, SecurityV2, SettingsV2 } from "@/components/customer/account/AccountScreensV2";
 
-const PIN_STORAGE_KEY = "cc_customer_txn_pin";
+const PIN_STORAGE_KEY = CUSTOMER_PIN_KEY;
 const TOTP_SECRET_KEY = "cc_customer_totp_secret";
 
 type CustomerVisibleStatus = "order_created" | "order_processing" | "success" | "failed";
@@ -309,20 +310,23 @@ export default function CustomerMe() {
   };
 
 
+  const submitWithdrawal = (amount: number, bankId: string) => {
+    const bank = bankAccounts.find(a => String(a.id) === bankId);
+    const now = new Date();
+    const record = {
+      id: `PW-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+      amount,
+      bank: bank ? `${bank.bankName} ${bank.accountNumber}` : bankId,
+      date: formatDate(now),
+      time: formatDateTime(now),
+    };
+    setPendingWithdrawals(prev => [...prev, record]);
+    return record;
+  };
+
   const handleWithdraw = () => {
     if (withdrawAmount && withdrawBank) {
-      const bank = bankAccounts.find(a => String(a.id) === withdrawBank);
-      const now = new Date();
-      setPendingWithdrawals(prev => [
-        ...prev,
-        {
-          id: `PW-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
-          amount: Number(withdrawAmount),
-          bank: bank ? `${bank.bankName} ${bank.accountNumber}` : withdrawBank,
-          date: formatDate(now),
-          time: formatDateTime(now),
-        },
-      ]);
+      submitWithdrawal(Number(withdrawAmount), withdrawBank);
       setWithdrawComplete(true);
       setTimeout(() => {
         setShowWithdraw(false);
@@ -336,6 +340,21 @@ export default function CustomerMe() {
   const initials = savedName.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
 
   // ── Wallet ──
+  if (activeSection === "wallet" && version === "v2") {
+    return (
+      <WalletV2
+        balance={walletBalance + rewardCredit - pendingWithdrawals.reduce((sum, w) => sum + w.amount, 0)}
+        transactions={walletTransactions}
+        pending={pendingWithdrawals}
+        accounts={bankAccounts}
+        pinSet={!!txnPin}
+        verifyPin={(pin) => verifyPin(pin, txnPin)}
+        onWithdraw={submitWithdrawal}
+        onBack={() => closeSection()}
+        onSecurity={() => setActiveSection("security")}
+      />
+    );
+  }
   if (activeSection === "wallet") {
     const filteredTx = walletTxFilter === "all" ? walletTransactions : walletTransactions.filter(t => t.type === walletTxFilter);
     const availableBalance = walletBalance + rewardCredit - pendingWithdrawals.reduce((sum, w) => sum + w.amount, 0);

@@ -1,7 +1,7 @@
 import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, ChevronRight, Copy, Eye, EyeOff, Gift, Headset, Landmark, Pencil, Settings, ShieldCheck } from "lucide-react";
+import { BookOpen, ChevronRight, Copy, Eye, EyeOff, Gift, Headset, Landmark, LogOut, Pencil, Settings, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import CustomerLayout from "@/components/customer/CustomerLayout";
 import { CardArt, Points } from "@/components/customer/sell/SellParts";
@@ -157,6 +157,10 @@ export default function CustomerMeV2() {
           <Gift className="h-6 w-6 text-accent" />
           <span className="flex-1 text-[16px] font-medium">My rewards</span>
           <span className="flex items-center gap-1 text-[15px] text-muted-foreground">View history <ChevronRight className="h-4 w-4" /></span>
+        </Link>
+
+        <Link to="/customer/auth-v2?step=welcome" className="mt-7 flex h-12 items-center justify-center gap-2 rounded-full border text-[15px] font-semibold text-destructive">
+          <LogOut className="h-4 w-4" /> Sign out
         </Link>
       </div>
     </CustomerLayout>

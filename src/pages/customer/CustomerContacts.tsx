@@ -5,6 +5,7 @@ import { Search, Zap, Clock, AlertCircle, ShieldBan, ShieldCheck } from "lucide-
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
+import { AgentsV2 } from "@/components/customer/v2/ChatsAgentsV2";
 
 import { toast } from "sonner";
 import { useBlockedAgents } from "@/lib/blockedAgents";
@@ -58,7 +59,7 @@ export default function CustomerContacts() {
   const [filter, setFilter] = useState("");
   const [saturatedAgent, setSaturatedAgent] = useState<typeof customerContacts[number] | null>(null);
   const [blockTarget, setBlockTarget] = useState<typeof customerContacts[number] | null>(null);
-  const { navigate } = useCustomerNavigation();
+  const { navigate, version } = useCustomerNavigation();
   const { isBlocked, blockAgent, unblockAgent } = useBlockedAgents();
 
   const filtered = customerContacts
@@ -111,6 +112,19 @@ export default function CustomerContacts() {
 
   return (
     <CustomerLayout>
+      {version === "v2" ? (
+        <AgentsV2
+          agents={filtered.map(c => ({ id: c.id, name: c.name, tier: getAgentStatus(c), blocked: isBlocked(c.name) }))}
+          onOpen={(a) => { const agent = customerContacts.find(c => c.id === a.id); if (agent) handleAgentClick(agent); }}
+          onChat={(a) => {
+            const agent = customerContacts.find(c => c.id === a.id);
+            if (!agent) return;
+            if (a.tier === "saturated") handleAgentClick(agent);
+            else navigate("/customer/chat", { state: { chatId: String(a.id) } });
+          }}
+          onUnblock={(a) => handleUnblock(a.name)}
+        />
+      ) : (
       <div className="p-4 space-y-4">
         <h1 className="font-heading text-xl font-bold">Agents</h1>
 
@@ -219,6 +233,7 @@ export default function CustomerContacts() {
           </div>
         </div>
       </div>
+      )}
 
       {/* Block confirmation */}
       <Dialog open={!!blockTarget} onOpenChange={open => !open && setBlockTarget(null)}>

@@ -6,10 +6,14 @@ import { customerContacts } from "@/data/mock";
 import { ArrowLeft, MessageCircle, Star, Clock, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { toast } from "sonner";
+import { AgentProfileV2 } from "@/components/customer/v2/ChatsAgentsV2";
+import { useBlockedAgents } from "@/lib/blockedAgents";
 
 export default function AgentProfile() {
   const { id } = useParams();
-  const { navigate } = useCustomerNavigation();
+  const { navigate, version } = useCustomerNavigation();
+  const { isBlocked, blockAgent, unblockAgent } = useBlockedAgents();
   const agent = customerContacts.find(c => String(c.id) === id);
 
   if (!agent) {
@@ -22,6 +26,23 @@ export default function AgentProfile() {
   }
 
   const isOnline = agent.status === "online";
+
+  if (version === "v2") {
+    const blocked = isBlocked(agent.name);
+    return (
+      <AgentProfileV2
+        agent={{ id: agent.id, name: agent.name, blocked, tier: agent.status === "online" ? "online" : agent.status === "away" ? "busy" : "saturated" }}
+        official={agent.name === "CardChat Support"}
+        blocked={blocked}
+        onBack={() => navigate("/customer/contacts")}
+        onMessage={() => navigate("/customer/chat", { state: { chatId: id } })}
+        onToggleBlock={() => {
+          if (blocked) { unblockAgent(agent.name); toast.success(`${agent.name} unblocked`); }
+          else { blockAgent(agent.name); toast.success(`${agent.name} blocked`, { description: "You can unblock them anytime." }); }
+        }}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x">

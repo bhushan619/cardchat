@@ -16,6 +16,7 @@ import NotFound from "./pages/NotFound";
 
 // Customer App
 import CustomerAuth from "./pages/customer/CustomerAuth";
+import CustomerAuthV2 from "./pages/customer/CustomerAuthV2";
 import CustomerSupportChat from "./pages/customer/CustomerSupportChat";
 import CustomerHome from "./pages/customer/CustomerHome";
 import CustomerHomeV2 from "./pages/customer/CustomerHomeV2";
@@ -91,6 +92,7 @@ const App = () => (
 
               {/* Customer App */}
               <Route path="/customer/auth" element={<CustomerAuth />} />
+              <Route path="/customer/auth-v2" element={<CustomerAuthV2 />} />
               <Route path="/customer/support-chat" element={<CustomerSupportChat />} />
               <Route path="/customer" element={<CustomerHome />} />
               <Route path="/customer/home-v2" element={<CustomerHomeV2 />} />

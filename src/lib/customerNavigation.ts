@@ -10,6 +10,7 @@ export function customerDestination(to: string, version: CustomerVersion, shared
   const url = new URL(to, "https://cardchat.local");
   const pages: Record<string, string> = {
     "/customer": "/customer/home-v2",
+    "/customer/auth": "/customer/auth-v2",
     "/customer/me": "/customer/me-v2",
     "/customer/ranking": "/customer/ranking-v2",
     "/customer/rewards": "/customer/reward-v2",
