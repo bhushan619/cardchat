@@ -10,6 +10,7 @@ import { AppNotification, loadNotifications, scheduleUtc } from "@/lib/notificat
 import { INBOX_EVENT, readNotificationIds, saveNotificationRead, notificationPreference, visibleCampaigns } from "@/lib/customerNotifications";
 import { CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
 import { getCustomerTags } from "@/lib/customerTags";
+import NotificationsV2 from "@/components/customer/v2/NotificationsV2";
 
 export default function NotificationInbox({ presentation = "bell" }: { presentation?: "bell" | "page" }) {
   const [reads, setReads] = useState<string[]>(readNotificationIds);
@@ -52,6 +53,17 @@ export default function NotificationInbox({ presentation = "bell" }: { presentat
         </div>
   );
   const imagePreview = <Dialog open={!!image} onOpenChange={v => !v && setImage(null)}><DialogContent className="max-w-3xl w-[calc(100%_-_2rem)]"><DialogHeader><DialogTitle>Notification image</DialogTitle></DialogHeader>{image && <img src={image} alt="Campaign preview" className="w-full max-h-[70dvh] object-contain" />}</DialogContent></Dialog>;
+  if (presentation === "page" && version === "v2") return <>
+    <NotificationsV2
+      campaigns={campaigns}
+      reads={reads}
+      backTo={destination("/customer")}
+      onOpen={tap}
+      onPreviewImage={notification => { saveNotificationRead(notification.id); setImage(notification.imageUrl ?? null); }}
+      onMarkAllRead={() => campaigns.forEach(notification => saveNotificationRead(notification.id))}
+    />
+    {imagePreview}
+  </>;
   if (presentation === "page") return <main className="pb-5">
     <header className="flex items-center gap-3 px-5 pb-3 pt-4">
       <Link to={destination("/customer")} aria-label="Back to Home" className={version === "v2" ? v2RoundButton : "inline-flex h-10 w-10 items-center justify-center rounded-lg border bg-card text-foreground"}><ArrowLeft className="h-5 w-5" /></Link>

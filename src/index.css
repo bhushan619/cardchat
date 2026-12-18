@@ -146,12 +146,14 @@
     --rate-trend-start: 157 40% 35%;
     --rate-trend-end: 155 55% 30%;
     --rate-card-border: 145 29% 87%;
+    --notification-message: 210 90% 55%;
   }
   .customer-v2.dark {
     --rate-trend-start: 150 55% 55%;
     --rate-trend-end: 157 45% 65%;
     --rate-card-tint: 155 35% 13%;
     --rate-card-border: 155 25% 25%;
+    --notification-message: 210 90% 65%;
     --reward-ranking-surface: 38 100% 12%;
     --reward-ranking-caption: 38 80% 57%;
     --reward-referral-surface: 282 45% 13%;
@@ -401,6 +403,14 @@
 .dark .v2-price-card[data-card-palette] { --rate-trend-start: var(--card-hue) calc(58% * var(--card-sat, 1)) 64%; --rate-trend-end: var(--card-hue) calc(64% * var(--card-sat, 1)) 72%; --rate-marker: var(--card-hue) calc(80% * var(--card-sat, 1)) 76%; --rate-card-tint: var(--card-hue) calc(22% * var(--card-sat, 1)) 12%; --rate-card-border: var(--card-hue) calc(22% * var(--card-sat, 1)) 26%; }
 .v2-trade-key { color: hsl(var(--rate-marker)); }
 .v2-home-sheet { top: auto !important; bottom: 0; transform: translateX(-50%) !important; max-width: 448px; max-height: 92dvh; overflow-y: auto; border-radius: 24px 24px 0 0 !important; padding: 20px 20px 24px; }
+
+/* V2 notification category artwork uses semantic tones in both themes. */
+.customer-v2 .v2-notification-icon { display: flex; width: 2.5rem; height: 2.5rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9999px; }
+.customer-v2 .v2-notification-icon[data-tone="order"] { background: hsl(var(--destructive) / .1); color: hsl(var(--destructive)); }
+.customer-v2 .v2-notification-icon[data-tone="message"] { background: hsl(var(--notification-message) / .1); color: hsl(var(--notification-message)); }
+.customer-v2 .v2-notification-icon[data-tone="payout"] { background: hsl(var(--primary) / .1); color: hsl(var(--primary)); }
+.customer-v2 .v2-notification-icon[data-tone="offer"] { background: hsl(var(--reward-referral-surface)); color: hsl(var(--reward-referral-icon)); }
+.customer-v2 .v2-notification-icon[data-tone="security"] { background: hsl(var(--warning) / .12); color: hsl(var(--warning)); }
 
 /* V2 account pages (bank accounts, security, app settings, wallet, user guide): same content, new-design sizing. */
 .customer-v2 .v2-account .rounded-xl { border-radius: 1.25rem; }

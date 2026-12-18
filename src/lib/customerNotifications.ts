@@ -1,4 +1,4 @@
-import { AppNotification, notificationStatus } from "./notifications";
+import { AppNotification, notificationStatus, scheduleUtc } from "./notifications";
 
 export const INBOX_EVENT = "customer-notifications-updated";
 const READ_KEY = "cc_notification_reads";
@@ -27,4 +27,27 @@ export function visibleCampaigns(campaigns: AppNotification[], promotions: boole
   return campaigns.filter(n => notificationStatus(n, now) === "sent" &&
     (n.trigger === "order_failed" ? notificationPreference("Order Updates", true) : promotions) &&
     (n.audience === "everyone" || (n.audienceMode === "tags" ? n.tagIds?.some(id => tagIds.includes(id)) : n.recipients.includes(alias))));
+}
+
+export type NotificationCategory = "orders" | "payouts" | "offers" | "security";
+
+/** Presentation-only grouping for the V2 inbox; campaign delivery rules stay unchanged. */
+export function notificationCategory(notification: Pick<AppNotification, "trigger" | "title" | "body">): NotificationCategory {
+  const text = `${notification.title} ${notification.body}`.toLowerCase();
+  if (notification.trigger === "order_failed") return "orders";
+  if (/sign[- ]?in|security|password|transaction pin|new device|login/.test(text)) return "security";
+  if (/payout|withdrawal|withdraw|settlement|bank transfer/.test(text)) return "payouts";
+  if (/order|trade|agent|repl(?:y|ied)|message|chat/.test(text)) return "orders";
+  return "offers";
+}
+
+export function notificationDate(notification: Pick<AppNotification, "sendType" | "sendAt" | "createdAt">): Date {
+  const value = notification.sendType === "scheduled" ? scheduleUtc(notification.sendAt) : notification.createdAt || Date.now();
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? new Date(0) : date;
+}
+
+export function notificationGroup(notification: Pick<AppNotification, "sendType" | "sendAt" | "createdAt">, now = new Date()): "today" | "earlier" {
+  const date = notificationDate(notification);
+  return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate() ? "today" : "earlier";
 }

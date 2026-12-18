@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { campaignRuleError, conversionRate, loadNotifications, notificationStatus, scheduleUtc } from "@/lib/notifications";
-import { markNotificationRead, saveNotificationPreference, visibleCampaigns } from "@/lib/customerNotifications";
+import { markNotificationRead, notificationCategory, notificationGroup, saveNotificationPreference, visibleCampaigns } from "@/lib/customerNotifications";
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
 describe("notification campaign rules", () => {
@@ -41,5 +41,18 @@ describe("notification campaign rules", () => {
     saveNotificationPreference("Order Updates", false);
     const order = { ...loadNotifications()[0], audience: "everyone" as const, sendType: "immediate" as const, trigger: "order_failed" as const };
     expect(visibleCampaigns([order], true, "J4D9KP", [])).toHaveLength(0);
+  });
+  it("classifies the V2 inbox categories without changing campaign records", () => {
+    const base = loadNotifications()[0];
+    expect(notificationCategory({ ...base, trigger: "order_failed" })).toBe("orders");
+    expect(notificationCategory({ ...base, title: "Withdrawal successful", body: "Your payout was sent" })).toBe("payouts");
+    expect(notificationCategory({ ...base, title: "New sign-in on Safari", body: "Review your security settings" })).toBe("security");
+    expect(notificationCategory({ ...base, title: "Weekend boost", body: "Sell Amazon cards for extra points" })).toBe("offers");
+  });
+  it("separates today's notifications from earlier ones using calendar days", () => {
+    const base = { ...loadNotifications()[0], sendType: "immediate" as const };
+    const now = new Date(2026, 11, 18, 12);
+    expect(notificationGroup({ ...base, createdAt: new Date(2026, 11, 18, 8).toISOString() }, now)).toBe("today");
+    expect(notificationGroup({ ...base, createdAt: new Date(2026, 11, 17, 23).toISOString() }, now)).toBe("earlier");
   });
 });
