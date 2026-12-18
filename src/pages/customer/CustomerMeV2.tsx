@@ -53,8 +53,6 @@ export default function CustomerMeV2() {
   return (
     <CustomerLayout>
       <div className="relative px-5 pb-8 pt-6">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-accent/15 to-transparent" />
-
         <header className="relative flex items-center gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent font-heading text-lg font-bold text-accent-foreground">
             {profile.name.split(" ").map((part) => part[0]).join("").slice(0, 2)}

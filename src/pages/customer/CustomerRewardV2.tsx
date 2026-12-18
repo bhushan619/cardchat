@@ -60,7 +60,7 @@ export default function CustomerRewardV2() {
   ];
 
   return (
-    <div className="relative mx-auto flex h-[100dvh] max-w-md flex-col border-x bg-background">
+    <div className="v2-main-shade relative mx-auto flex h-[100dvh] max-w-md flex-col border-x bg-background">
       <ScreenHeader
         title="Rewards"
         backTo={destination("/customer")}

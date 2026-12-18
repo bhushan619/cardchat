@@ -382,6 +382,7 @@
 
 
 /* Screen-export styling stays local to the V2 rate experience. */
+.customer-v2 .v2-main-shade { background-image: linear-gradient(to bottom, hsl(var(--accent) / .15), transparent 16rem); background-repeat: no-repeat; }
 .customer-v2 .v2-home, .customer-v2 .v2-home-sheet { --accent: 145 70% 46%; --success: 145 70% 42%; }
 .v2-home-primary { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; background: hsl(var(--accent)); color: white; padding: 13px 10px; font-size: 14px; font-weight: 600; }
 .v2-home-primary:hover { filter: brightness(.95); }

@@ -100,8 +100,7 @@ export default function CustomerRankingV2() {
   useEffect(() => { setOpenRow(null); }, [view, tab]);
 
   const shell = (children: ReactNode) => (
-    <div className="relative mx-auto flex h-[100dvh] max-w-md flex-col overflow-hidden border-x bg-background">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-accent/15 to-transparent" />
+    <div className="v2-main-shade relative mx-auto flex h-[100dvh] max-w-md flex-col overflow-hidden border-x bg-background">
       {children}
     </div>
   );
