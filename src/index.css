@@ -141,9 +141,13 @@
     --reward-referral-icon: 282 44% 47%;
     --reward-referral-caption: 282 48% 40%;
     --rate-card-tint: 147 36% 95%;
+    --rate-trend-start: 157 40% 35%;
+    --rate-trend-end: 155 55% 30%;
     --rate-card-border: 145 29% 87%;
   }
   .customer-v2.dark {
+    --rate-trend-start: 150 55% 55%;
+    --rate-trend-end: 157 45% 65%;
     --rate-card-tint: 155 35% 13%;
     --rate-card-border: 155 25% 25%;
     --reward-ranking-surface: 38 100% 12%;

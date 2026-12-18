@@ -24,7 +24,6 @@ export function RateRow({ rate, onClick, compact = false }: { rate: HomeRate; on
   return onClick ? <button onClick={onClick} aria-label={`Sell ${rate.card} ${rate.currency} ${rate.format} at ${rate.rate}`} className="v2-rate-row hover:border-accent/50">{body}</button> : <div className="v2-rate-row bg-accent/5 border-accent/25">{body}</div>;
 }
 export function RateChart({ card, period, rate, currency }: { card: string; period: string; rate: number; currency: string }) {
-  const amazon = card === "Amazon";
   const [activeTrade, setActiveTrade] = useState<number | null>(null);
   const paths: Record<string, string> = {
     "1D": "M8 92 L40 80 L70 86 L103 64 L135 74 L169 49 L202 55 L235 31 L265 40 L294 19",
@@ -43,8 +42,8 @@ export function RateChart({ card, period, rate, currency }: { card: string; peri
     <div className="relative mt-3" aria-label={`${card} ${period} sample price trend`}>
       <svg viewBox="0 0 348 138" className="w-full" role="group" aria-label={`${card} points trend; activate a diamond to view a sale`}>
         <defs>
-          <linearGradient id="home-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={amazon ? "#ffad48" : "#e242cf"} stopOpacity=".14"/><stop offset="100%" stopColor="transparent"/></linearGradient>
-          <linearGradient id="home-trend-line"><stop stopColor={amazon ? "#ffba16" : "#ff45a0"}/><stop offset="100%" stopColor={amazon ? "#f47826" : "#9932f0"}/></linearGradient>
+          <linearGradient id="home-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="hsl(var(--rate-trend-start))" stopOpacity=".14"/><stop offset="100%" stopColor="transparent"/></linearGradient>
+          <linearGradient id="home-trend-line"><stop stopColor="hsl(var(--rate-trend-start))"/><stop offset="100%" stopColor="hsl(var(--rate-trend-end))"/></linearGradient>
         </defs>
         {[20,49,78,107].map(y => <line key={y} x1="5" x2="300" y1={y} y2={y} stroke="currentColor" opacity=".05"/>)}
         <path d={`${paths[period]} L294 112 L8 112 Z`} fill="url(#home-trend-fill)"/>
@@ -61,7 +60,7 @@ export function RateChart({ card, period, rate, currency }: { card: string; peri
             <rect x={point.x - 4} y={point.y - 4} width="8" height="8" rx="1" fill="#8428b3" stroke="white" strokeWidth="2" transform={`rotate(45 ${point.x} ${point.y})`}/>
           </g>
         ))}
-        <circle cx="294" cy="19" r="4" fill="#ff459f" stroke="white" strokeWidth="2"/>
+        <circle cx="294" cy="19" r="4" fill="hsl(var(--rate-trend-end))" stroke="hsl(var(--card))" strokeWidth="2"/>
         {[0,1,2].map((i) => (
           <g key={i} opacity=".6" aria-label={`${formatCompactPoints(axisTop - i * 1000)} points`}>
             <path d={POINT_GLYPH} transform={`translate(303 ${17 + i * 29}) scale(0.085)`} fill="currentColor" />
