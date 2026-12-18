@@ -407,9 +407,12 @@
 .customer-v2 .v2-account button.inline-flex:not([role="switch"]) { min-height: 2.75rem; border-radius: 9999px; padding-inline: 1.125rem; font-size: 15px; font-weight: 600; }
 .customer-v2 .v2-account input, .customer-v2 .v2-account button[role="combobox"] { height: 2.875rem; border-radius: 0.875rem; font-size: 15px; }
 
-/* V2 splash: the loading bar fills once while the splash is shown. */
-@keyframes v2-splash-fill { from { width: 8%; } to { width: 100%; } }
-.v2-splash-progress { animation: v2-splash-fill 2.4s ease-out forwards; }
+/* V2 signature entrance uses the supplied pale first-screen design. */
+.v2-intro.v2-signature-splash {
+  background: radial-gradient(ellipse at 50% 30%, hsl(var(--card)), hsl(var(--background)) 70%);
+}
+.v2-signature-content { transform: translateY(-5dvh); }
+.v2-signature-pill { animation: v2-intro-arrive 600ms cubic-bezier(.22, 1.15, .36, 1) both; }
 
 /* The supplied pale intro background and animation are exclusive to V2 onboarding. */
 .v2-intro {
@@ -450,4 +453,5 @@
 @media (prefers-reduced-motion: reduce) {
   .v2-intro-track, .v2-intro-dot { transition: none; }
   .v2-intro-art, .v2-intro-artwork { animation: none; }
+  .v2-signature-pill { animation: none; }
 }

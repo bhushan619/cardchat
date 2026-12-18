@@ -413,14 +413,24 @@ function Splash({ onDone }: { onDone: () => void }) {
   return (
     <button
       type="button" aria-label="CardChat is loading. Skip" onClick={onDone}
-      className={cn(v2Page, "w-full items-center justify-center text-white")}
-      style={{ background: "radial-gradient(circle at 50% 45%, #2d6a53 0%, #0f876f 100%)" }}
+      className={cn(v2Page, "v2-intro v2-signature-splash w-full items-center justify-center px-7")}
     >
-      <img src={splashMark.url} alt="" width={140} height={140} className="h-[140px] w-[140px]" />
-      <span className="mt-4 text-[40px] font-bold leading-[48px]">CardChat</span>
-      <span className="absolute bottom-16 left-1/2 w-[141px] -translate-x-1/2">
-        <span className="block h-1 overflow-hidden rounded bg-[#1c4636]"><span className="v2-splash-progress block h-full rounded bg-[#b2dcc8]" /></span>
-        <span className="mt-3.5 block text-[11px] font-medium text-[#b2dcc8]">Loading CardChat…</span>
+      <span className="v2-signature-content relative z-10 flex w-full flex-col items-center">
+        <img src={splashMark.url} alt="" width={88} height={88} className="h-[88px] w-[88px] object-contain drop-shadow-lg" />
+        <span className="mt-4 text-[32px] font-bold leading-10 tracking-tight">CardChat</span>
+        <span className="mt-3 text-sm text-muted-foreground">Trusted gift card exchange</span>
+        <span className="mt-10 flex w-full max-w-[260px] flex-col gap-4">
+          {[
+            { icon: ShieldCheck, text: "Bank-Grade Security" },
+            { icon: Clock, text: "Instant Settlements" },
+            { icon: Headset, text: "24/7 Live Support" },
+            { icon: Hash, text: "$50M+ Traded since 2019" },
+          ].map(({ icon: Icon, text }, i) => (
+            <span key={text} className="v2-signature-pill flex min-h-10 items-center justify-center gap-2 rounded-full bg-card px-3 py-2 text-[14px] font-bold text-primary" style={{ animationDelay: `${i * 100}ms` }}>
+              <Icon className="h-4 w-4 shrink-0" />{text}
+            </span>
+          ))}
+        </span>
       </span>
     </button>
   );
