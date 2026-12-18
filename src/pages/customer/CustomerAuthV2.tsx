@@ -7,7 +7,7 @@ import GoogleMark from "@/components/customer/v2/GoogleMark";
 import { Field, InfoCard, Keypad, PinDots, StepBadge, V2TopBar, v2Ghost, v2Page, v2Primary } from "@/components/customer/v2/V2Kit";
 import { BottomSheet } from "@/components/customer/sell/SellParts";
 import { LIMIT_REACHED_CODES } from "@/data/customerRewardsMock";
-import { aliasFor, inviteCodeError, OTP_LENGTH, passwordRules, passwordValid, PIN_LENGTH } from "@/lib/authV2";
+import { aliasFor, inviteCodeError, OTP_LENGTH, PIN_LENGTH } from "@/lib/authV2";
 import { normalizeEmail } from "@/lib/emailNormalization";
 import { authenticateWithPasskey, getPasskeys, isPasskeySupported, registerPasskey } from "@/lib/passkeys";
 import { CUSTOMER_PIN_KEY, hashPin } from "@/lib/securePin";
@@ -19,9 +19,9 @@ import art4 from "@/assets/v2-onboarding-4.png.asset.json";
 import splashMark from "@/assets/v2-splash-mark.png.asset.json";
 import introBackground from "@/assets/v2-intro-background.png.asset.json";
 
-const STEPS = ["splash", "intro", "welcome", "email", "verify", "alias", "invite", "secure", "pin", "ready", "signin", "recovery"] as const;
+const STEPS = ["splash", "intro", "welcome", "email", "verify", "alias", "invite", "pin", "ready", "signin", "recovery"] as const;
 type Step = typeof STEPS[number];
-const NEEDS_ACCOUNT: Step[] = ["verify", "alias", "invite", "secure", "pin", "ready"];
+const NEEDS_ACCOUNT: Step[] = ["verify", "alias", "invite", "pin", "ready"];
 const HOME = "/customer/home-v2";
 
 const SLIDES = [
@@ -38,7 +38,8 @@ const lead = "mt-3 text-[16px] leading-6 text-muted-foreground";
 export default function CustomerAuthV2() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const raw = params.get("step") as Step | null;
+  const requested = params.get("step");
+  const raw = (requested === "secure" ? "pin" : requested) as Step | null;
   const step: Step = raw && STEPS.includes(raw) ? raw : "splash";
   const go = useCallback((next: Step, replace = false) => {
     setParams((prev) => { const p = new URLSearchParams(prev); p.set("step", next); return p; }, { replace });
@@ -47,11 +48,9 @@ export default function CustomerAuthV2() {
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
   const [error, setError] = useState("");
-  const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [invite, setInvite] = useState("");
-  const [inviteApplied, setInviteApplied] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
   const [resetSent, setResetSent] = useState(false);
   const [passkeySupported, setPasskeySupported] = useState(false);
@@ -224,15 +223,14 @@ export default function CustomerAuthV2() {
     const apply = () => {
       const problem = inviteCodeError(invite, alias, LIMIT_REACHED_CODES);
       if (problem) return setError(problem);
-      setInviteApplied(invite.trim().toUpperCase());
-      go("secure");
+      go("pin");
     };
     return (
       <Screen
         onBack={() => go("alias")}
         footer={<>
           <button type="button" className={v2Primary} onClick={apply} disabled={!invite.trim()}>Apply code</button>
-          <button type="button" className={v2Ghost} onClick={() => { setInviteApplied(""); go("secure"); }}>Skip for now</button>
+          <button type="button" className={v2Ghost} onClick={() => go("pin")}>Skip for now</button>
         </>}
       >
         <StepBadge>Optional</StepBadge>
@@ -249,38 +247,7 @@ export default function CustomerAuthV2() {
     );
   }
 
-  if (step === "secure") {
-    const rules = passwordRules(password);
-    return (
-      <Screen
-        onBack={() => go("invite")}
-        footer={<button type="button" className={v2Primary} disabled={!name.trim() || !passwordValid(password)} onClick={() => go("pin")}>Continue</button>}
-      >
-        <h1 className={heading}>Secure your account</h1>
-        <p className={lead}>Add your name and choose a strong password.</p>
-        {inviteApplied && <p className="mt-3 text-[12px] font-semibold text-primary">Invite code {inviteApplied} applied</p>}
-        <div className="mt-6 space-y-3">
-          <Field label="Full name" id="v2-name" autoComplete="name" placeholder="Your full name" value={name} onChange={(e) => setName(e.target.value)} />
-          <Field
-            label="Password" id="v2-password" type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="Create a password"
-            value={password} onChange={(e) => setPassword(e.target.value)}
-            trailing={<PasswordToggle shown={showPassword} onToggle={() => setShowPassword((v) => !v)} />}
-          />
-        </div>
-        <ul className="mt-5 flex flex-wrap gap-2" aria-label="Password rules">
-          {([["8+ characters", rules.length], ["Uppercase", rules.uppercase], ["Number", rules.number]] as const).map(([label, met]) => (
-            <li key={label} data-met={met} className={cn("flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-semibold", met ? "bg-primary/10 text-primary" : "bg-secondary text-muted-foreground")}>
-              {met ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />} {label}
-              <span className="sr-only">{met ? " — met" : " — not met yet"}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-5"><InfoCard title="Keep your account safe">Use a unique password you haven’t used elsewhere.</InfoCard></div>
-      </Screen>
-    );
-  }
-
-  if (step === "pin") return <PinStep onBack={() => go("secure")} onDone={() => go("ready")} />;
+  if (step === "pin") return <PinStep onBack={() => go("invite")} onDone={() => go("ready")} />;
 
   if (step === "ready") {
     return (
