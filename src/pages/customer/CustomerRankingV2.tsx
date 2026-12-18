@@ -319,7 +319,7 @@ export default function CustomerRankingV2() {
         />
         <div className="relative flex-1 overflow-y-auto px-5 pb-4 pt-4">
           {leader && (
-            <div className="rank-hero mb-5 flex items-center gap-4 rounded-3xl px-5 py-6">
+            <div data-rank={leader.rank} className="rank-hero mb-5 flex items-center gap-4 rounded-3xl px-5 py-6">
               <p className="rank-hero-gold font-heading text-5xl font-bold leading-none">1<sup className="text-lg">st</sup></p>
               <span className="h-12 w-px bg-white/30" />
               <div className="min-w-0">
@@ -353,7 +353,7 @@ export default function CustomerRankingV2() {
       <ScreenHeader title="Trading leaderboard" subtitle={period} backTo={ME_PAGE} right={<RulesLink to={to("rules")} />} />
       <div className="relative flex-1 overflow-y-auto px-5 pb-6">
         {picked && (
-          <section className="rank-hero rounded-3xl px-5 pb-4 pt-5">
+          <section data-rank={picked.rank} className="rank-hero rounded-3xl px-5 pb-4 pt-5">
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-lg font-bold">Top 10 traders</h2>
               <Link to={to("board")} className="flex items-center gap-1 text-[15px]">View all <ArrowUpRight className="h-4 w-4" /></Link>
@@ -372,14 +372,13 @@ export default function CustomerRankingV2() {
               </div>
               <LeaderCard width={118} className="ml-auto" />
             </div>
-            <div role="group" aria-label="Top 10 places" className="mt-4 flex justify-between border-t border-white/25 pt-3">
+            <div role="group" aria-label="Top 10 places" className="rank-hero-places mt-4 flex justify-between border-t pt-3">
               {top10.map((t) => (
                 <button
                   key={t.rank} type="button" aria-pressed={t.rank === picked.rank} aria-label={`${ordinal(t.rank)} place`}
                   onClick={() => setPick(t.rank)}
                   className={cn(
-                    "h-8 w-8 rounded-lg text-[15px] font-medium tabular-nums transition-colors",
-                    t.rank === picked.rank ? "bg-[#fbe9b0] font-bold text-[#255a44]" : "hover:bg-white/15",
+                    "rank-hero-place h-8 w-8 rounded-lg text-[15px] font-medium tabular-nums transition-colors",
                   )}
                 >
                   {t.rank}

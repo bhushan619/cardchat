@@ -316,12 +316,12 @@
 .tier-card-4 { --tier-bg: linear-gradient(135deg, #2d6a53, #1c4636); --tier-fg: #fff; }
 .tier-card-5 { --tier-bg: linear-gradient(135deg, #1c4636, #143428); --tier-fg: #f1dc9c; --tier-edge: rgb(241 220 156 / 0.7); }
 
-.leader-card-back { border-radius: 14%; background: linear-gradient(135deg, #d9e6d4, #b4c9b6); opacity: 0.85; }
+.leader-card-back { border-radius: 14%; background: linear-gradient(135deg, var(--rank-card-back-light, #d9e6d4), var(--rank-card-back-dark, #b4c9b6)); opacity: 0.85; }
 .leader-card-front {
   border-radius: 14%;
-  color: #ecd9a0;
-  background: linear-gradient(130deg, #255a44 0%, #143428 45%, #2d6a53 100%);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.3), inset 0 0 0 1px rgb(236 217 160 / 0.6);
+  color: var(--rank-accent, #ecd9a0);
+  background: linear-gradient(130deg, var(--rank-card-light, #255a44) 0%, var(--rank-card-dark, #143428) 45%, var(--rank-card-light, #2d6a53) 100%);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.3), inset 0 0 0 1px var(--rank-card-edge, rgb(236 217 160 / 0.6));
 }
 .rank-hero {
   position: relative;
@@ -340,7 +340,27 @@
   background: repeating-linear-gradient(165deg, transparent 0, transparent 5px, rgb(255 255 255 / 0.08) 5.25px, transparent 6px);
   mask-image: linear-gradient(100deg, transparent 35%, #000);
 }
-.rank-hero-gold { color: #fbe9b0; }
+.rank-hero-gold { color: var(--rank-accent, #fbe9b0); }
+
+/* Rank palettes remain outside Tailwind layers so every selected place is retained. */
+.rank-hero[data-rank] {
+  background: linear-gradient(120deg, var(--rank-base) 0%, var(--rank-mid) 55%, var(--rank-glow) 100%);
+  --rank-card-edge: hsl(0 0% 100% / 0.5);
+}
+.rank-hero-places { border-color: hsl(0 0% 100% / 0.25); }
+.rank-hero-place:hover { background: hsl(0 0% 100% / 0.15); }
+.rank-hero-place[aria-pressed="true"] { background: var(--rank-accent, #fbe9b0); color: var(--rank-base, #255a44); font-weight: 700; }
+.rank-hero[data-rank="1"] { --rank-base: #004b3e; --rank-mid: #00846a; --rank-glow: #20b991; --rank-accent: #fff0bd; --rank-card-dark: #002f27; --rank-card-light: #00694f; --rank-card-back-light: #e8efcd; --rank-card-back-dark: #9ab7a4; }
+.rank-hero[data-rank="2"] { --rank-base: #142f42; --rank-mid: #375771; --rank-glow: #8aa8ba; --rank-accent: #eaf4ff; --rank-card-dark: #071d2b; --rank-card-light: #34586e; --rank-card-back-light: #edf3f6; --rank-card-back-dark: #8fa6b5; }
+.rank-hero[data-rank="3"] { --rank-base: #4a2419; --rank-mid: #8f4d31; --rank-glow: #ce8855; --rank-accent: #ffe2c9; --rank-card-dark: #25140e; --rank-card-light: #704730; --rank-card-back-light: #f0dfcf; --rank-card-back-dark: #bba493; }
+.rank-hero[data-rank="4"] { --rank-base: #10275f; --rank-mid: #234ba8; --rank-glow: #5d83e9; --rank-accent: #d9e9ff; --rank-card-dark: #021343; --rank-card-light: #16439b; --rank-card-back-light: #dce8f8; --rank-card-back-dark: #829aca; }
+.rank-hero[data-rank="5"] { --rank-base: #4d1834; --rank-mid: #922e59; --rank-glow: #c76488; --rank-accent: #ffe1ef; --rank-card-dark: #30051d; --rank-card-light: #890d4d; --rank-card-back-light: #efd5e0; --rank-card-back-dark: #c28aa5; }
+.rank-hero[data-rank="6"] { --rank-base: #003b49; --rank-mid: #007c8c; --rank-glow: #17b2b7; --rank-accent: #c8fbff; --rank-card-dark: #002b35; --rank-card-light: #007080; --rank-card-back-light: #d4eff0; --rank-card-back-dark: #7db7bd; }
+.rank-hero[data-rank="7"] { --rank-base: #302042; --rank-mid: #66418d; --rank-glow: #9d76c2; --rank-accent: #f0e2ff; --rank-card-dark: #19032d; --rank-card-light: #4e157b; --rank-card-back-light: #e7d8f4; --rank-card-back-dark: #a98ec4; }
+.rank-hero[data-rank="8"] { --rank-base: #4c2f06; --rank-mid: #91600d; --rank-glow: #daa326; --rank-accent: #fff0c4; --rank-card-dark: #2a1800; --rank-card-light: #805008; --rank-card-back-light: #f7e7c1; --rank-card-back-dark: #c8aa70; }
+.rank-hero[data-rank="9"] { --rank-base: #223323; --rank-mid: #4d6536; --rank-glow: #85a45b; --rank-accent: #e5f6d1; --rank-card-dark: #102709; --rank-card-light: #3f681e; --rank-card-back-light: #dfebd0; --rank-card-back-dark: #9caf83; }
+.rank-hero[data-rank="10"] { --rank-base: #1d242b; --rank-mid: #414a55; --rank-glow: #7b8895; --rank-accent: #e4eaf5; --rank-card-dark: #101720; --rank-card-light: #3e4a58; --rank-card-back-light: #e2e7ec; --rank-card-back-dark: #929ba6; }
+
 
 /* Screen-export styling stays local to the V2 rate experience. */
 .customer-v2 .v2-home, .customer-v2 .v2-home-sheet { --accent: 145 70% 46%; --success: 145 70% 42%; }
