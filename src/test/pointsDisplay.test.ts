@@ -5,7 +5,6 @@ import { formatCompactPoints, pointsText } from "@/components/PointsAmount";
 import { faceValueLabel, perUnitLabel } from "@/lib/cardCurrency";
 import { pointsLabel } from "@/lib/newUserReward";
 import { QuoteHero } from "@/components/customer/sell/SellParts";
-import { buildQuote } from "@/lib/sellFlow";
 
 afterEach(cleanup);
 
@@ -29,7 +28,7 @@ describe("points and card-currency display", () => {
   });
 
   it("labels the calculator estimate and current unit rate as points", () => {
-    render(createElement(QuoteHero, { quote: buildQuote(0, 100, 0, 3) }));
+    render(createElement(QuoteHero, { quote: { brand: 0, value: 100, format: 0, currency: 3, rate: 1587, total: 158700 } }));
     expect(screen.getByText("Estimated Points")).toBeVisible();
     expect(screen.getByText(/Current Points/)).toHaveTextContent("per ₵1");
     expect(screen.queryByText(/Estimated Payout Amount|Current Estimate/)).not.toBeInTheDocument();

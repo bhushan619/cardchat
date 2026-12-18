@@ -116,3 +116,7 @@
 - [x] Match V1 rate details and catalog in V2 Home.
 - [x] Align calculator availability and agent quotes while preserving saved orders.
 - [x] Verify rate parity, selections, notes and V1 isolation.
+
+## V2 selected-card presentation
+- [x] Match the section shade, graph line and square markers to the selected card palette.
+- [x] Refine rate rows and verify desktop, phone and both themes.

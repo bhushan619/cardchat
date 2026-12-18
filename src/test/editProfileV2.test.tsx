@@ -3,9 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import EditProfileV2 from "@/components/customer/account/EditProfileV2";
 import { DEFAULT_PROFILE_V2 } from "@/lib/customerProfileV2";
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe("V2 profile confirmation", () => {
   it("saves edits only after the current-email code succeeds", () => {
+    vi.useFakeTimers();
     vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
     const save = vi.fn();
     render(<EditProfileV2 profile={DEFAULT_PROFILE_V2} onSave={save} onClose={vi.fn()} />);

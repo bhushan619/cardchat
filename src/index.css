@@ -399,8 +399,15 @@
 .v2-brand-icon { display: flex; width: 80%; height: 80%; align-items: center; justify-content: center; border-radius: 8px; background: #101010; color: white; font-family: Georgia,serif; font-weight: 700; }
 .v2-rate-row { display: flex; width: 100%; align-items: center; gap: 10px; border: 1px solid hsl(var(--border)/.75); border-radius: 18px; background: hsl(var(--card)); padding: 10px; }
 .v2-price-card { border: 1px solid hsl(var(--rate-card-border)); border-radius: 20px; padding: 14px; background: linear-gradient(130deg,hsl(var(--rate-card-tint)),hsl(var(--card)) 95%); }
-.v2-price-amazon { border-color: #f2dba1; background: linear-gradient(130deg,#fff3d6,#fff 95%); }
-.dark .v2-price-amazon { border-color: #665632; background: linear-gradient(130deg,#392d1c,#171717 95%); }
+/* Card-specific hues: quiet surface tint, stronger graph and trade markers. */
+.v2-price-card[data-card-palette] { --rate-trend-start: var(--card-hue) 48% 39%; --rate-trend-end: var(--card-hue) 58% 34%; --rate-marker: var(--card-hue) 72% 43%; --rate-card-tint: var(--card-hue) 45% 96%; --rate-card-border: var(--card-hue) 28% 86%; }
+.v2-price-card[data-card-palette="violet"] { --card-hue: 277; }
+.v2-price-card[data-card-palette="gold"] { --card-hue: 39; }
+.v2-price-card[data-card-palette="blue"] { --card-hue: 211; }
+.v2-price-card[data-card-palette="slate"] { --card-hue: 225; }
+.v2-price-card[data-card-palette="green"] { --card-hue: 153; }
+.dark .v2-price-card[data-card-palette] { --rate-trend-start: var(--card-hue) 58% 64%; --rate-trend-end: var(--card-hue) 64% 72%; --rate-marker: var(--card-hue) 80% 76%; --rate-card-tint: var(--card-hue) 22% 12%; --rate-card-border: var(--card-hue) 22% 26%; }
+.v2-trade-key { color: hsl(var(--rate-marker)); }
 .v2-home-sheet { top: auto !important; bottom: 0; transform: translateX(-50%) !important; max-width: 448px; max-height: 92dvh; overflow-y: auto; border-radius: 24px 24px 0 0 !important; padding: 20px 20px 24px; }
 
 /* V2 account pages (bank accounts, security, app settings, wallet, user guide): same content, new-design sizing. */

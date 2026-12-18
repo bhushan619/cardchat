@@ -7,15 +7,16 @@ export type { HomeRate } from "@/lib/customerRateCatalog";
 
 export const homeRates = customerRates();
 export const homeCurrencies = CARD_CURRENCIES.map(({ code, name, symbol }) => [code, name, symbol]);
+export const cardPalette = (card: string) => card.startsWith("iTunes") ? "violet" : /Amazon|Razer|Vanilla/.test(card) ? "gold" : /Steam|Walmart/.test(card) ? "blue" : /Sephora|Nordstrom/.test(card) ? "slate" : "green";
 export function CardIcon({ card, small = false }: { card: string; small?: boolean }) {
   return <span className={`v2-card-icon ${small ? "h-7 w-7" : "h-12 w-12"}`} aria-hidden="true">{card.startsWith("iTunes") ? <span className="v2-music-icon"><Music2 className={small ? "h-4 w-4" : "h-7 w-7"} /></span> : <span className={`v2-brand-icon ${small ? "text-base" : "text-3xl"}`}>{card.startsWith("Amazon") ? "a" : card.startsWith("Steam") ? "S" : card.startsWith("Google Play") ? "▷" : card.slice(0,1)}</span>}</span>;
 }
 export function RateRow({ rate, onClick, compact = false }: { rate: HomeRate; onClick?: () => void; compact?: boolean }) {
   const [expanded, setExpanded] = useState(false);
-  const body = <><CardIcon card={rate.card} /><div className="min-w-0 flex-1 text-left"><div className="flex flex-wrap items-center gap-2"><span className="text-base font-semibold">{rate.card}</span><span className="rounded-md bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium text-accent">{rate.format}</span></div><p className="mt-1 text-xs text-muted-foreground">{rate.currency} · {rate.range}</p></div><div className="shrink-0 text-right"><p className="flex items-center justify-end gap-1 text-base font-bold">{rate.vip && <span className="rounded bg-amber-500 px-1 text-[10px] text-amber-950">VIP</span>}<PointsAmount value={rate.rate} iconClassName="h-3.5 w-3.5 text-accent" /></p>{rate.vip && <p className="text-xs text-muted-foreground line-through"><PointsAmount value={rate.regularRate} /></p>}<p className={`mt-1 text-xs ${rate.change >= 0 ? "text-success" : "text-destructive"}`}>{rate.change >= 0 ? "+" : ""}{rate.change}%</p></div>{onClick && <ChevronRight className="h-4 w-4 text-muted-foreground" />}</>;
+  const body = <><CardIcon card={rate.card} /><div className="min-w-0 flex-1 text-left"><div className="flex flex-wrap items-center gap-2"><span className="text-sm font-semibold">{rate.card}</span><span className="rounded-md bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium text-accent">{rate.format}</span></div><p className="mt-1 text-xs text-muted-foreground">{rate.currency} · {rate.range}</p></div><div className="shrink-0 text-right"><p className="flex items-center justify-end gap-1 text-sm font-bold">{rate.vip && <span className="rounded-full bg-accent/10 px-1.5 py-0.5 text-[9px] font-semibold text-accent">VIP</span>}<PointsAmount value={rate.rate} iconClassName="h-3.5 w-3.5 text-accent" /></p>{rate.vip && <p className="text-xs text-muted-foreground line-through"><PointsAmount value={rate.regularRate} /></p>}<p className={`mt-1 text-xs ${rate.change >= 0 ? "text-success" : "text-destructive"}`}>{rate.change >= 0 ? "+" : ""}{rate.change}%</p></div>{onClick && <ChevronRight className="h-4 w-4 text-muted-foreground" />}</>;
   return <article className="rounded-2xl border bg-card" aria-label={`${rate.card} ${rate.currency} ${rate.format} rate`}>
     {onClick ? <button onClick={onClick} aria-label={`Sell ${rate.card} ${rate.currency} ${rate.format} at ${rate.rate}`} className="v2-rate-row !border-0 hover:bg-accent/5">{body}</button> : <div className="v2-rate-row !border-0 bg-accent/5">{body}</div>}
-    {!compact && rate.note && <div className="mx-3 border-t pb-3 pt-2"><p className={`text-xs leading-relaxed text-muted-foreground ${expanded ? "" : "line-clamp-2"}`}><span className="font-medium text-foreground">Note: </span>{rate.note}</p>{rate.note.length > 90 && <button className="mt-1 text-xs font-medium text-accent" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? "Show less" : "Read more"}</button>}</div>}
+    {!compact && rate.note && <div className="mx-3 border-t border-border/50 pb-3 pt-2"><p className={`text-[11px] leading-relaxed text-muted-foreground ${expanded ? "" : "line-clamp-2"}`}><span className="font-medium text-foreground">Note: </span>{rate.note}</p>{rate.note.length > 90 && <button className="mt-1 text-xs font-medium text-accent" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? "Show less" : "Read more"}</button>}</div>}
   </article>;
 }
 
@@ -43,7 +44,7 @@ export function RateChart({ card, period, rate, currency }: { card: string; peri
         </defs>
         {[20,49,78,107].map(y => <line key={y} x1="5" x2="300" y1={y} y2={y} stroke="currentColor" opacity=".05"/>)}
         <path d={`${paths[period]} L294 112 L8 112 Z`} fill="url(#home-trend-fill)"/>
-        <line x1="5" x2="298" y1="72" y2="72" stroke="#a678b7" strokeDasharray="4 3" opacity=".6"/>
+        <line x1="5" x2="298" y1="72" y2="72" stroke="hsl(var(--rate-marker))" strokeDasharray="4 3" opacity=".6"/>
         <path d={paths[period]} fill="none" stroke="url(#home-trend-line)" strokeWidth="2.2" strokeLinejoin="round"/>
         {trades.map((point, i) => (
           <g
@@ -53,7 +54,7 @@ export function RateChart({ card, period, rate, currency }: { card: string; peri
             onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActiveTrade(i); } if (event.key === "Escape") setActiveTrade(null); }}
           >
             <rect x={point.x - 9} y={point.y - 9} width="18" height="18" fill="transparent" />
-            <rect x={point.x - 4} y={point.y - 4} width="8" height="8" rx="1" fill="#8428b3" stroke="white" strokeWidth="2" transform={`rotate(45 ${point.x} ${point.y})`}/>
+            <rect x={point.x - 4} y={point.y - 4} width="8" height="8" rx="1" fill="hsl(var(--rate-marker))" stroke="hsl(var(--card))" strokeWidth="2" transform={`rotate(45 ${point.x} ${point.y})`}/>
           </g>
         ))}
         <circle cx="294" cy="19" r="4" fill="hsl(var(--rate-trend-end))" stroke="hsl(var(--card))" strokeWidth="2"/>
