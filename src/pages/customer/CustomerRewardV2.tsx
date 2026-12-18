@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
-import { ArrowDownLeft, Award, CheckCircle, Copy, Gift, Info, MessageSquare, Timer, Trophy, UserRoundPlus, Users, X, XCircle } from "lucide-react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { ArrowDownLeft, Award, Check, CheckCircle, Clock3, Copy, Gift, Info, LockKeyhole, MessageSquare, OctagonAlert, Timer, Trophy, UserRoundPlus, Users, X, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { BottomSheet, Points } from "@/components/customer/sell/SellParts";
 import { primaryPill, ScreenHeader, Segmented } from "@/components/customer/ranking/RankingParts";
@@ -12,8 +12,8 @@ import { formatDateTime } from "@/lib/dateTime";
 import { getReferralBonus } from "@/lib/referralBonus";
 import { cn, maskAlias } from "@/lib/utils";
 import {
-  activityEnd, claimTier, creditedTotal, formatCountdown, maxReward, ME_REWARD_ALIAS, pointsLabel, progressPercent,
-  resetRewardState, showRewardIcon, STATUS_LABEL, successfulCount, successfulTotal, tierRequirement, tierStatus,
+  activityEnd, claimTier, creditedTotal, formatCountdown, maxReward, ME_REWARD_ALIAS, pointsLabel, welcomeRewardProgress,
+  showRewardIcon, STATUS_LABEL, successfulTotal, tierRequirement, tierStatus,
   updateParticipant, useRewardState, type Participant, type RewardConfig, type TierStatus,
 } from "@/lib/newUserReward";
 
@@ -21,15 +21,6 @@ const TABS = ["new-user", "referral", "history"] as const;
 type Tab = (typeof TABS)[number];
 const PAGE = "/customer/reward-v2";
 const card = "rounded-2xl border bg-card p-4";
-
-const STATUS_STYLE: Record<TierStatus, string> = {
-  not_qualified: "bg-secondary text-muted-foreground",
-  ready: "bg-accent/15 text-accent",
-  claimed: "bg-success/15 text-success",
-  in_review: "bg-warning/15 text-warning",
-  rejected: "bg-destructive/10 text-destructive",
-  expired: "bg-secondary text-muted-foreground",
-};
 
 /** V2 Rewards: the New User Reward, referrals and reward history on one screen. */
 export default function CustomerRewardV2() {
@@ -98,7 +89,7 @@ export default function CustomerRewardV2() {
         </div>
 
         <div className="mt-5 space-y-4 px-5">
-          {tab === "new-user" && me && <NewUserPanel me={me} config={config} now={now} onTick={() => setNow(Date.now())} />}
+          {tab === "new-user" && me && <NewUserPanel me={me} config={config} now={now} />}
           {tab === "referral" && <ReferralPanel />}
           {tab === "history" && <HistoryPanel me={me} config={config} />}
         </div>
@@ -187,93 +178,61 @@ export default function CustomerRewardV2() {
   );
 }
 
-function NewUserPanel({ me, config, now, onTick }: { me: Participant; config: RewardConfig; now: number; onTick: () => void }) {
+export function NewUserPanel({ me, config, now }: { me: Participant; config: RewardConfig; now: number }) {
   const total = successfulTotal(me, config);
   const end = activityEnd(me, config);
-  const claim = (tierId: string, reward: number) => {
-    updateParticipant(ME_REWARD_ALIAS, (p) => claimTier(p, tierId, config, Date.now()));
-    toast.success(me.suspicious ? "Claim received — it will be credited after review." : `${pointsLabel(reward)} credited to your account.`);
+  const progress = welcomeRewardProgress(total, config);
+  const tiers = config.tiers.map(tier => ({ tier, status: tierStatus(me, tier, config, now) }));
+  const ready = tiers.find(t => t.status === "ready");
+  const nextGoal = tiers.find(t => t.status === "not_qualified");
+  const reviews = tiers.filter(t => t.status === "in_review");
+  const rejected = tiers.find(t => t.status === "rejected");
+  const claim = () => {
+    if (!ready) return;
+    updateParticipant(ME_REWARD_ALIAS, p => claimTier(p, ready.tier.id, config, Date.now()));
+    toast.success(me.suspicious ? "Claim received — it will be credited after review." : `${pointsLabel(ready.tier.reward)} credited to your account.`);
   };
-  const addOrder = (status: "success" | "cancelled") => {
-    updateParticipant(ME_REWARD_ALIAS, (p) => ({
-      ...p, orders: [...p.orders, { id: `ORD-${8000 + p.orders.length}`, amount: 60_000, status, at: Date.now() }],
-    }));
-    onTick();
-  };
-
+  const labels: Record<TierStatus, string> = { not_qualified: "Locked", ready: "Ready to claim", claimed: "Claimed", in_review: "Under review", rejected: "Rejected", expired: "Expired" };
   return (
-    <>
-      <section className={card} aria-label="Reward progress">
-        <p className="text-[13px] text-muted-foreground">
-          Trade within {config.windowDays} days of registering and earn up to <Points value={maxReward(config)} />.
-        </p>
-        <div className="mt-3 flex items-end justify-between gap-3">
-          <div>
-            <p className="text-xs text-muted-foreground">Total successful trades</p>
-            <p className="font-heading text-3xl font-bold tracking-tight" data-testid="reward-total"><Points value={total} /></p>
-          </div>
-          <p className="pb-1 text-xs text-muted-foreground">{successfulCount(me, config)} successful order(s)</p>
+    <section className="v2-welcome-bonus space-y-5" aria-label="7-Day Welcome Bonus">
+      <header className="flex items-center gap-3">
+        <span role="img" aria-label="Welcome gift" className="text-[52px] leading-none">🎁</span>
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold text-accent">{config.windowDays}-Day Welcome Bonus</h2>
+          <p className="mt-1 text-[23px] font-bold tracking-tight">Earn up to <Points value={maxReward(config)} className="text-accent" /></p>
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-xs text-warning"><Clock3 className="h-3.5 w-3.5" />{now >= end ? "Activity ended" : `Ends in ${formatCountdown(end - now)}`}</p>
         </div>
-        <div
-          className="mt-3 h-2 overflow-hidden rounded-full bg-secondary"
-          role="progressbar" aria-label="Progress to the top reward" aria-valuemin={0} aria-valuemax={100}
-          aria-valuenow={Math.round(progressPercent(total, config))}
-        >
-          <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${progressPercent(total, config)}%` }} />
+      </header>
+      {reviews.length > 0 && <div role="status" className="v2-reward-review flex items-start gap-2.5 rounded-xl border p-3 text-xs leading-4"><Clock3 className="h-4 w-4 shrink-0" /><p>Your <Points value={reviews.reduce((sum, r) => sum + r.tier.reward, 0)} /> is under review. We'll update you soon.</p></div>}
+      {rejected && <div role="status" className="flex items-start gap-2.5 rounded-xl border border-destructive/25 bg-destructive/5 p-3 text-xs leading-4 text-destructive"><OctagonAlert className="h-4 w-4 shrink-0" /><p>{rejected.tier.threshold === 0 ? "Your first trade reward was not approved." : "A reward claim was not approved."} Other rewards are still open.</p></div>}
+      <section className="rounded-2xl border bg-card p-4" aria-label="Reward progress">
+        <div className="flex items-center justify-between text-xs"><p className="text-muted-foreground">Your trade total</p><span className="rounded-full bg-accent/10 px-2 py-0.5 font-semibold text-accent">{progress.percent}%</span></div>
+        <p className="mt-3 flex flex-wrap items-baseline gap-2"><span className="text-[26px] font-bold tracking-tight" data-testid="reward-total"><Points value={total} /></span><span className="text-sm text-muted-foreground">/ {progress.target.toLocaleString("en-US")}</span></p>
+        <div className="mt-2 flex gap-1" role="progressbar" aria-label="Progress to the next reward" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent}>
+          {Array.from({ length: 5 }, (_, i) => <span key={i} className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary"><span className="block h-full rounded-full bg-accent" style={{ width: `${Math.max(0, Math.min(100, progress.percent * 5 - i * 100))}%` }} /></span>)}
         </div>
-        <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[13px] font-medium">
-          <Timer className="h-4 w-4 text-accent" />
-          {now >= end ? "Activity ended" : `Ends in ${formatCountdown(end - now)}`}
-          <span className="font-normal text-muted-foreground">· {formatDateTime(end)}</span>
-        </p>
+        <p className="mt-2.5 text-xs text-muted-foreground">{progress.next ? <>Trade <Points value={progress.remaining} className="font-semibold text-foreground" /> more to unlock <Points value={progress.next.reward} className="font-semibold text-foreground" /></> : "You've reached all trading milestones."}</p>
       </section>
-
-      <ul className="space-y-2.5" aria-label="Reward tiers">
-        {config.tiers.map((t) => {
-          const status = tierStatus(me, t, config, now);
-          const settled = status === "claimed" || status === "in_review" || status === "rejected";
-          return (
-            <li key={t.id} data-testid={`reward-tier-${t.id}`} className="flex items-center gap-3 rounded-2xl border bg-card p-3.5">
-              <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", status === "ready" || status === "claimed" ? "bg-accent/15 text-accent" : "bg-secondary text-muted-foreground")}>
-                <Gift className="h-5 w-5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-heading text-lg font-bold leading-tight"><Points value={t.reward} /></p>
-                <p className="text-xs text-muted-foreground">{tierRequirement(t)}</p>
-                <span className={cn("mt-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium", STATUS_STYLE[status])}>{STATUS_LABEL[status]}</span>
-              </div>
-              <button
-                type="button" disabled={status !== "ready"} onClick={() => claim(t.id, t.reward)}
-                aria-label={`${status === "claimed" ? "Claimed" : "Claim"} ${pointsLabel(t.reward)}`}
-                className={cn("h-10 shrink-0 rounded-full px-5 text-sm font-semibold", status === "ready" ? "bg-accent text-accent-foreground hover:bg-accent/90" : "cursor-not-allowed bg-secondary text-muted-foreground")}
-              >
-                {settled ? (status === "claimed" ? "Claimed" : STATUS_LABEL[status]) : "Claim"}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-
-      <section className={cn(card, "text-xs text-muted-foreground")} aria-label="Reward rules">
-        <h2 className="mb-2 font-heading text-sm font-semibold text-foreground">Rules</h2>
-        <ol className="list-decimal space-y-1.5 pl-4">
-          <li>The activity is valid for {config.windowDays} days after registration.</li>
-          <li>Successful transaction amounts add up during the activity. Claim each reward once you meet its requirement.</li>
-          <li>Each reward can be claimed only once.</li>
-          <li>Only successful transactions count. Failed, cancelled or invalid orders are excluded.</li>
-          <li>Earn up to <Points value={maxReward(config)} /> by completing all {config.tiers.length} rewards.</li>
-        </ol>
+      <section aria-label="Reward milestones">
+        <div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold">Reward milestones</h3><p className="text-xs text-muted-foreground">Up to {maxReward(config).toLocaleString("en-US")} pts</p></div>
+        <ul aria-label="Reward tiers">
+          {tiers.map(({ tier, status }, index) => {
+            const highlighted = ready ? ready.tier.id === tier.id : nextGoal?.tier.id === tier.id;
+            const next = status === "not_qualified" && nextGoal?.tier.id === tier.id;
+            const Icon = status === "claimed" ? Check : status === "in_review" ? Clock3 : status === "rejected" ? X : status === "ready" || next ? Gift : LockKeyhole;
+            const tone = status === "claimed" || status === "ready" || next ? "text-accent" : status === "in_review" ? "text-warning" : status === "rejected" ? "text-destructive" : "text-muted-foreground";
+            return <li key={tier.id} data-testid={`reward-tier-${tier.id}`} className={cn("relative flex min-h-[56px] items-center gap-3 rounded-xl border px-2 py-2", highlighted ? "border-accent/70" : "border-transparent", status === "ready" && highlighted && "bg-accent/5")}>
+              {index < tiers.length - 1 && <span className="absolute left-[18px] top-8 h-8 w-0.5 bg-border" />}
+              <span className={cn("relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full", tone, status === "claimed" || status === "ready" ? "bg-accent text-accent-foreground" : status === "in_review" ? "bg-warning/10" : status === "rejected" ? "bg-destructive/5" : next ? "border border-accent bg-card" : "bg-secondary")}><Icon className="h-3.5 w-3.5" /></span>
+              <div className="min-w-0 flex-1"><p className={cn("text-sm font-semibold", status === "not_qualified" && !next && "text-muted-foreground")}>{tier.threshold === 0 ? "First trade" : `Reach ${tier.threshold.toLocaleString("en-US")}`}</p><p className={cn("mt-0.5 text-xs", tone)}>{next ? "Next goal" : labels[status]}</p></div>
+              <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold", status === "claimed" || status === "ready" || next ? "bg-accent/10 text-accent" : status === "in_review" ? "bg-warning/10 text-warning" : "bg-secondary text-muted-foreground", status === "rejected" && "line-through")}><Points value={tier.reward} plus /></span>
+            </li>;
+          })}
+        </ul>
       </section>
-
-      <section className="rounded-2xl border border-dashed p-4 text-xs" aria-label="Prototype controls">
-        <p className="mb-2 text-muted-foreground">Prototype: simulate orders created by an agent</p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className="rounded-full border px-3 py-1.5 font-medium" onClick={() => addOrder("success")}>Add successful 60,000-point order</button>
-          <button type="button" className="rounded-full border px-3 py-1.5 font-medium" onClick={() => addOrder("cancelled")}>Add cancelled order</button>
-          <button type="button" className="rounded-full border px-3 py-1.5 font-medium" onClick={() => { resetRewardState(); onTick(); }}>Start over</button>
-        </div>
-      </section>
-    </>
+      <p className="text-center text-xs text-muted-foreground">Claim each tier once within your {config.windowDays} days.</p>
+      {ready ? <button type="button" onClick={claim} className={cn(primaryPill, "h-14 w-full")} aria-label={`Claim ${ready.tier.reward.toLocaleString("en-US")}`}>Claim {ready.tier.reward.toLocaleString("en-US")}</button> : <Link to="/customer/sell-v2" className={cn(primaryPill, "flex h-14 w-full items-center justify-center")}>Trade now</Link>}
+    </section>
   );
 }
 

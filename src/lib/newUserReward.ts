@@ -116,6 +116,13 @@ export function progressPercent(total: number, c: RewardConfig): number {
   return top <= 0 ? 0 : Math.min(100, (total / top) * 100);
 }
 
+/** Welcome card measures progress against the next amount milestone, not the final tier. */
+export function welcomeRewardProgress(total: number, c: RewardConfig) {
+  const next = c.tiers.find((t) => t.threshold > total);
+  const target = next?.threshold ?? Math.max(...c.tiers.map((t) => t.threshold), 0);
+  return { next, target, remaining: Math.max(0, target - total), percent: target > 0 ? Math.min(100, Math.round(total / target * 100)) : 0 };
+}
+
 /** The icon stays while the activity runs, or while something is still claimable or under review. */
 export function showRewardIcon(p: Participant, c: RewardConfig, now: number): boolean {
   if (!c.enabled) return false;

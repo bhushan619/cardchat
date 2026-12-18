@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   claimRecords, claimTier, creditedTotal, DAY_MS, DEFAULT_REWARD_CONFIG as C, formatCountdown, maxReward, reviewClaim, rewardCost,
-  showRewardIcon, successfulTotal, tierStatus, validateConfig, type Participant,
+  showRewardIcon, successfulTotal, tierStatus, validateConfig, welcomeRewardProgress, type Participant,
 } from "@/lib/newUserReward";
 import { MIN_WITHDRAWAL, withdrawalWithinLimits } from "@/lib/withdrawalRules";
 
@@ -15,6 +15,12 @@ const user = (amounts: number[], extra: Partial<Participant> = {}): Participant 
 const now = T0 + DAY_MS;
 
 describe("new user 7-day trading reward", () => {
+  it("shows progress toward the next amount milestone", () => {
+    expect(welcomeRewardProgress(62_000, C)).toMatchObject({ target: 150_000, remaining: 88_000, percent: 41, next: { reward: 2_000 } });
+    expect(welcomeRewardProgress(58_000, C)).toMatchObject({ target: 150_000, remaining: 92_000, percent: 39 });
+    expect(welcomeRewardProgress(50_000, C).target).toBe(150_000);
+    expect(welcomeRewardProgress(800_000, C)).toMatchObject({ next: undefined, remaining: 0, percent: 100 });
+  });
   it("pays 1,000, 1,500, 2,000, 4,000 and 7,000, up to 15,500", () => {
     expect(C.tiers.map((t) => [t.threshold, t.reward])).toEqual([[0, 1000], [50000, 1500], [150000, 2000], [350000, 4000], [700000, 7000]]);
     expect(maxReward(C)).toBe(15_500);

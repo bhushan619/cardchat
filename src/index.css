@@ -471,3 +471,5 @@
   .v2-intro-art, .v2-intro-artwork { animation: none; }
   .v2-signature-pill { animation: none; }
 }
+
+.customer-v2 .v2-reward-review { background: hsl(var(--notification-message) / .05); border-color: hsl(var(--notification-message) / .25); color: hsl(var(--notification-message)); }
