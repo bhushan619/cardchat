@@ -19,6 +19,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { toast } from "sonner";
 import { CUSTOMER_PIN_KEY, hashPin, verifyPin } from "@/lib/securePin";
+import { ACCOUNT_ORDERS as customerOrders, STATUS_ORDER, TIMELINE_STEPS, type CustomerOrder, type CustomerVisibleStatus } from "@/lib/customerOrders";
 import WalletV2 from "@/components/customer/v2/WalletV2";
 import { generateBase32Secret, buildOtpAuthUri, renderQrDataUrl } from "@/lib/totpDemo";
 import { formatDate } from "@/lib/utils";
@@ -32,40 +33,12 @@ import { BankAccountsV2, SecurityV2, SettingsV2 } from "@/components/customer/ac
 const PIN_STORAGE_KEY = CUSTOMER_PIN_KEY;
 const TOTP_SECRET_KEY = "cc_customer_totp_secret";
 
-type CustomerVisibleStatus = "order_created" | "order_processing" | "success" | "failed";
-
-interface CustomerOrder {
-  id: string;
-  cardType: string;
-  totalFaceValue: string;
-  rate: string;
-  totalPayout: string;
-  status: CustomerVisibleStatus;
-  date: string;
-  bank: string;
-}
-
 const STATUS_CONFIG: Record<CustomerVisibleStatus, { label: string; color: string; bg: string; icon: typeof Clock }> = {
   order_created:    { label: "Order Created",    color: "text-primary",     bg: "bg-primary/10",     icon: Clock },
   order_processing: { label: "Order Processing", color: "text-warning",     bg: "bg-warning/10",     icon: Loader2 },
   success:          { label: "Success",          color: "text-success",     bg: "bg-success/10",     icon: CheckCircle },
   failed:           { label: "Failed",           color: "text-destructive", bg: "bg-destructive/10", icon: XCircle },
 };
-
-const STATUS_ORDER: CustomerVisibleStatus[] = ["order_created", "order_processing", "success"];
-
-const TIMELINE_STEPS = [
-  "Order created",
-  "Order processing",
-  "Success",
-];
-
-const customerOrders: CustomerOrder[] = [
-  { id: "ORD-20260318-001", cardType: "iTunes US", totalFaceValue: "$200", rate: "680", totalPayout: "215,200", status: "success", date: "18/03/2026", bank: "First Bank ****1234" },
-  { id: "ORD-20260317-005", cardType: "Amazon US", totalFaceValue: "$150", rate: "620", totalPayout: "93,000", status: "success", date: "17/03/2026", bank: "GTBank ****5678" },
-  { id: "ORD-20260316-003", cardType: "Steam US", totalFaceValue: "$200", rate: "600", totalPayout: "120,000", status: "failed", date: "16/03/2026", bank: "Access Bank ****9012" },
-  { id: "ORD-20260315-008", cardType: "iTunes UK", totalFaceValue: "$100", rate: "850", totalPayout: "85,000", status: "order_processing", date: "15/03/2026", bank: "First Bank ****1234" },
-];
 
 function NotificationToggle({ label, desc, defaultOn }: { label: string; desc: string; defaultOn: boolean }) {
   const [on, setOn] = useState(() => notificationPreference(label, defaultOn));

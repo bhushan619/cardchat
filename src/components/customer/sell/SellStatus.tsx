@@ -74,38 +74,6 @@ export function SellOrderDetail({ order, now, onClose, onOrders, onAgain, onBrow
   );
 }
 
-export function SellOrders({ orders, now, onBack, onOpen, onCalculator }: {
-  orders: SellOrder[]; now: number; onBack: () => void; onOpen: (id: string) => void; onCalculator: () => void;
-}) {
-  return (
-    <>
-      <TopBar title="My Orders" onBack={onBack} />
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
-        {orders.length === 0 && <p className="pt-10 text-center text-sm text-muted-foreground">No orders yet</p>}
-        <ul className="space-y-3">
-          {orders.map((order) => {
-            const done = isOrderCompleted(order, now);
-            return (
-              <li key={order.id}>
-                <button type="button" aria-label={`Order ${order.id}`} onClick={() => onOpen(order.id)} className="w-full rounded-2xl border bg-card p-4 text-left">
-                  <LineItem quote={order} tag={<StatusTag done={done} />} />
-                  <div className="mt-3 flex items-center justify-between border-t pt-3 text-sm">
-                    <span className="text-muted-foreground">{order.id} · {formatDateTime(order.submittedAt)}</span>
-                    <b className={cn(done && "text-primary")}><Points value={order.total} plus={done} /></b>
-                  </div>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-      <div className="shrink-0 px-5 pb-6 pt-3">
-        <Button className="h-[3.25rem] w-full rounded-2xl text-base" onClick={onCalculator}>Back to Calculator</Button>
-      </div>
-    </>
-  );
-}
-
 /** In-app notice shown on any screen of the flow when a sale is credited. */
 export function SaleBanner({ order, onOpen, onDismiss }: { order: SellOrder; onOpen: () => void; onDismiss: () => void }) {
   return (

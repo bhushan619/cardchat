@@ -6,7 +6,9 @@ import SellCalculator from "@/components/customer/sell/SellCalculator";
 import SellChat from "@/components/customer/sell/SellChat";
 import SellOrder from "@/components/customer/sell/SellOrder";
 import { releaseDevicePhotos } from "@/components/customer/sell/SellPhotos";
-import { SaleBanner, SellOrderDetail, SellOrders } from "@/components/customer/sell/SellStatus";
+import { SaleBanner, SellOrderDetail } from "@/components/customer/sell/SellStatus";
+import OrdersV2 from "@/components/customer/v2/OrdersV2";
+import { ACCOUNT_ORDERS, orderViews } from "@/lib/customerOrders";
 import {
   buildQuote, createSellOrder, isOrderCompleted, loadSellOrders, saveSellOrders,
   type SellOrder as Order, type SellQuote,
@@ -103,7 +105,11 @@ export default function CustomerSellV2() {
               onSubmit={(sold) => submit(sold, true)} onOpenOrder={openDetail} />
           )}
           {screen.page === "orders" && (
-            <SellOrders orders={orders} now={now} onBack={() => params.get("view") === "orders" && stack.length === 2 ? navigate("/customer/me-v2") : back()} onOpen={openDetail} onCalculator={toCalculator} />
+            <OrdersV2
+              orders={orderViews(ACCOUNT_ORDERS, orders, now)} now={now}
+              onBack={() => params.get("view") === "orders" && stack.length === 2 ? navigate("/customer/me-v2") : back()}
+              onSupport={() => navigate("/customer/chat")} onSell={toCalculator}
+            />
           )}
           {screen.page === "detail" && (() => {
             const order = orders.find((o) => o.id === screen.orderId);

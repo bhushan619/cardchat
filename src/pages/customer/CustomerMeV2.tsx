@@ -4,7 +4,10 @@ import { Link } from "react-router-dom";
 import { BookOpen, ChevronRight, Copy, Eye, EyeOff, Gift, Headset, Landmark, LogOut, Pencil, Settings, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import CustomerLayout from "@/components/customer/CustomerLayout";
-import { CardArt, Points } from "@/components/customer/sell/SellParts";
+import { Points } from "@/components/customer/sell/SellParts";
+import { OrderStatusBadge, OrderTile } from "@/components/customer/v2/OrdersV2";
+import { ACCOUNT_ORDERS, orderViews } from "@/lib/customerOrders";
+import { loadSellOrders } from "@/lib/sellFlow";
 import { primaryPill, RankBadge, TierCard } from "@/components/customer/ranking/RankingParts";
 import { walletBalance } from "@/data/mock";
 import { creditedTotal, ME_REWARD_ALIAS, useRewardState } from "@/lib/newUserReward";
@@ -16,10 +19,6 @@ const RANKING = "/customer/ranking-v2";
 const NAME = "John Doe";
 const EMAIL = "jo••••@gmail.com";
 
-const SAMPLE_ORDERS = [
-  { brand: 1, title: "iTunes US", detail: "$100 · Digital code", status: "In review", done: false },
-  { brand: 3, title: "Amazon US", detail: "$50 · Digital code", status: "Completed", done: true },
-];
 
 /** New-version Me page beside the current one; its sections open the current Me page's screens. */
 export default function CustomerMeV2() {
@@ -28,6 +27,7 @@ export default function CustomerMeV2() {
   const rewardMe = useRewardState().participants.find((p) => p.alias === ME_REWARD_ALIAS);
   const rewardCredit = rewardMe ? creditedTotal(rewardMe) : 0;
   const openSection = (section: string) => navigate(CURRENT_ME, { state: { openSection: section } });
+  const [recentOrders] = useState(() => orderViews(ACCOUNT_ORDERS, loadSellOrders(), Date.now()).slice(0, 3));
   const topAward = highestAward(MY_HISTORY);
   const topFinish = bestFinish(MY_HISTORY);
 
@@ -104,18 +104,16 @@ export default function CustomerMeV2() {
             </button>
           </div>
           <ul className="mt-2 divide-y">
-            {SAMPLE_ORDERS.map((o) => (
-              <li key={o.title}>
-                <button type="button" onClick={() => navigate("/customer/sell-v2?view=orders")} className="flex w-full items-center gap-3 py-3.5 text-left">
-                  <CardArt brand={o.brand} width={50} className="rounded-md" />
+            {recentOrders.map((o) => (
+              <li key={o.id}>
+                <button type="button" onClick={() => navigate(`/customer/sell-v2?view=orders&order=${encodeURIComponent(o.id)}`)} className="flex w-full items-center gap-3 py-3.5 text-left">
+                  <OrderTile order={o} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[16px] font-medium">{o.title}</span>
-                    <span className="block text-[13px] text-muted-foreground">{o.detail}</span>
+                    <span className="block truncate text-[16px] font-medium">{o.title}</span>
+                    <span className="block truncate text-[13px] text-muted-foreground">{[o.faceValue, o.format].filter(Boolean).join(" · ")}</span>
                   </span>
-                  <span className={cn("rounded-full px-3 py-1 text-[13px] font-medium", o.done ? "bg-accent/10 text-accent" : "bg-warning/15 text-warning-foreground dark:text-warning")}>
-                    {o.status}
-                  </span>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                  <OrderStatusBadge status={o.status} />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                 </button>
               </li>
             ))}
