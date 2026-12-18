@@ -1,7 +1,7 @@
 import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, ChevronRight, Copy, Eye, EyeOff, Gift, Headset, Landmark, LogOut, Pencil, Settings, ShieldCheck } from "lucide-react";
+import { BookOpen, ChevronRight, Copy, Eye, EyeOff, Headset, Landmark, LogOut, Pencil, Settings, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import CustomerLayout from "@/components/customer/CustomerLayout";
 import { Points } from "@/components/customer/sell/SellParts";
@@ -100,31 +100,7 @@ export default function CustomerMeV2() {
           ))}
         </nav>
 
-        <section className="mt-8" aria-label="My orders">
-          <div className="flex items-center justify-between">
-            <h2 className="font-heading text-xl font-bold">My orders</h2>
-            <button type="button" onClick={() => navigate("/customer/sell-v2?view=orders")} className="flex items-center gap-1 text-[15px] font-medium text-accent">
-              View all <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-          <ul className="mt-2 divide-y">
-            {recentOrders.map((o) => (
-              <li key={o.id}>
-                <button type="button" onClick={() => navigate(`/customer/sell-v2?view=orders&order=${encodeURIComponent(o.id)}`)} className="flex w-full items-center gap-3 py-3.5 text-left">
-                  <OrderTile order={o} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[16px] font-medium">{o.title}</span>
-                    <span className="block truncate text-[13px] text-muted-foreground">{[o.faceValue, o.format].filter(Boolean).join(" · ")}</span>
-                  </span>
-                  <OrderStatusBadge status={o.status} />
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="mt-6" aria-label="Trading leaderboard">
+        <section className="mt-8" aria-label="Trading leaderboard">
           <div className="flex items-center justify-between">
             <h2 className="font-heading text-xl font-bold">Trading leaderboard</h2>
             <Link to={RANKING} className="flex items-center gap-1 text-[15px] font-medium text-accent">View ranking <ChevronRight className="h-4 w-4" /></Link>
@@ -152,11 +128,29 @@ export default function CustomerMeV2() {
           </div>
         </section>
 
-        <Link to={destination("/customer/rewards")} className="mt-7 flex items-center gap-3">
-          <Gift className="h-6 w-6 text-accent" />
-          <span className="flex-1 text-[16px] font-medium">My rewards</span>
-          <span className="flex items-center gap-1 text-[15px] text-muted-foreground">View history <ChevronRight className="h-4 w-4" /></span>
-        </Link>
+        <section className="mt-6" aria-label="My orders">
+          <div className="flex items-center justify-between">
+            <h2 className="font-heading text-xl font-bold">My orders</h2>
+            <button type="button" onClick={() => navigate("/customer/sell-v2?view=orders")} className="flex items-center gap-1 text-[15px] font-medium text-accent">
+              View all <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+          <ul className="mt-2 divide-y">
+            {recentOrders.map((o) => (
+              <li key={o.id}>
+                <button type="button" onClick={() => navigate(`/customer/sell-v2?view=orders&order=${encodeURIComponent(o.id)}`)} className="flex w-full items-center gap-3 py-3.5 text-left">
+                  <OrderTile order={o} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[16px] font-medium">{o.title}</span>
+                    <span className="block truncate text-[13px] text-muted-foreground">{[o.faceValue, o.format].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <OrderStatusBadge status={o.status} />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <Link to="/customer/auth-v2?step=welcome" className="mt-7 flex h-12 items-center justify-center gap-2 rounded-full border text-[15px] font-semibold text-destructive">
           <LogOut className="h-4 w-4" /> Sign out
