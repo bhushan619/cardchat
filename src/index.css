@@ -134,8 +134,18 @@
     --chat-bubble-self: 147 36% 95%;
     --chat-bubble-other: 190 25% 94%;
     --font-body: 'TikTok Sans', 'Inter', sans-serif;
+    --reward-ranking-surface: 30 100% 96%;
+    --reward-ranking-icon: 38 92% 50%;
+    --reward-ranking-caption: 37 86% 35%;
+    --reward-referral-surface: 282 100% 98%;
+    --reward-referral-icon: 282 44% 47%;
+    --reward-referral-caption: 282 48% 40%;
   }
   .customer-v2.dark {
+    --reward-ranking-surface: 38 100% 12%;
+    --reward-ranking-caption: 38 80% 57%;
+    --reward-referral-surface: 282 45% 13%;
+    --reward-referral-caption: 282 65% 72%;
     --background: 0 0% 5%;
     --foreground: 0 0% 98%;
     --card: 0 0% 9%;
@@ -158,6 +168,15 @@
     --chat-bubble-self: 155 44% 14%;
     --chat-bubble-other: 0 0% 13%;
   }
+}
+
+@layer components {
+  .customer-v2 .reward-info-ranking { background: hsl(var(--reward-ranking-surface)); }
+  .customer-v2 .reward-info-ranking-icon { background: hsl(var(--reward-ranking-icon)); color: hsl(var(--primary-foreground)); }
+  .customer-v2 .reward-info-ranking-caption { color: hsl(var(--reward-ranking-caption)); }
+  .customer-v2 .reward-info-referral { background: hsl(var(--reward-referral-surface)); }
+  .customer-v2 .reward-info-referral-icon { background: hsl(var(--reward-referral-icon)); color: hsl(var(--primary-foreground)); }
+  .customer-v2 .reward-info-referral-caption { color: hsl(var(--reward-referral-caption)); }
 }
 
 @layer base {

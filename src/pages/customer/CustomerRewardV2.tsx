@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowDownLeft, CheckCircle, Copy, Gift, Info, Timer, Trophy, Users, XCircle } from "lucide-react";
+import { ArrowDownLeft, Award, CheckCircle, Copy, Gift, Info, MessageSquare, Timer, Trophy, UserRoundPlus, Users, X, XCircle } from "lucide-react";
 import { toast } from "sonner";
-import { BottomSheet, Points, SheetHead } from "@/components/customer/sell/SellParts";
+import { BottomSheet, Points } from "@/components/customer/sell/SellParts";
 import { primaryPill, ScreenHeader, Segmented } from "@/components/customer/ranking/RankingParts";
 import { Input } from "@/components/ui/input";
 import { LIMIT_REACHED_CODES, rewardHistory } from "@/data/customerRewardsMock";
@@ -98,23 +98,81 @@ export default function CustomerRewardV2() {
 
       {showInfo && (
         <BottomSheet label="How rewards work" onClose={() => setShowInfo(false)}>
-          <SheetHead title="How rewards work" onClose={() => setShowInfo(false)} />
-          <ul className="space-y-3.5 pt-4">
-            {[
-              ...(newUserOpen ? [{ icon: Gift, title: "New user reward", desc: `Trade within ${config.windowDays} days of registering and claim up to ${pointsLabel(maxReward(config))} as your successful trades add up.` }] : []),
-              { icon: Trophy, title: "Ranking rewards", desc: "Earn rewards based on your trading volume in each round (1st–15th and 16th–end of month)." },
-              { icon: Users, title: "Referral rewards", desc: "Share your referral code and earn an automatic bonus when a friend completes their first trade." },
-              { icon: CheckCircle, title: "Invite limit", desc: bonus.maxReferralsPerUser > 0 ? `You can earn referral bonuses for up to ${bonus.maxReferralsPerUser} invited friends.` : "There's no limit on how many friends you can invite." },
-            ].map((s) => (
-              <li key={s.title} className="flex gap-3">
-                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent"><s.icon className="h-[18px] w-[18px]" /></span>
+          <div className="v2-rewards-info space-y-4">
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <div>
+                <h2 className="text-xl font-bold leading-7">How rewards work</h2>
+                <p className="text-xs text-muted-foreground">{newUserOpen ? "Three" : "Two"} ways to earn on CardChat</p>
+              </div>
+              <button type="button" aria-label="Close" onClick={() => setShowInfo(false)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary">
+                <X className="h-[18px] w-[18px]" />
+              </button>
+            </div>
+
+            <section aria-label="Ranking rewards" className="reward-info-ranking rounded-[20px] p-4">
+              <div className="flex items-center gap-3">
+                <span className="reward-info-ranking-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"><Award className="h-5 w-5" /></span>
                 <div>
-                  <p className="text-[15px] font-semibold">{s.title}</p>
-                  <p className="text-[13px] leading-snug text-muted-foreground">{s.desc}</p>
+                  <h3 className="text-base font-semibold">Ranking rewards</h3>
+                  <p className="reward-info-ranking-caption text-[11px] font-medium">Based on trading volume</p>
                 </div>
-              </li>
-            ))}
-          </ul>
+              </div>
+              <p className="mt-2.5 text-xs leading-4 text-muted-foreground">Earn rewards based on your trading volume in each bi-weekly period.</p>
+              <div className="mt-2.5 grid grid-cols-[0.85fr_1.15fr] gap-2">
+                {[["H1", "1st – 15th"], ["H2", "16th – month end"]].map(([half, dates]) => (
+                  <div key={half} className="flex min-w-0 items-center gap-2 rounded-xl bg-background p-2 text-[11px] font-semibold">
+                    <span className="reward-info-ranking-icon rounded-md px-1.5 py-0.5">{half}</span>
+                    <span>{dates}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section aria-label="Referral rewards" className="reward-info-referral rounded-[20px] p-4">
+              <div className="flex items-center gap-3">
+                <span className="reward-info-referral-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"><Users className="h-5 w-5" /></span>
+                <div>
+                  <h3 className="text-base font-semibold">Referral rewards</h3>
+                  <p className="reward-info-referral-caption text-[11px] font-medium">Automatic bonus</p>
+                </div>
+              </div>
+              <p className="mt-2.5 text-xs leading-4 text-muted-foreground">Share your referral code with friends. You earn an automatic bonus when they complete their first trade.</p>
+            </section>
+
+            {newUserOpen && (
+              <section aria-label="New user reward" className="rounded-[20px] bg-primary/10 p-4">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Gift className="h-5 w-5" /></span>
+                  <div>
+                    <h3 className="text-base font-semibold">New user reward</h3>
+                    <p className="text-[11px] font-medium text-primary">Trade, qualify &amp; claim</p>
+                  </div>
+                </div>
+                <p className="mt-2.5 text-xs leading-4 text-muted-foreground">Trade within {config.windowDays} days of registering and claim up to <Points value={maxReward(config)} /> as your successful trades add up.</p>
+              </section>
+            )}
+
+            <section aria-label="Good to know" className="rounded-[20px] border py-3">
+              <h3 className="px-4 text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Good to know</h3>
+              {[
+                { icon: MessageSquare, title: "Invite code", badge: bonus.codeValidityDays > 0 ? `${bonus.codeValidityDays} days` : "Any time", desc: bonus.codeValidityDays > 0 ? `Enter a friend's code within ${bonus.codeValidityDays} day${bonus.codeValidityDays === 1 ? "" : "s"} of registration. After that, it can't be changed.` : "Enter a friend's code any time after registration." },
+                { icon: UserRoundPlus, title: "Invite limit", badge: bonus.maxReferralsPerUser > 0 ? `${bonus.maxReferralsPerUser} friends` : "Unlimited", desc: bonus.maxReferralsPerUser > 0 ? `You can earn referral bonuses for up to ${bonus.maxReferralsPerUser} invited friends.` : "There's no limit on how many friends you can invite." },
+              ].map((item) => (
+                <div key={item.title} className="flex items-center gap-3 px-4 py-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-secondary text-muted-foreground"><item.icon className="h-[18px] w-[18px]" /></span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="text-sm font-semibold">{item.title}</h4>
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">{item.badge}</span>
+                    </div>
+                    <p className="mt-0.5 text-xs leading-4 text-muted-foreground">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </section>
+
+            <button type="button" onClick={() => setShowInfo(false)} className={cn(primaryPill, "h-14 w-full")}>Got it</button>
+          </div>
         </BottomSheet>
       )}
     </div>
