@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Check, CircleHelp, Clock, Copy, Eye, EyeOff, Fingerprint, Hash, Headset, MessageSquareText, Plus, ShieldCheck, TriangleAlert, UserRound, X } from "lucide-react";
+import { ArrowRight, Check, CircleHelp, Clock, Copy, Fingerprint, Hash, Headset, MessageSquareText, Plus, ShieldCheck, TriangleAlert, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import Turnstile from "@/components/auth/Turnstile";
 import GoogleMark from "@/components/customer/v2/GoogleMark";
@@ -9,7 +9,7 @@ import { BottomSheet } from "@/components/customer/sell/SellParts";
 import { LIMIT_REACHED_CODES } from "@/data/customerRewardsMock";
 import { aliasFor, inviteCodeError, OTP_LENGTH, PIN_LENGTH } from "@/lib/authV2";
 import { normalizeEmail } from "@/lib/emailNormalization";
-import { authenticateWithPasskey, getPasskeys, isPasskeySupported, registerPasskey } from "@/lib/passkeys";
+import { getPasskeys, isPasskeySupported, registerPasskey } from "@/lib/passkeys";
 import { CUSTOMER_PIN_KEY, hashPin } from "@/lib/securePin";
 import { cn } from "@/lib/utils";
 import art1 from "@/assets/v2-onboarding-1.png.asset.json";
@@ -19,9 +19,9 @@ import art4 from "@/assets/v2-onboarding-4.png.asset.json";
 import splashMark from "@/assets/v2-splash-mark.png.asset.json";
 import introBackground from "@/assets/v2-intro-background.png.asset.json";
 
-const STEPS = ["splash", "intro", "welcome", "email", "verify", "alias", "invite", "pin", "ready", "signin", "recovery"] as const;
+const STEPS = ["splash", "intro", "welcome", "email", "verify", "alias", "invite", "pin", "ready", "signin", "signin-verify"] as const;
 type Step = typeof STEPS[number];
-const NEEDS_ACCOUNT: Step[] = ["verify", "alias", "invite", "pin", "ready"];
+const NEEDS_ACCOUNT: Step[] = ["verify", "alias", "invite", "pin", "ready", "signin-verify"];
 const HOME = "/customer/home-v2";
 
 const SLIDES = [
@@ -39,7 +39,7 @@ export default function CustomerAuthV2() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const requested = params.get("step");
-  const raw = (requested === "secure" ? "pin" : requested) as Step | null;
+  const raw = (requested === "secure" ? "pin" : requested === "recovery" ? "signin" : requested) as Step | null;
   const step: Step = raw && STEPS.includes(raw) ? raw : "splash";
   const go = useCallback((next: Step, replace = false) => {
     setParams((prev) => { const p = new URLSearchParams(prev); p.set("step", next); return p; }, { replace });
@@ -48,11 +48,8 @@ export default function CustomerAuthV2() {
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
   const [error, setError] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [invite, setInvite] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
-  const [resetSent, setResetSent] = useState(false);
   const [passkeySupported, setPasskeySupported] = useState(false);
   const [hasPasskeys, setHasPasskeys] = useState(() => getPasskeys().length > 0);
   const [passkeyBusy, setPasskeyBusy] = useState(false);
@@ -68,20 +65,13 @@ export default function CustomerAuthV2() {
   const onReset = useCallback(() => setToken(""), []);
 
   useEffect(() => {
-    if (NEEDS_ACCOUNT.includes(step) && !identity) go("email", true);
+    if (NEEDS_ACCOUNT.includes(step) && !identity) go(step === "signin-verify" ? "signin" : "email", true);
   }, [step, identity, go]);
 
   const checkedEmail = () => {
     if (!identity) { setError("Enter a valid email address."); return false; }
     if (!token) { setError("Complete verification before continuing."); return false; }
     return true;
-  };
-
-  const signInWithPasskey = async () => {
-    setPasskeyBusy(true); setError("");
-    try { await authenticateWithPasskey(); navigate(HOME); }
-    catch { setError("Biometric sign-in failed. Use your email and password instead."); }
-    finally { setPasskeyBusy(false); }
   };
 
   const enablePasskey = async () => {
@@ -103,13 +93,13 @@ export default function CustomerAuthV2() {
       </div>
       <div className="mt-5 space-y-3">
         <button
-          type="button" onClick={() => (step === "signin" ? navigate(HOME) : go("alias"))}
+          type="button" onClick={() => go("alias")}
           className="flex h-[54px] w-full items-center justify-center rounded-full bg-black text-[16px] font-medium text-white dark:bg-white dark:text-black"
         >
           Continue with Apple
         </button>
         <button
-          type="button" onClick={() => (step === "signin" ? navigate(HOME) : go("alias"))}
+          type="button" onClick={() => go("alias")}
           className="flex h-[54px] w-full items-center justify-center gap-2.5 rounded-full border border-[#747775] bg-white text-[16px] font-medium text-[#1F1F1F] dark:border-[#8E918F] dark:bg-[#131314] dark:text-[#E3E3E3]"
         >
           <GoogleMark /> Continue with Google
@@ -272,33 +262,8 @@ export default function CustomerAuthV2() {
     );
   }
 
-  if (step === "recovery") {
-    return (
-      <Screen
-        onBack={() => go("signin")}
-        footer={<>
-          {!resetSent && (
-            <button type="button" className={v2Primary} onClick={() => (identity ? setResetSent(true) : setError("Enter a valid email address."))}>Send reset link</button>
-          )}
-          <button type="button" className="w-full py-2 text-center text-[13px] text-muted-foreground" onClick={() => { setResetSent(false); go("signin"); }}>Back to sign in</button>
-        </>}
-      >
-        <StepBadge>Account recovery</StepBadge>
-        <h1 className={cn(heading, "mt-3")}>Reset your password</h1>
-        <p className={lead}>Enter your email to receive a secure reset link.</p>
-        <div className="mt-6 space-y-5">
-          <Field
-            label="Email address" id="v2-recovery-email" type="email" autoComplete="email" placeholder="you@example.com" disabled={resetSent}
-            value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} error={error || undefined} helper="Use the email you signed up with"
-          />
-          {resetSent ? (
-            <div role="status"><InfoCard title="Check your inbox">If {identity?.original} is linked to an account, reset instructions are on their way.</InfoCard></div>
-          ) : (
-            <InfoCard title="Check your inbox">We’ll send instructions if the address is linked to an account.</InfoCard>
-          )}
-        </div>
-      </Screen>
-    );
+  if (step === "signin-verify") {
+    return <VerifyStep email={identity?.original ?? email} onBack={() => go("signin")} onDone={() => navigate(HOME)} />;
   }
 
   // Sign in
@@ -306,32 +271,20 @@ export default function CustomerAuthV2() {
     <Screen onBack={() => go("welcome")} action={<TopAction onClick={() => setHelpOpen(true)}>Help</TopAction>} overlay={help}>
       <StepBadge>Welcome back</StepBadge>
       <h1 className={cn(heading, "mt-3")}>Sign in to CardChat</h1>
-      <p className={lead}>Access your account securely.</p>
+      <p className={lead}>Sign in with a one-time code sent to your email. No password needed.</p>
       <form
         className="mt-6 space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
           if (!checkedEmail()) return;
-          if (!password) return setError("Enter your password.");
-          navigate(HOME);
+          go("signin-verify");
         }}
       >
         <Field label="Email address" id="v2-signin-email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} />
-        <Field
-          label="Password" id="v2-signin-password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Your password"
-          value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }}
-          trailing={<PasswordToggle shown={showPassword} onToggle={() => setShowPassword((v) => !v)} />}
-        />
-        <button type="button" className="text-[14px] font-semibold text-primary" onClick={() => go("recovery")}>Forgot password?</button>
+        <InfoCard title="Sign in with email">We’ll send a {OTP_LENGTH}-digit code to this address to verify it’s you.</InfoCard>
         {verification}
-        <button type="submit" className={v2Primary} disabled={!token || passkeyBusy}>Sign in</button>
-        {passkeySupported && hasPasskeys && (
-          <button type="button" className={v2Ghost} disabled={passkeyBusy} onClick={signInWithPasskey}>
-            <Fingerprint className="h-5 w-5" /> {passkeyBusy ? "Waiting for device…" : "Sign in with biometrics"}
-          </button>
-        )}
+        <button type="submit" className={v2Primary} disabled={!token}>Send code</button>
       </form>
-      {social}
     </Screen>
   );
 }
@@ -349,14 +302,6 @@ function Screen({ onBack, action, footer, overlay, children }: { onBack: () => v
 
 function TopAction({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return <button type="button" onClick={onClick} className="px-1 text-[14px] font-bold text-muted-foreground hover:text-foreground">{children}</button>;
-}
-
-function PasswordToggle({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
-  return (
-    <button type="button" aria-label={shown ? "Hide password" : "Show password"} onClick={onToggle} className="text-muted-foreground">
-      {shown ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-    </button>
-  );
 }
 
 function GiftCard({ className, brand, value }: { className: string; brand: string; value: string }) {
@@ -547,7 +492,7 @@ function PinStep({ onBack, onDone }: { onBack: () => void; onDone: () => void })
           </div>
           <ul className="mt-3 list-disc space-y-2 pl-4 text-[13px] leading-5 text-muted-foreground">
             <li>Enter it to confirm a withdrawal from your wallet to your bank account.</li>
-            <li>It’s separate from your sign-in password and isn’t used to sign in.</li>
+            <li>It’s separate from your email verification code and isn’t used to sign in.</li>
             <li>You can change it in Me → Security Settings → Transaction PIN.</li>
           </ul>
         </section>
