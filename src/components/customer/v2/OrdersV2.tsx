@@ -3,7 +3,9 @@ import { useSearchParams } from "react-router-dom";
 import { ArrowUpRight, Check, ChevronRight, Clock3, Copy, Headset, X } from "lucide-react";
 import { toast } from "sonner";
 import { formatCompactPoints } from "@/components/PointsAmount";
-import { CardArt, Points } from "@/components/customer/sell/SellParts";
+import { Points } from "@/components/customer/sell/SellParts";
+import { CardImage } from "@/components/customer/CardImage";
+import { sellCardName } from "@/lib/sellFlow";
 import { formatDateTime } from "@/lib/dateTime";
 import {
   isActiveOrder, matchesOrderFilter, ORDER_FILTERS, orderProgress, ordersSummary, STATUS_LABEL, STATUS_ORDER, TIMELINE_STEPS,
@@ -31,7 +33,7 @@ export function OrderStatusBadge({ status }: { status: CustomerVisibleStatus }) 
 export function OrderTile({ order, size = 44 }: { order: OrderView; size?: number }) {
   return (
     <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-secondary font-bold" style={{ width: size, height: size }} aria-hidden="true">
-      {order.brand === undefined ? order.title.slice(0, 2).toUpperCase() : <CardArt brand={order.brand} width={size * 1.5} />}
+      <CardImage card={order.brand === undefined ? order.title : sellCardName(order.brand)} size={size} />
     </span>
   );
 }

@@ -42,6 +42,7 @@ import AdminMessages from "./pages/admin/AdminMessages";
 import AdminWhatsApp from "./pages/admin/AdminWhatsApp";
 import AdminChatView from "./pages/admin/AdminChatView";
 import AdminCardRates from "./pages/admin/AdminCardRates";
+import AdminCardRateImages from "./pages/admin/AdminCardRateImages";
 import AdminOrders from "./pages/admin/AdminOrders";
 import AdminNairaRate from "./pages/admin/AdminNairaRate";
 import AdminUsers from "./pages/admin/AdminUsers";
@@ -122,6 +123,7 @@ const App = () => (
               <Route path="/admin/whatsapp" element={<AdminRoleProvider><AdminWhatsApp /></AdminRoleProvider>} />
               <Route path="/admin/chat/:id" element={<AdminRoleProvider><AdminChatView /></AdminRoleProvider>} />
               <Route path="/admin/card-rates" element={<AdminRoleProvider><AdminCardRates /></AdminRoleProvider>} />
+              <Route path="/admin/card-rate-images" element={<AdminRoleProvider><AdminCardRateImages /></AdminRoleProvider>} />
               <Route path="/admin/orders" element={<AdminRoleProvider><AdminOrders /></AdminRoleProvider>} />
               <Route path="/admin/naira-rate" element={<AdminRoleProvider><AdminNairaRate /></AdminRoleProvider>} />
               <Route path="/admin/users" element={<AdminRoleProvider><AdminUsers /></AdminRoleProvider>} />

@@ -1,10 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ChevronLeft, ReceiptText, X } from "lucide-react";
-import cardArt from "@/assets/sell-card-art.webp.asset.json";
+import { CardImage } from "@/components/customer/CardImage";
+import { cardImageFor, estimateShadeVars } from "@/lib/cardRateImages";
 import samplePhotos from "@/assets/sell-sample-photos.webp.asset.json";
 import { cn } from "@/lib/utils";
 import { formatPoints, PointsAmount } from "@/components/PointsAmount";
-import { brandName, currencyName, faceLabel, formatName, type SellPhoto, type SellQuote } from "@/lib/sellFlow";
+import { brandName, currencyName, faceLabel, formatName, sellCardName, type SellPhoto, type SellQuote } from "@/lib/sellFlow";
 import { perUnitLabel } from "@/lib/cardCurrency";
 
 export { POINT_GLYPH } from "@/components/PointsAmount";
@@ -14,17 +15,9 @@ export function Points({ value, plus, className }: { value: number | string | nu
   return <PointsAmount value={value} plus={plus} className={className} />;
 }
 
-/** Brand card artwork, cut from the shared 2×2 art sheet. */
+/** The card's image from the shared admin-managed set; width keeps the earlier 3:2 sizing. */
 export function CardArt({ brand, width, className }: { brand: number; width: number; className?: string }) {
-  if (brand > 3) return <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-lg bg-primary/10 font-bold text-primary", className)} style={{ width, height: width * 2 / 3 }}>{brandName({ brand } as SellQuote).slice(0, 2)}</span>;
-  const style: CSSProperties = {
-    width,
-    height: width * (2 / 3),
-    backgroundImage: `url(${cardArt.url})`,
-    backgroundSize: "200% 200%",
-    backgroundPosition: `${(brand % 2) * 100}% ${Math.floor(brand / 2) * 100}%`,
-  };
-  return <span aria-hidden className={cn("block shrink-0 bg-no-repeat", className)} style={style} />;
+  return <CardImage card={sellCardName(brand)} size={Math.round(width * 2 / 3)} className={className} />;
 }
 
 /** A card photo: a sample from the 4×4 photo sheet, or a photo picked from the device. */
@@ -49,15 +42,16 @@ export function QuoteHero({ quote, kind = "estimate" }: { quote: SellQuote; kind
   return (
     <div
       className={cn(
-        `sell-hero sell-hero-${quote.brand} flex flex-col justify-center px-5`,
+        "sell-hero flex flex-col justify-center px-5",
         kind === "chat" ? "py-4" : "rounded-[1.25rem] py-5",
         kind === "estimate" && "min-h-[9.5rem]",
       )}
+      style={estimateShadeVars(cardImageFor(sellCardName(quote.brand)).estimateShade)}
     >
       <CardArt
         brand={quote.brand}
         width={kind === "estimate" ? 137 : 104}
-        className="absolute right-2 top-1/2 -z-10 -translate-y-1/2 -rotate-[10deg] drop-shadow-xl"
+        className="absolute right-5 top-1/2 -z-10 -translate-y-1/2 rotate-6 border-white/25 shadow-xl"
       />
       {kind === "summary" && (
         <>

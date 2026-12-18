@@ -124,3 +124,8 @@
 ## V2 selected-card presentation
 - [x] Match the section shade, graph line and square markers to the selected card palette.
 - [x] Refine rate rows and verify desktop, phone and both themes.
+
+## Card Rates Images
+- [x] Admin page for card images with trend and estimate shade colours.
+- [x] One shared card image across V2 Home, Calculator, sale screens and orders.
+- [x] Verify admin edits reach V2 on desktop and phone.

@@ -37,7 +37,7 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
           <div>
             <p className="mb-2 text-sm font-medium text-muted-foreground">Gift card</p>
             <button type="button" aria-label="Gift card" onClick={() => setSheet("brand")} className={field}>
-              <CardArt brand={quote.brand} width={39} />{brandName(quote)}<ChevronDown className="ml-auto h-4 w-4" />
+              <CardArt brand={quote.brand} width={42} />{brandName(quote)}<ChevronDown className="ml-auto h-4 w-4" />
             </button>
           </div>
           <div>
@@ -117,7 +117,7 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
           {SELL_BRANDS.map((name, j) => (
             <button key={name} type="button" onClick={() => pick(buildQuote(j, quote.value, quote.format, quote.currency))}
               className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left font-medium", j === quote.brand && "bg-primary/10 text-primary")}>
-              <CardArt brand={j} width={57} />{sellCardName(j)}{j === quote.brand && <Check className="ml-auto h-5 w-5" />}
+              <CardArt brand={j} width={54} />{sellCardName(j)}{j === quote.brand && <Check className="ml-auto h-5 w-5" />}
             </button>
           ))}
         </BottomSheet>

@@ -293,10 +293,7 @@
   background: repeating-linear-gradient(120deg, transparent 0, transparent 5px, rgb(255 255 255 / 0.075) 5.25px, transparent 6px);
   mask-image: linear-gradient(90deg, transparent 33%, #000);
 }
-.sell-hero-0 { --sell-shine: #acff4d; --sell-aura: #85ec333d; --sell-deck: linear-gradient(124deg, #15171c 0%, #232931 58%, #101414 100%); }
-.sell-hero-1 { --sell-shine: #ffc8e7; --sell-aura: #f252bc77; --sell-deck: linear-gradient(135deg, #c22568, #b42788 40%, #7a23c6 73%, #4148ea); }
-.sell-hero-2 { --sell-shine: #89ddff; --sell-aura: #1bbfff6b; --sell-deck: linear-gradient(134deg, #0b1b35, #133a77 58%, #126bab); }
-.sell-hero-3 { --sell-shine: #ffb32e; --sell-aura: #ff931783; --sell-deck: linear-gradient(125deg, #1d222c, #2b3039 55%, #714315 96%); }
+/* --sell-deck, --sell-shine and --sell-aura come from the card's admin-chosen estimate shade. */
 
 /* New-version leaderboard: place chips, tier cards and banner artwork */
 .rank-chip {
@@ -396,20 +393,12 @@
 .customer-v2 .v2-home, .customer-v2 .v2-home-sheet { --accent: 145 70% 46%; --success: 145 70% 42%; }
 .v2-home-primary { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; background: hsl(var(--accent)); color: white; padding: 13px 10px; font-size: 14px; font-weight: 600; }
 .v2-home-primary:hover { filter: brightness(.95); }
-.v2-card-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid hsl(var(--border)/.5); background: hsl(var(--muted)/.35); }
-.v2-music-icon { display: inline-flex; width: 78%; height: 78%; align-items: center; justify-content: center; border-radius: 50%; background: linear-gradient(135deg,#fd595e,#ed32b0 45%,#656cf3 76%,#69aefa); color: white; box-shadow: 0 2px 3px #788bd833; }
-.v2-brand-icon { display: flex; width: 80%; height: 80%; align-items: center; justify-content: center; border-radius: 8px; background: #101010; color: white; font-family: Georgia,serif; font-weight: 700; }
 .v2-rate-vip { background: hsl(var(--rate-vip)); color: hsl(var(--rate-vip-foreground)); }
 .v2-rate-row { display: flex; width: 100%; align-items: center; gap: 10px; border: 1px solid hsl(var(--border)/.75); border-radius: 18px; background: hsl(var(--card)); padding: 10px; }
 .v2-price-card { border: 1px solid hsl(var(--rate-card-border)); border-radius: 20px; padding: 14px; background: linear-gradient(130deg,hsl(var(--rate-card-tint)),hsl(var(--card)) 95%); }
-/* Card-specific hues: quiet surface tint, stronger graph and trade markers. */
-.v2-price-card[data-card-palette] { --rate-trend-start: var(--card-hue) 48% 39%; --rate-trend-end: var(--card-hue) 58% 34%; --rate-marker: var(--card-hue) 72% 43%; --rate-card-tint: var(--card-hue) 45% 96%; --rate-card-border: var(--card-hue) 28% 86%; }
-.v2-price-card[data-card-palette="violet"] { --card-hue: 277; }
-.v2-price-card[data-card-palette="gold"] { --card-hue: 39; }
-.v2-price-card[data-card-palette="blue"] { --card-hue: 211; }
-.v2-price-card[data-card-palette="slate"] { --card-hue: 225; }
-.v2-price-card[data-card-palette="green"] { --card-hue: 153; }
-.dark .v2-price-card[data-card-palette] { --rate-trend-start: var(--card-hue) 58% 64%; --rate-trend-end: var(--card-hue) 64% 72%; --rate-marker: var(--card-hue) 80% 76%; --rate-card-tint: var(--card-hue) 22% 12%; --rate-card-border: var(--card-hue) 22% 26%; }
+/* Card-specific shade from the admin-chosen colour (--card-hue, --card-sat): quiet surface tint, stronger graph and trade markers. */
+.v2-price-card[data-card-palette] { --rate-trend-start: var(--card-hue) calc(48% * var(--card-sat, 1)) 39%; --rate-trend-end: var(--card-hue) calc(58% * var(--card-sat, 1)) 34%; --rate-marker: var(--card-hue) calc(72% * var(--card-sat, 1)) 43%; --rate-card-tint: var(--card-hue) calc(45% * var(--card-sat, 1)) 96%; --rate-card-border: var(--card-hue) calc(28% * var(--card-sat, 1)) 86%; }
+.dark .v2-price-card[data-card-palette] { --rate-trend-start: var(--card-hue) calc(58% * var(--card-sat, 1)) 64%; --rate-trend-end: var(--card-hue) calc(64% * var(--card-sat, 1)) 72%; --rate-marker: var(--card-hue) calc(80% * var(--card-sat, 1)) 76%; --rate-card-tint: var(--card-hue) calc(22% * var(--card-sat, 1)) 12%; --rate-card-border: var(--card-hue) calc(22% * var(--card-sat, 1)) 26%; }
 .v2-trade-key { color: hsl(var(--rate-marker)); }
 .v2-home-sheet { top: auto !important; bottom: 0; transform: translateX(-50%) !important; max-width: 448px; max-height: 92dvh; overflow-y: auto; border-radius: 24px 24px 0 0 !important; padding: 20px 20px 24px; }
 

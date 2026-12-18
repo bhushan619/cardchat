@@ -32,6 +32,7 @@ import {
   Settings,
   PanelLeftClose,
   PanelLeftOpen,
+  Image as ImageIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -82,6 +83,13 @@ const navItems = [
     icon: CreditCard,
     path: "/admin/card-rates",
     roles: ["super_admin", "team_lead", "agent"],
+  },
+  {
+    id: "card-rate-images",
+    label: "Card Rates Images",
+    icon: ImageIcon,
+    path: "/admin/card-rate-images",
+    roles: ["super_admin", "team_lead"],
   },
   {
     id: "quick-replies",

@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { ChevronRight, Crown, Music2 } from "lucide-react";
+import { ChevronRight, Crown } from "lucide-react";
+import { CardImage } from "@/components/customer/CardImage";
+import { cardImageFor, trendShadeVars } from "@/lib/cardRateImages";
 import { formatCompactPoints, POINT_GLYPH, PointsAmount } from "@/components/PointsAmount";
 import { CARD_CURRENCIES, faceValueLabel } from "@/lib/cardCurrency";
 import { customerRates, type HomeRate } from "@/lib/customerRateCatalog";
@@ -7,9 +9,10 @@ export type { HomeRate } from "@/lib/customerRateCatalog";
 
 export const homeRates = customerRates();
 export const homeCurrencies = CARD_CURRENCIES.map(({ code, name, symbol }) => [code, name, symbol]);
-export const cardPalette = (card: string) => card.startsWith("iTunes") ? "violet" : /Amazon|Razer|Vanilla/.test(card) ? "gold" : /Steam|Walmart/.test(card) ? "blue" : /Sephora|Nordstrom/.test(card) ? "slate" : "green";
+/** The admin-chosen trend shade for a card, as variables for the rate section. */
+export const cardPalette = (card: string) => trendShadeVars(cardImageFor(card).trendShade);
 export function CardIcon({ card, small = false }: { card: string; small?: boolean }) {
-  return <span className={`v2-card-icon ${small ? "h-7 w-7" : "h-12 w-12"}`} aria-hidden="true">{card.startsWith("iTunes") ? <span className="v2-music-icon"><Music2 className={small ? "h-4 w-4" : "h-7 w-7"} /></span> : <span className={`v2-brand-icon ${small ? "text-base" : "text-3xl"}`}>{card.startsWith("Amazon") ? "a" : card.startsWith("Steam") ? "S" : card.startsWith("Google Play") ? "▷" : card.slice(0,1)}</span>}</span>;
+  return <CardImage card={card} size={small ? 28 : 48} />;
 }
 export function RateRow({ rate, onClick, compact = false }: { rate: HomeRate; onClick?: () => void; compact?: boolean }) {
   const [expanded, setExpanded] = useState(false);

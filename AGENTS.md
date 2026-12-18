@@ -31,3 +31,4 @@
 - Keep V2 account, wallet, chats, agents and sign-in (/customer/auth-v2) screens as presentation in components/customer/account and components/customer/v2, fed by the V1 pages' state and src/lib rules, so both versions share one set of rules.
 
 - Source V2 Home and Calculator quotes from customerRateCatalog using V1 cardRates and VIP eligibility; keep legacy sale indexes stable and snapshot cardId on new quotes so saved receipts do not change identity.
+- Resolve every V2 gift card image and its trend/estimate shades through src/lib/cardRateImages (CardImage component), edited on the admin Card Rates Images page, so no screen keeps its own card artwork or palette.
