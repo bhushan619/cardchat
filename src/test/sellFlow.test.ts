@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   buildQuote, reviseQuote, canSubmitSale, hasAllCodes, createSellOrder, isOrderCompleted,
-  isValidAmountText, PROCESSING_MS,
+  isValidAmountText, PROCESSING_MS, defaultSellQuote, formatName, brandName,
 } from "@/lib/sellFlow";
 
 describe("sell flow quotes", () => {
+  it("starts the calculator with an available Physical card", () => {
+    const quote = defaultSellQuote();
+    expect(formatName(quote)).toBe("Physical");
+    expect(brandName(quote)).toBe("iTunes US");
+    expect(quote.rate).toBe(701);
+  });
   it("uses V1’s Razer Gold rate and available E-Code format", () => {
     const q = buildQuote(0, 100, 0, 0);
     expect(q.rate).toBe(681);

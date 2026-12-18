@@ -13,7 +13,7 @@ import RateAgentChat from "@/components/customer/home/RateAgentChat";
 import type { HomeRate } from "@/components/customer/home/HomeRateParts";
 import { ACCOUNT_ORDERS, orderViews } from "@/lib/customerOrders";
 import {
-  buildQuote, createSellOrder, isOrderCompleted, loadSellOrders, saveSellOrders,
+  defaultSellQuote, createSellOrder, isOrderCompleted, loadSellOrders, saveSellOrders,
   brandName, currencyName, formatName, type SellPhoto, type SellOrder as Order, type SellQuote,
 } from "@/lib/sellFlow";
 
@@ -31,7 +31,7 @@ const BANNER_MS = 12_000;
 export default function CustomerSellV2() {
   const { navigate } = useCustomerNavigation();
   const [params] = useSearchParams();
-  const [quote, setQuote] = useState<SellQuote>(() => buildQuote(0, 100, 0, 0));
+  const [quote, setQuote] = useState<SellQuote>(defaultSellQuote);
   const [orders, setOrders] = useState<Order[]>(loadSellOrders);
   const [now, setNow] = useState(() => Date.now());
   const [stack, setStack] = useState<Screen[]>(() => params.get("view") === "orders"

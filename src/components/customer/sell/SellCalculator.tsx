@@ -8,7 +8,7 @@ import {
   buildQuote, brandName, currencyName, formatPoints, isValidAmountText,
   sellCardName, SELL_BRANDS, SELL_CURRENCIES, SELL_FORMATS, type SellQuote,
 } from "@/lib/sellFlow";
-import { cardValues, rateCurrencies, rateFormats } from "@/lib/customerRateCatalog";
+import { rateCurrencies, rateFormats } from "@/lib/customerRateCatalog";
 import { BottomSheet, CardArt, QuoteHero, SheetHead, TopBar } from "./SellParts";
 
 type Props = {
@@ -53,18 +53,21 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
           <p className="mb-2 text-sm font-medium text-muted-foreground">Card format</p>
           <div role="radiogroup" aria-label="Card format" className="grid h-12 grid-cols-2 rounded-xl bg-secondary">
             {SELL_FORMATS.map((name, j) => {
-              if (!rateFormats(brandName(quote), currencyName(quote)).includes(name)) return null;
+              const available = rateFormats(brandName(quote), currencyName(quote)).includes(name);
               const Icon = j ? CodeXml : CreditCard;
               const active = j === quote.format;
               return (
-                <button key={name} type="button" role="radio" aria-checked={active}
+                <button key={name} type="button" role="radio" aria-checked={active} disabled={!available}
                   onClick={() => onQuote(buildQuote(quote.brand, quote.value, j, quote.currency))}
-                  className={cn("flex items-center justify-center gap-2 rounded-xl text-[15px]", active && "bg-primary/15 font-bold text-primary ring-1 ring-inset ring-primary")}>
+                  className={cn("flex items-center justify-center gap-2 rounded-xl text-[15px] disabled:cursor-not-allowed disabled:opacity-40", active && "bg-primary/15 font-bold text-primary ring-1 ring-inset ring-primary")}>
                   <Icon className="h-5 w-5" />{name}
                 </button>
               );
             })}
           </div>
+          {rateFormats(brandName(quote), currencyName(quote)).length === 1 && (
+            <p className="mt-2 text-xs text-muted-foreground">Only {SELL_FORMATS[quote.format]} is available for this card and currency.</p>
+          )}
         </div>
         <div className="mt-5">
           <div className="mb-2 flex items-center justify-between">
@@ -78,19 +81,10 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
             {quote.value ? <b className="font-heading text-2xl">{formatPoints(quote.value)}</b> : <span className="text-muted-foreground">Enter an amount</span>}
             <span className="text-sm text-muted-foreground">{currencyName(quote)}</span>
           </button>
-          <div className="mt-3 grid grid-cols-4 gap-2">
-            {cardValues(brandName(quote), currencyName(quote), SELL_FORMATS[quote.format]).map((value) => (
-              <button key={value} type="button" aria-pressed={value === quote.value}
-                onClick={() => onQuote(buildQuote(quote.brand, value, quote.format, quote.currency, quote.rate))}
-                className={cn("h-10 rounded-xl bg-secondary text-[15px] font-medium", value === quote.value && "bg-primary/15 font-bold text-primary ring-1 ring-inset ring-primary")}>
-                {value}
-              </button>
-            ))}
-          </div>
         </div>
         <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
           <Info className="h-4 w-4 shrink-0" />
-          {quote.value ? "You’ll confirm the final rate before selling." : "Choose a value or enter your own to get a quote."}
+          {quote.value ? "You’ll confirm the final rate before selling." : "Enter a card value to get a quote."}
         </p>
         <label className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-dashed px-3 py-2.5 text-xs text-muted-foreground">
           <span>Prototype: make the rate change on the next self-service sale</span>

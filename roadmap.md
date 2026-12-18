@@ -1,5 +1,9 @@
 # Roadmap — Conversion & Engagement Updates
 
+## V2 calculator amount entry and default
+- [x] Remove preset amount buttons, retain custom entry and estimates, and verify.
+- [x] Start on an available Physical card and show unavailable formats without inventing rates; test and verify.
+
 ## V2 chat orders and navigation
 - [x] Match pinned chat orders and their detail view to Figma while retaining the existing order values and statuses.
 - [x] Match the V2 floating bottom navigation and verify links and V1 isolation.

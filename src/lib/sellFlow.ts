@@ -41,6 +41,9 @@ export function buildQuote(brand: number, value: number, format: number, currenc
   return { brand, cardId: selected.card, value, format: SELL_FORMATS.indexOf(selected.format as typeof SELL_FORMATS[number]), currency: SELL_CURRENCIES.indexOf(selected.currency as typeof SELL_CURRENCIES[number]), rate, total: round2(rate * value) };
 }
 
+/** Start on an available Physical card; Razer Gold's catalog entry is E-Code only. */
+export const defaultSellQuote = () => buildQuote(1, 100, 0, 0);
+
 /** The quote a customer must re-confirm after the rate drops. */
 export function reviseQuote(q: SellQuote): SellQuote {
   return buildQuote(q.brand, q.value, q.format, q.currency, q.rate - RATE_CHANGE_STEP);
