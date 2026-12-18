@@ -22,7 +22,7 @@ describe("V2 registration without the Secure your account screen", () => {
   it("skips the invite directly to PIN and returns to invite on Back", () => {
     openInvite();
     fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
-    expect(screen.getByRole("heading", { name: "Set your PIN" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Set your Transaction PIN" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Secure your account" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Back$/ }));
     expect(screen.getByRole("heading", { name: "Got an invite code?" })).toBeInTheDocument();
@@ -32,7 +32,7 @@ describe("V2 registration without the Secure your account screen", () => {
     openInvite();
     fireEvent.change(screen.getByLabelText("Invite code"), { target: { value: "BDYA12" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply code" }));
-    expect(screen.getByRole("heading", { name: "Set your PIN" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Set your Transaction PIN" })).toBeInTheDocument();
     expect(screen.queryByLabelText("Full name")).not.toBeInTheDocument();
   });
 });

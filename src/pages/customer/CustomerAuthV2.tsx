@@ -538,11 +538,22 @@ function PinStep({ onBack, onDone }: { onBack: () => void; onDone: () => void })
     <div className={v2Page}>
       <V2TopBar onBack={confirming ? () => { setFirst(""); setPin(""); } : onBack} />
       <main className="flex-1 overflow-y-auto px-6 pt-4">
-        <h1 className={heading}>{confirming ? "Confirm your PIN" : "Set your PIN"}</h1>
-        <p className={lead}>{confirming ? "Enter the same digits again." : `Choose ${PIN_LENGTH} digits to approve trades and withdrawals.`}</p>
+        <h1 className={heading}>{confirming ? "Confirm your Transaction PIN" : "Set your Transaction PIN"}</h1>
+        <p className={lead}>{confirming ? "Re-enter your 6-digit Transaction PIN to confirm it." : `Choose a ${PIN_LENGTH}-digit Transaction PIN to authorize withdrawals and protect your points.`}</p>
+        <section aria-label="About your Transaction PIN" className="mt-5 rounded-2xl border border-primary/20 bg-primary/5 p-4">
+          <div className="flex items-center gap-2 text-primary">
+            <ShieldCheck className="h-5 w-5 shrink-0" />
+            <h2 className="text-[14px] font-semibold">When you’ll use it</h2>
+          </div>
+          <ul className="mt-3 list-disc space-y-2 pl-4 text-[13px] leading-5 text-muted-foreground">
+            <li>Enter it to confirm a withdrawal from your wallet to your bank account.</li>
+            <li>It’s separate from your sign-in password and isn’t used to sign in.</li>
+            <li>You can change it in Me → Security Settings → Transaction PIN.</li>
+          </ul>
+        </section>
         <div className="mt-8"><PinDots length={PIN_LENGTH} filled={pin.length} /></div>
         <p role={mismatch ? "alert" : undefined} className={cn("mt-4 text-center text-[12px]", mismatch ? "text-destructive" : "text-muted-foreground")}>
-          {mismatch ? "The PINs did not match. Choose your PIN again." : "Keep your PIN private."}
+          {mismatch ? "The Transaction PINs did not match. Choose your PIN again." : "Keep your Transaction PIN private. Never share it with anyone, including support agents."}
         </p>
       </main>
       <div className="shrink-0 px-6 pb-7"><Keypad onDigit={add} onDelete={() => setPin((p) => p.slice(0, -1))} /></div>
