@@ -391,3 +391,44 @@
 /* V2 splash: the loading bar fills once while the splash is shown. */
 @keyframes v2-splash-fill { from { width: 8%; } to { width: 100%; } }
 .v2-splash-progress { animation: v2-splash-fill 2.4s ease-out forwards; }
+
+/* The supplied pale intro background and animation are exclusive to V2 onboarding. */
+.v2-intro {
+  --background: 150 40% 96%;
+  --foreground: 189 37% 7%;
+  --primary: 157 40% 35%;
+  --primary-foreground: 0 0% 100%;
+  --muted-foreground: 189 14% 31%;
+  --card: 0 0% 100%;
+  --border: 150 22% 90%;
+  background: linear-gradient(180deg, hsl(192 25% 96%), hsl(156 48% 91%));
+  color: hsl(var(--foreground));
+}
+.v2-intro-backdrop { position: absolute; inset: 0; pointer-events: none; }
+.v2-intro-background {
+  width: 100%; height: 100%; object-fit: fill;
+  /* Hide the exported phone status bar; preserve the original waves below it. */
+  mask-image: linear-gradient(to bottom, transparent 0, transparent 60px, black 95px);
+}
+.v2-intro-carousel { overflow: hidden; }
+.v2-intro-track { transition: transform 550ms cubic-bezier(.22, 1.08, .36, 1); }
+.v2-intro-slide { padding-top: clamp(20px, 6dvh, 65px); }
+.v2-intro-art {
+  background: hsl(153 55% 92% / .65);
+  border: 2px solid hsl(var(--card) / .8);
+  animation: v2-intro-arrive 800ms cubic-bezier(.22, 1.15, .36, 1) both;
+}
+.v2-intro-artwork { animation: v2-intro-float 4s ease-in-out infinite; }
+.v2-intro-dot { transition: width 550ms ease, background-color 300ms ease; }
+@keyframes v2-intro-arrive { from { opacity: 0; transform: translateY(24px) scale(.8); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes v2-intro-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@media (max-height: 700px) {
+  .v2-intro-slide { padding-top: 0; }
+  .v2-intro-art { width: 150px; height: 150px; }
+  .v2-intro-artwork { height: 115px; width: 135px; }
+  .v2-intro-slide h1 { margin-top: 16px; font-size: 28px; line-height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v2-intro-track, .v2-intro-dot { transition: none; }
+  .v2-intro-art, .v2-intro-artwork { animation: none; }
+}

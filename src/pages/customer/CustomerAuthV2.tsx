@@ -17,6 +17,7 @@ import art2 from "@/assets/v2-onboarding-2.png.asset.json";
 import art3 from "@/assets/v2-onboarding-3.png.asset.json";
 import art4 from "@/assets/v2-onboarding-4.png.asset.json";
 import splashMark from "@/assets/v2-splash-mark.png.asset.json";
+import introBackground from "@/assets/v2-intro-background.png.asset.json";
 
 const STEPS = ["splash", "intro", "welcome", "email", "verify", "alias", "invite", "secure", "pin", "ready", "signin", "recovery"] as const;
 type Step = typeof STEPS[number];
@@ -427,38 +428,65 @@ function Splash({ onDone }: { onDone: () => void }) {
 
 function Intro({ onDone }: { onDone: () => void }) {
   const [index, setIndex] = useState(0);
-  const slide = SLIDES[index];
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const last = index === SLIDES.length - 1;
+  const move = (direction: number) => setIndex((current) => Math.max(0, Math.min(SLIDES.length - 1, current + direction)));
   return (
-    <div className={cn(v2Page, "bg-gradient-to-b from-background to-primary/15")}>
-      <div className="flex h-12 shrink-0 items-center justify-end px-6 pt-3">
+    <div className={cn(v2Page, "v2-intro")}>
+      <div className="v2-intro-backdrop" aria-hidden="true">
+        <img src={introBackground.url} alt="" className="v2-intro-background" />
+      </div>
+      <div className="relative z-10 flex h-20 shrink-0 items-center justify-end px-7 pt-5">
         {!last && <button type="button" onClick={onDone} className="text-[16px] text-muted-foreground">Skip</button>}
       </div>
-      <div className="flex flex-1 flex-col justify-center overflow-hidden" aria-live="polite">
-        <div className="flex h-[200px] items-center justify-center">
-          <span className="flex h-[200px] w-[200px] items-center justify-center rounded-[40px] bg-gradient-to-b from-primary/10 to-primary/20">
-            <span className="relative h-[130px] w-[160px]">
-              {SLIDES.map((s, i) => (
-                <img key={s.art} src={s.art} alt="" className={cn("absolute inset-0 h-full w-full object-contain transition-opacity duration-300", i === index ? "opacity-100" : "opacity-0")} />
-              ))}
-            </span>
-          </span>
-        </div>
-        <div className="mt-10 px-6">
-          <h1 className={heading}>{slide.title[0]}<br />{slide.title[1]}</h1>
-          <p className="mt-3.5 min-h-12 text-[16px] leading-6 text-muted-foreground">{slide.text}</p>
+      <div
+        className="v2-intro-carousel relative z-10 min-h-0 flex-1 touch-pan-y outline-none"
+        role="region" aria-label="Onboarding slides" tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+            event.preventDefault(); move(event.key === "ArrowRight" ? 1 : -1);
+          }
+        }}
+        onPointerDown={(event) => {
+          pointerStart.current = { x: event.clientX, y: event.clientY };
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerCancel={() => { pointerStart.current = null; }}
+        onPointerUp={(event) => {
+          const start = pointerStart.current;
+          pointerStart.current = null;
+          if (!start) return;
+          const dx = event.clientX - start.x;
+          const dy = event.clientY - start.y;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
+        }}
+      >
+        <div className="v2-intro-track flex h-full" style={{ transform: `translateX(-${index * 100}%)` }}>
+          {SLIDES.map((slide, i) => (
+            <div key={slide.art} aria-hidden={i !== index} className="v2-intro-slide w-full shrink-0 px-7 text-center">
+              <div className="v2-intro-art mx-auto flex h-[200px] w-[200px] items-center justify-center rounded-full">
+                <img src={slide.art} alt="" draggable={false} className="v2-intro-artwork h-[145px] w-[170px] object-contain" />
+              </div>
+              <h1 className={cn(heading, "mt-7")}>
+                {slide.title[0]}<br /><span className="text-primary">{slide.title[1]}</span>
+              </h1>
+              <p className="mx-auto mt-4 max-w-[310px] text-[16px] leading-6 text-muted-foreground">
+                {i === 0 ? <><strong className="font-semibold text-primary">200,000+</strong> successful trades<br />on CardChat.</> : slide.text}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
-      <div className="shrink-0 px-6 pb-7">
+      <div className="relative z-10 shrink-0 px-6 pb-7">
         <div className="mb-7 flex justify-center gap-1.5" role="group" aria-label={`Slide ${index + 1} of ${SLIDES.length}`}>
-          {SLIDES.map((s, i) => (
+          {SLIDES.map((slide, i) => (
             <button
-              key={s.text} type="button" aria-label={`Go to slide ${i + 1}`} aria-current={i === index} onClick={() => setIndex(i)}
-              className={cn("h-1.5 rounded-full transition-all", i === index ? "w-6 bg-primary" : "w-4 bg-card")}
+              key={slide.art} type="button" aria-label={`Go to slide ${i + 1}`} aria-current={i === index} onClick={() => setIndex(i)}
+              className={cn("v2-intro-dot h-1.5 rounded-full", i === index ? "w-6 bg-primary" : "w-4 bg-card")}
             />
           ))}
         </div>
-        <button type="button" className={v2Primary} onClick={() => (last ? onDone() : setIndex(index + 1))}>
+        <button type="button" className={cn(v2Primary, "rounded-full")} onClick={() => (last ? onDone() : move(1))}>
           {last ? "Get started" : "Next"} <ArrowRight className="h-5 w-5" />
         </button>
       </div>
