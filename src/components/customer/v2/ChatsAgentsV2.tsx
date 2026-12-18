@@ -1,4 +1,4 @@
-import { Bell, Clock, Gift, MessageSquareText, Search, ShieldBan, ShieldCheck, Star } from "lucide-react";
+import { Bell, Clock, MessageSquareText, Search, ShieldBan, ShieldCheck, Star } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { formatDateTime } from "@/lib/dateTime";
 import { cn } from "@/lib/utils";
@@ -187,6 +187,13 @@ const SAMPLE_LEVEL: Record<number, { level: number; rank: string; rewards: numbe
   4: { level: 4, rank: "Silver agent", rewards: 26, progress: 0.2 },
 };
 
+const SAMPLE_REVIEWS = [
+  { alias: "K7M2Q9", rating: 5, text: "Clear communication and a smooth trade from start to finish." },
+  { alias: "B4N8X2", rating: 4, text: "Helpful with my card questions. The process was easy to follow." },
+  { alias: "T9R3W6", rating: 5, text: "Friendly support and regular updates throughout my trade." },
+  { alias: "A6P1Z8", rating: 4, text: "A good experience overall. I appreciated the clear explanation of the rate." },
+];
+
 export function AgentProfileV2({ agent, official, blocked, onBack, onMessage, onToggleBlock }: {
   agent: V2Agent; official: boolean; blocked: boolean; onBack: () => void; onMessage: () => void; onToggleBlock: () => void;
 }) {
@@ -197,7 +204,11 @@ export function AgentProfileV2({ agent, official, blocked, onBack, onMessage, on
     <div className={v2Page}>
       <div className="flex-1 overflow-y-auto">
         <div className="bg-gradient-to-b from-[#4b9e7b] to-[#0f876f] pb-7 text-center text-white">
-          <div className="text-foreground"><V2TopBar onBack={onBack} /></div>
+          <div className="text-foreground"><V2TopBar onBack={onBack} right={
+            <button type="button" onClick={onToggleBlock} className={cn("flex min-h-11 items-center gap-2 rounded-full border bg-card px-3 text-[12px] font-semibold", blocked ? "text-primary" : "text-destructive")}>
+              {blocked ? <ShieldCheck className="h-4 w-4" /> : <ShieldBan className="h-4 w-4" />} {blocked ? "Unblock agent" : "Block agent"}
+            </button>
+          } /></div>
           <span className="inline-flex rounded-full ring-4 ring-[#b2dcc8]/60"><Avatar name={agent.name} size={80} status={blocked ? undefined : agent.tier} /></span>
           <h1 className="mt-3.5 text-[24px] font-bold leading-8">{agent.name}</h1>
           <p className="mt-2 flex justify-center gap-2 text-[12px] font-bold text-[#255a44]">
@@ -207,22 +218,39 @@ export function AgentProfileV2({ agent, official, blocked, onBack, onMessage, on
         </div>
         <div className="space-y-6 px-6 py-6">
           <dl className="grid grid-cols-3 divide-x overflow-hidden rounded-[20px] border bg-card text-center">
-            {([[Star, `Lv ${stats.level}`, "Level"], [Clock, availability, "Availability"], [Gift, String(stats.rewards), "Rewards won"]] as const).map(([Icon, value, name]) => (
+            {([[Star, `Lv ${stats.level}`, "Level"], [Clock, availability, "Availability"], [Star, "4.5/5", "Review points"]] as const).map(([Icon, value, name]) => (
               <div key={name} className="px-2 py-3.5">
                 <dd className="flex items-center justify-center gap-1 text-[18px] font-semibold leading-6"><Icon className="h-4 w-4 text-primary" /> {value}</dd>
                 <dt className="mt-1.5 text-[11px] font-medium text-muted-foreground">{name}</dt>
               </div>
             ))}
           </dl>
-          <section aria-label="Level and rewards">
-            <h2 className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Level &amp; rewards</h2>
+          <section aria-label="Agent level">
+            <h2 className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Agent level</h2>
             <p className="mt-2.5 text-[14px] font-semibold">Level {stats.level} · {stats.rank}</p>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-label={`Progress to level ${stats.level + 1}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(stats.progress * 100)}>
               <div className="h-full rounded-full bg-primary" style={{ width: `${stats.progress * 100}%` }} />
             </div>
-            <p className="mt-3.5 flex items-center gap-2 rounded-[14px] bg-secondary px-3 py-2.5 text-[12px] font-semibold">
-              <Gift className="h-4 w-4 text-primary" /> {stats.rewards} rewards won
-            </p>
+          </section>
+          <section aria-label="Customer reviews">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[14px] font-semibold">Customer reviews</h2>
+              <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-medium text-muted-foreground">Sample reviews</span>
+            </div>
+            <p className="mt-1 text-[12px] text-muted-foreground">4.5/5 · {SAMPLE_REVIEWS.length} reviews</p>
+            <ul className="mt-3 divide-y overflow-hidden rounded-[20px] border bg-card">
+              {SAMPLE_REVIEWS.map((review) => (
+                <li key={review.alias} className="px-4 py-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[13px] font-semibold">{review.alias}</span>
+                    <span aria-label={`${review.rating} out of 5 stars`} className="flex gap-0.5 text-primary">
+                      {[1, 2, 3, 4, 5].map((star) => <Star key={star} aria-hidden="true" className={cn("h-3.5 w-3.5", star <= review.rating ? "fill-current" : "text-muted-foreground/30")} />)}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-[13px] leading-5 text-muted-foreground">{review.text}</p>
+                </li>
+              ))}
+            </ul>
           </section>
           <section aria-label="Specialties">
             <h2 className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Specialties</h2>
@@ -234,9 +262,6 @@ export function AgentProfileV2({ agent, official, blocked, onBack, onMessage, on
               ))}
             </ul>
           </section>
-          <button type="button" onClick={onToggleBlock} className={cn("flex items-center gap-2 text-[13px] font-semibold", blocked ? "text-primary" : "text-destructive")}>
-            {blocked ? <ShieldCheck className="h-4 w-4" /> : <ShieldBan className="h-4 w-4" />} {blocked ? "Unblock agent" : "Block agent"}
-          </button>
         </div>
       </div>
       <div className="shrink-0 px-5 pb-6 pt-3">
