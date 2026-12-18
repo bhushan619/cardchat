@@ -1,5 +1,9 @@
 # Roadmap — Conversion & Engagement Updates
 
+## V2 chat orders and navigation
+- [x] Match pinned chat orders and their detail view to Figma while retaining the existing order values and statuses.
+- [x] Match the V2 floating bottom navigation and verify links and V1 isolation.
+
 ## Settings page redesign
 - [x] Match the supplied welcome-message and registration-support layout, with working settings and live preview.
 

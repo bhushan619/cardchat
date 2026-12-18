@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useEffect, useState } from "react";
-import { Home, MessageCircle, Users, User } from "lucide-react";
+import { Home, MessageCircle, MessageSquareText, Users, User, Shield } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import BeginnerGuide, { guideSteps } from "./BeginnerGuide";
@@ -77,15 +77,17 @@ export default function CustomerLayout({ children }: { children: ReactNode }) {
       </div>
       <div className="flex-1 overflow-y-auto">{children}</div>
 
-      <nav data-v2-tour="navigation" className="relative z-50 flex items-center justify-around border-t bg-card py-2 px-2 shrink-0">
+      <nav aria-label="Customer navigation" data-v2-tour="navigation" className={version === "v2" ? "relative z-20 mx-5 mb-6 mt-3 flex h-16 shrink-0 items-center justify-between rounded-full border bg-card p-2 shadow-lg" : "relative z-50 flex items-center justify-around border-t bg-card py-2 px-2 shrink-0"}>
         {tabs.map(tab => (
           <button
             key={tab.id}
+            aria-label={tab.label}
+            aria-current={activeTab === tab.id ? "page" : undefined}
             onClick={() => navigate(tab.path)}
-            className={`tab-bar-item py-1.5 px-3 ${activeTab === tab.id ? "active" : ""}`}
+            className={version === "v2" ? `flex h-12 items-center justify-center gap-2 rounded-full transition-colors ${activeTab === tab.id ? "bg-primary px-4 font-bold text-primary-foreground" : "w-12 text-muted-foreground hover:bg-secondary"}` : `tab-bar-item py-1.5 px-3 ${activeTab === tab.id ? "active" : ""}`}
           >
-            <tab.icon className="w-5 h-5" />
-            <span>{tab.label}</span>
+            {version === "v2" && tab.id === "chat" ? <MessageSquareText className="h-6 w-6" /> : version === "v2" && tab.id === "me" ? <span className="relative h-6 w-6"><Shield className="h-6 w-6" /><User className="absolute left-1.5 top-1 h-3 w-3" /></span> : <tab.icon className={version === "v2" ? "h-6 w-6" : "w-5 h-5"} />}
+            {(version === "v1" || activeTab === tab.id) && <span>{tab.label}</span>}
           </button>
         ))}
       </nav>

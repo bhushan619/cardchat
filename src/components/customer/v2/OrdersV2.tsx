@@ -98,7 +98,7 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
   );
 }
 
-function OrderDetail({ order, onBack, onSupport }: { order: OrderView; onBack: () => void; onSupport: () => void }) {
+export function OrderDetail({ order, onBack, onSupport }: { order: OrderView; onBack: () => void; onSupport: () => void }) {
   const failed = order.status === "failed";
   const reached = failed ? 1 : STATUS_ORDER.indexOf(order.status);
   const steps = failed

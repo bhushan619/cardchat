@@ -3,9 +3,12 @@ import { PointsAmount } from "@/components/PointsAmount";
 import { formatDateTime } from "@/lib/dateTime";
 import NotificationPermissionBar from "@/components/customer/NotificationPermissionBar";
 import { useRef, useState } from "react";
+import { OrderDetail, OrderStatusBadge } from "@/components/customer/v2/OrdersV2";
+import { BottomSheet } from "@/components/customer/sell/SellParts";
+import { accountOrderView } from "@/lib/customerOrders";
 
 import { blockAgent, unblockAgent, useBlockedAgents } from "@/lib/blockedAgents";
-import { ArrowLeft, Send, CheckCircle, Clock, Loader2, Smile, Camera, XCircle, MoreVertical, Flag, ShieldBan, ShieldCheck, UserCheck, ShieldAlert, Ban } from "lucide-react";
+import { ArrowLeft, Send, Check, CheckCircle, ChevronRight, ChevronUp, ChevronDown, CreditCard, Clock, Loader2, Smile, Camera, XCircle, MoreVertical, Flag, ShieldBan, ShieldCheck, UserCheck, ShieldAlert, Ban } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { chatMessages } from "@/data/mock";
 import { Button } from "@/components/ui/button";
@@ -78,7 +81,8 @@ const REPORT_REASONS = [
 
 
 export default function CustomerChatView({ onBack }: { onBack: () => void }) {
-  const { navigate } = useCustomerNavigation();
+  const { navigate, version } = useCustomerNavigation();
+  const v2 = version === "v2";
   const { isBlocked } = useBlockedAgents();
   const [message, setMessage] = useState("");
   const [showOrder, setShowOrder] = useState(false);
@@ -161,27 +165,28 @@ export default function CustomerChatView({ onBack }: { onBack: () => void }) {
   const currentIdx = STATUS_ORDER.indexOf(orderStatus);
 
   return (
-    <div className="flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x">
+    <div className="relative flex flex-col h-[100dvh] max-w-md mx-auto bg-background border-x">
       <NotificationPermissionBar />
       {/* Header */}
-      <header className="flex items-center gap-3 px-4 py-3 border-b bg-card shrink-0">
-        <button onClick={onBack} aria-label="Back"><ArrowLeft className="w-5 h-5" /></button>
-        <div className="w-9 h-9 rounded-full bg-accent/10 flex items-center justify-center">
+      <header className={v2 ? "flex items-center gap-3 px-5 py-4 border-b bg-card shrink-0" : "flex items-center gap-3 px-4 py-3 border-b bg-card shrink-0"}>
+        <button onClick={onBack} aria-label="Back" className={v2 ? "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary" : undefined}><ArrowLeft className="w-5 h-5" /></button>
+        <div className="relative w-9 h-9 rounded-full bg-accent/10 flex items-center justify-center shrink-0">
           <span className="text-accent font-bold text-sm">{agentName[0]}</span>
+          {v2 && !agentBlocked && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-card bg-success" />}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold truncate">{agentName}</p>
+          <p className={v2 ? "flex items-center gap-1 text-base font-semibold" : "text-sm font-semibold truncate"}>{agentName}{v2 && <CheckCircle className="h-4 w-4 shrink-0 text-success" />}</p>
           <p className={`text-[10px] ${agentBlocked ? "text-destructive" : "text-accent"}`}>
-            {agentBlocked ? "Blocked" : "Online"}
+            {agentBlocked ? "Blocked" : v2 ? "Online · Official support" : "Online"}
           </p>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               aria-label="Chat options"
-              className="w-8 h-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              className={v2 ? "flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-muted-foreground hover:text-foreground" : "w-8 h-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"}
             >
-              <MoreVertical className="w-4 h-4" />
+              <MoreVertical className={v2 ? "h-5 w-5 rotate-90" : "w-4 h-4"} />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
@@ -222,7 +227,40 @@ export default function CustomerChatView({ onBack }: { onBack: () => void }) {
 
 
       {/* Pinned Orders (sticky, multi) */}
-      <div className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b px-3 pt-2 pb-2 shrink-0">
+      {v2 ? (
+        <section aria-label="Chat orders" className="shrink-0 border-b bg-card py-3">
+          <div className="mb-3 flex items-center justify-between px-5">
+            <h2 className="flex items-center gap-2 text-sm font-semibold"><CreditCard className="h-4 w-4 text-primary" />Active orders <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-xs text-primary-foreground">{PINNED_ORDERS.length}</span></h2>
+            <button type="button" onClick={() => setExpanded(e => !e)} className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">{expanded ? "Hide" : "Show"}{expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}</button>
+          </div>
+          {expanded && <>
+            <div className="flex gap-2.5 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
+              {PINNED_ORDERS.map(o => (
+                <button type="button" key={o.id} aria-label={`Select order ${o.id}`} aria-pressed={o.id === selectedOrderId} onClick={() => setSelectedOrderId(o.id)} className={`w-[235px] shrink-0 rounded-[20px] border p-3 text-left ${o.id === selectedOrderId ? "border-primary bg-primary/5" : "border-transparent bg-secondary"}`}>
+                  <span className="flex items-center justify-between gap-2"><b className="text-sm">#{o.id.slice(-6)}</b><OrderStatusBadge status={o.status} /></span>
+                  <span className="mt-2 block text-xs text-muted-foreground">{o.cardType} · {o.amount} · <PointsAmount value={o.rate} /></span>
+                  <span className="mt-1 block text-sm text-muted-foreground">Payout <b className="text-foreground"><PointsAmount value={o.payout} /></b></span>
+                </button>
+              ))}
+            </div>
+            <div className="mx-5 mt-1 rounded-[20px] bg-secondary p-3">
+              <div className="flex items-center gap-1.5" aria-label="Order progress">
+                {STATUS_ORDER.map((status, i) => (
+                  <div key={status} className="flex min-w-0 flex-1 items-center gap-1">
+                    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${i <= currentIdx ? "bg-success text-success-foreground" : "bg-background text-muted-foreground"}`}>{i <= currentIdx ? <Check className="h-3 w-3" /> : <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />}</span>
+                    <span className="text-[10px] font-bold">{["Created", "Processing", "Success"][i]}</span>
+                    {i < STATUS_ORDER.length - 1 && <span className={`h-0.5 min-w-1 flex-1 ${i < currentIdx ? "bg-success" : "bg-border"}`} />}
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <span className="break-all text-[11px] text-muted-foreground">#{selectedOrder.id}</span>
+                <button type="button" onClick={() => setShowOrder(true)} className="flex shrink-0 items-center gap-1 text-xs font-bold text-primary">View details<ChevronRight className="h-4 w-4" /></button>
+              </div>
+            </div>
+          </>}
+        </section>
+      ) : <div className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b px-3 pt-2 pb-2 shrink-0">
         <div className="flex items-center justify-between mb-1.5 px-1">
           <p className="text-[11px] font-semibold text-muted-foreground">
             📌 Active Orders <span className="text-accent">({PINNED_ORDERS.length})</span>
@@ -284,7 +322,7 @@ export default function CustomerChatView({ onBack }: { onBack: () => void }) {
             </div>
           </div>
         )}
-      </div>
+      </div>}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
@@ -387,7 +425,12 @@ export default function CustomerChatView({ onBack }: { onBack: () => void }) {
       )}
 
       {/* Order Details Modal */}
-      {showOrder && (
+      {showOrder && v2 && (
+        <BottomSheet label="Order details" onClose={() => setShowOrder(false)}>
+          <OrderDetail order={accountOrderView({ id: selectedOrder.id, cardType: selectedOrder.cardType, totalFaceValue: selectedOrder.amount, rate: selectedOrder.rate, totalPayout: selectedOrder.payout, status: selectedOrder.status, date: "2026-03-18T10:37:00", bank: "" })} onBack={() => setShowOrder(false)} onSupport={() => setShowOrder(false)} />
+        </BottomSheet>
+      )}
+      {showOrder && !v2 && (
         <div className="absolute inset-0 bg-foreground/40 flex items-end z-50">
           <div className="w-full max-w-md mx-auto bg-card rounded-t-2xl p-5 space-y-4 animate-slide-up max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between">
