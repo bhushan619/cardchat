@@ -1,4 +1,4 @@
-import { Bell, Clock, MessageSquareText, Search, ShieldBan, ShieldCheck, Star } from "lucide-react";
+import { BadgeCheck, Bell, Clock, MessageSquareText, Search, ShieldBan, ShieldCheck, Star } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { formatDateTime } from "@/lib/dateTime";
 import { cn } from "@/lib/utils";
@@ -205,8 +205,8 @@ export function AgentProfileV2({ agent, official, blocked, onBack, onMessage, on
       <div className="flex-1 overflow-y-auto">
         <div className="bg-gradient-to-b from-[#4b9e7b] to-[#0f876f] pb-7 text-center text-white">
           <div className="text-foreground"><V2TopBar onBack={onBack} right={
-            <button type="button" onClick={onToggleBlock} className={cn("flex min-h-11 items-center gap-2 rounded-full border bg-card px-3 text-[12px] font-semibold", blocked ? "text-primary" : "text-destructive")}>
-              {blocked ? <ShieldCheck className="h-4 w-4" /> : <ShieldBan className="h-4 w-4" />} {blocked ? "Unblock agent" : "Block agent"}
+            <button type="button" aria-label={blocked ? "Unblock agent" : "Block agent"} title={blocked ? "Unblock agent" : "Block agent"} onClick={onToggleBlock} className={cn("flex h-11 w-11 items-center justify-center rounded-full border bg-card", blocked ? "text-primary" : "text-destructive")}>
+              {blocked ? <ShieldCheck aria-hidden="true" className="h-5 w-5" /> : <ShieldBan aria-hidden="true" className="h-5 w-5" />}
             </button>
           } /></div>
           <span className="inline-flex rounded-full ring-4 ring-[#b2dcc8]/60"><Avatar name={agent.name} size={80} status={blocked ? undefined : agent.tier} /></span>
@@ -218,7 +218,7 @@ export function AgentProfileV2({ agent, official, blocked, onBack, onMessage, on
         </div>
         <div className="space-y-6 px-6 py-6">
           <dl className="grid grid-cols-3 divide-x overflow-hidden rounded-[20px] border bg-card text-center">
-            {([[Star, `Lv ${stats.level}`, "Level"], [Clock, availability, "Availability"], [Star, "4.5/5", "Review points"]] as const).map(([Icon, value, name]) => (
+            {([[BadgeCheck, `Lv ${stats.level}`, "Level"], [Clock, availability, "Availability"], [Star, "4.5/5", "Review points"]] as const).map(([Icon, value, name]) => (
               <div key={name} className="px-2 py-3.5">
                 <dd className="flex items-center justify-center gap-1 text-[18px] font-semibold leading-6"><Icon className="h-4 w-4 text-primary" /> {value}</dd>
                 <dt className="mt-1.5 text-[11px] font-medium text-muted-foreground">{name}</dt>
@@ -231,6 +231,16 @@ export function AgentProfileV2({ agent, official, blocked, onBack, onMessage, on
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-label={`Progress to level ${stats.level + 1}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(stats.progress * 100)}>
               <div className="h-full rounded-full bg-primary" style={{ width: `${stats.progress * 100}%` }} />
             </div>
+          </section>
+          <section aria-label="Specialties">
+            <h2 className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Specialties</h2>
+            <ul className="mt-2.5 flex flex-wrap gap-2">
+              {SPECIALTIES.map(([name, colour]) => (
+                <li key={name} className="flex h-[38px] items-center gap-2 rounded-full border bg-card pl-1.5 pr-3.5 text-[14px] font-bold">
+                  <span className={cn("flex h-6 w-6 items-center justify-center rounded-full text-[12px] text-white", colour)} aria-hidden="true">{name[0]}</span> {name}
+                </li>
+              ))}
+            </ul>
           </section>
           <section aria-label="Customer reviews">
             <div className="flex items-center justify-between gap-3">
@@ -248,16 +258,6 @@ export function AgentProfileV2({ agent, official, blocked, onBack, onMessage, on
                     </span>
                   </div>
                   <p className="mt-2 text-[13px] leading-5 text-muted-foreground">{review.text}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section aria-label="Specialties">
-            <h2 className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Specialties</h2>
-            <ul className="mt-2.5 flex flex-wrap gap-2">
-              {SPECIALTIES.map(([name, colour]) => (
-                <li key={name} className="flex h-[38px] items-center gap-2 rounded-full border bg-card pl-1.5 pr-3.5 text-[14px] font-bold">
-                  <span className={cn("flex h-6 w-6 items-center justify-center rounded-full text-[12px] text-white", colour)} aria-hidden="true">{name[0]}</span> {name}
                 </li>
               ))}
             </ul>
