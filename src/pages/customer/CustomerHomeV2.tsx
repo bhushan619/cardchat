@@ -16,7 +16,7 @@ export default function CustomerHomeV2() {
  const [params,setParams]=useSearchParams();
  const card=params.get("card") || "iTunes";
  const currency=params.get("currency") || "USD";
- const format=params.get("type") || "E-Code";
+ const format=params.get("type") || "Physical";
  const period=["1D","7D","30D","90D"].includes(params.get("period") || "") ? params.get("period")! : "30D";
  const rate=homeRates.find(r=>r.card===card && r.format===format) ?? homeRates[0];
  const [sheet,setSheet]=useState<HomeSheet | null>(null);

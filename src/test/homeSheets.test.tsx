@@ -1,10 +1,31 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import CustomerHomeV2 from "@/pages/customer/CustomerHomeV2";
 import HomeSheets from "@/components/customer/home/HomeSheets";
 import { homeRates } from "@/components/customer/home/HomeRateParts";
 
+vi.mock("@/components/customer/CustomerLayout", () => ({ default: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
+vi.mock("@/components/customer/home/HomeTour", () => ({ default: () => null }));
+
 afterEach(cleanup);
 describe("V2 rate selection", () => {
+  it("defaults Home and its card-type modal to Physical", () => {
+    render(<MemoryRouter initialEntries={["/customer/home-v2"]}><CustomerHomeV2 /></MemoryRouter>);
+    const selector = screen.getByRole("button", { name: "Select Card type" });
+    expect(selector).toHaveTextContent("Physical");
+    fireEvent.click(selector);
+    expect(screen.getByRole("radio", { name: "Physical Plastic card — send a clear photo & receipt" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(selector).toHaveTextContent("Physical");
+  });
+  it("retains an explicitly selected E-Code in Home and the modal", () => {
+    render(<MemoryRouter initialEntries={["/customer/home-v2?type=E-Code"]}><CustomerHomeV2 /></MemoryRouter>);
+    const selector = screen.getByRole("button", { name: "Select Card type" });
+    expect(selector).toHaveTextContent("E-Code");
+    fireEvent.click(selector);
+    expect(screen.getByRole("radio", { name: "E-Code Digital code you type or paste in chat" })).toHaveAttribute("aria-checked", "true");
+  });
   it("applies a currency only after Apply", () => {
     const onApply = vi.fn();
     render(<HomeSheets sheet="currency" rate={homeRates[0]} currency="USD" onClose={vi.fn()} onApply={onApply} onChat={vi.fn()} />);
