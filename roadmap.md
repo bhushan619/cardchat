@@ -107,3 +107,7 @@
 - [x] Add name, email and WhatsApp editing with current-email code confirmation; verify session-saved profile and V1 isolation (prototype only, no real email delivery).
 - [x] Use six separate digit boxes for profile confirmation and verify incomplete/wrong-code blocking.
 - [x] Move the V2 inbox to a dedicated notification page and verify reads, navigation and V1 isolation.
+
+## V2 Confirm Sale agent handoff
+- [x] Open the shared agent picker after sale confirmation, including changed quotes.
+- [x] Carry prepared details into the selected agent chat without creating an order; verify close/back, offline blocking and Home isolation.

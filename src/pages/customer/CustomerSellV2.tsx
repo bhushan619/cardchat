@@ -8,16 +8,22 @@ import SellOrder from "@/components/customer/sell/SellOrder";
 import { releaseDevicePhotos } from "@/components/customer/sell/SellPhotos";
 import { SaleBanner, SellOrderDetail } from "@/components/customer/sell/SellStatus";
 import OrdersV2 from "@/components/customer/v2/OrdersV2";
+import HomeSheets from "@/components/customer/home/HomeSheets";
+import RateAgentChat from "@/components/customer/home/RateAgentChat";
+import type { HomeRate } from "@/components/customer/home/HomeRateParts";
 import { ACCOUNT_ORDERS, orderViews } from "@/lib/customerOrders";
 import {
   buildQuote, createSellOrder, isOrderCompleted, loadSellOrders, saveSellOrders,
-  type SellOrder as Order, type SellQuote,
+  brandName, currencyName, formatName, type SellPhoto, type SellOrder as Order, type SellQuote,
 } from "@/lib/sellFlow";
 
 type Screen =
   | { key: number; page: "calc" | "order" | "chat" | "orders" }
-  | { key: number; page: "detail"; orderId: string };
-type NewScreen = { page: "calc" | "order" | "chat" | "orders" } | { page: "detail"; orderId: string };
+  | { key: number; page: "detail"; orderId: string }
+  | { key: number; page: "agent-chat"; agent: string; sale: PreparedSale };
+type NewScreen = { page: "calc" | "order" | "chat" | "orders" } | { page: "detail"; orderId: string } | { page: "agent-chat"; agent: string; sale: PreparedSale };
+type PreparedSale = { quote: SellQuote; photos: SellPhoto[]; codes: string[] };
+const saleRate = (sale: PreparedSale): HomeRate => ({ id: "confirmed-sale", card: brandName(sale.quote), currency: currencyName(sale.quote), format: formatName(sale.quote), rate: sale.quote.rate, range: String(sale.quote.value), change: 0, note: "Confirmed from Sell Card" });
 
 const BANNER_MS = 12_000;
 
@@ -33,6 +39,7 @@ export default function CustomerSellV2() {
     : [{ key: 0, page: "calc" }]);
   const [alerts, setAlerts] = useState<string[]>([]);
   const [simulateChange, setSimulateChange] = useState(false);
+  const [preparedSale, setPreparedSale] = useState<PreparedSale | null>(null);
   const nextKey = useRef(2);
   const announced = useRef(new Set(orders.filter((o) => isOrderCompleted(o, Date.now())).map((o) => o.id)));
 
@@ -93,10 +100,9 @@ export default function CustomerSellV2() {
             <SellOrder
               quote={quote} onQuote={setQuote} onBack={back} onOrders={openOrders}
               simulateChange={simulateChange} onSimulationUsed={() => setSimulateChange(false)}
-              onSubmit={(sold) => {
-                const order = submit(sold, false);
+              onSubmit={(sold, details) => {
                 setQuote(sold);
-                setStack((prev) => [prev[0], make({ page: "detail", orderId: order.id })]);
+                setPreparedSale({ quote: sold, ...details });
               }}
             />
           )}
@@ -104,6 +110,7 @@ export default function CustomerSellV2() {
             <SellChat quote={quote} orders={orders} now={now} onBack={back} onOrders={openOrders}
               onSubmit={(sold) => submit(sold, true)} onOpenOrder={openDetail} />
           )}
+          {screen.page === "agent-chat" && <RateAgentChat rate={saleRate(screen.sale)} agent={screen.agent} sale={screen.sale} onBack={back} />}
           {screen.page === "orders" && (
             <OrdersV2
               orders={orderViews(ACCOUNT_ORDERS, orders, now)} now={now}
@@ -119,6 +126,7 @@ export default function CustomerSellV2() {
           })()}
         </div>
       ))}
+      {preparedSale && <HomeSheets sheet="agent" rate={saleRate(preparedSale)} currency={currencyName(preparedSale.quote)} onClose={() => setPreparedSale(null)} onApply={() => undefined} onChat={agent => { push({ page: "agent-chat", agent, sale: preparedSale }); setPreparedSale(null); }} />}
       {alertOrder && (
         <SaleBanner order={alertOrder} onOpen={() => openDetail(alertOrder.id)} onDismiss={() => setAlerts((prev) => prev.filter((id) => id !== alertOrder.id))} />
       )}

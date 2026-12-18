@@ -17,7 +17,7 @@ type Props = {
   onQuote: (quote: SellQuote) => void;
   onBack: () => void;
   onOrders: () => void;
-  onSubmit: (quote: SellQuote) => void;
+  onSubmit: (quote: SellQuote, details: { photos: SellPhoto[]; codes: string[] }) => void;
   simulateChange: boolean;
   onSimulationUsed: () => void;
 };
@@ -54,7 +54,7 @@ export default function SellOrder({ quote, onQuote, onBack, onOrders, onSubmit, 
   const openPhoto = (j: number) => { if (codes.length === photos.length) setCodeIndex(j); setPreview(j); };
   const submit = () => {
     if (!ready) return;
-    if (simulateChange) { onSimulationUsed(); setChanged(true); } else onSubmit(quote);
+    if (simulateChange) { onSimulationUsed(); setChanged(true); } else onSubmit(quote, { photos: [...photos], codes: codes.map(c => c.trim()) });
   };
 
   const shown = preview !== null ? photos[preview] : undefined;
@@ -181,7 +181,7 @@ export default function SellOrder({ quote, onQuote, onBack, onOrders, onSubmit, 
               <span className="font-bold text-warning"><Points value={quote.total - revised.total} /> less</span>
             </div>
           </div>
-          <Button className="h-[3.25rem] w-full rounded-2xl text-base" onClick={() => onSubmit(revised)}>Confirm &amp; Sell</Button>
+          <Button className="h-[3.25rem] w-full rounded-2xl text-base" onClick={() => { setChanged(false); onSubmit(revised, { photos: [...photos], codes: codes.map(c => c.trim()) }); }}>Confirm &amp; Sell</Button>
           <Button variant="ghost" className="mt-2 h-11 w-full text-primary hover:bg-primary/10 hover:text-primary" onClick={() => { setChanged(false); onQuote(revised); setConfirmed(false); }}>Back to Order</Button>
         </BottomSheet>
       )}
