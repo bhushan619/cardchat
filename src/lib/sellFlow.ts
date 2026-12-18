@@ -1,7 +1,10 @@
 // Calculator-led sell flow (customer app, version 2). Prototype data only:
 // quotes, orders and wallet credits here are simulated and never reach the sales system.
 
-export const SELL_BRANDS = ["Razer", "iTunes", "Steam", "Amazon"] as const;
+import { findCustomerRate, rateCards } from "@/lib/customerRateCatalog";
+// Preserve the original four indexes so earlier saved receipts retain their identity.
+export const SELL_BRANDS = ["Razer", "iTunes", "Steam", "Amazon", ...rateCards.filter(c => !["Razer Gold", "iTunes US", "Steam US", "Amazon US"].includes(c))];
+export const sellCardName = (index: number) => ["Razer Gold", "iTunes US", "Steam US", "Amazon US"][index] ?? SELL_BRANDS[index];
 export const SELL_CURRENCIES = ["USD", "GBP", "EUR", "CAD"] as const;
 export const SELL_FORMATS = ["Physical", "E-Code"] as const;
 export const QUICK_VALUES = [50, 100, 200, 300, 400, 500];
@@ -10,20 +13,12 @@ export const RATE_CHANGE_STEP = 10;
 export const PROCESSING_MS = 12_000;
 export const SELL_ORDERS_KEY = "cc_sell_v2_orders";
 
-// Points per 1 unit of card value: [Physical, E-Code] for each brand, in USD.
-const BASE_RATES = [
-  [1587, 1550],
-  [895, 901],
-  [1320, 1310],
-  [1110, 1100],
-];
-const CURRENCY_FACTOR = [1, 1.18, 1.08, 0.74];
-
 /** A device photo is a blob URL; a sample photo is its index in the sample sheet. */
 export type SellPhoto = number | string;
 
 export type SellQuote = {
   brand: number;
+  cardId?: string;
   value: number;
   format: number;
   currency: number;
@@ -41,8 +36,9 @@ export type SellOrder = SellQuote & {
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export function buildQuote(brand: number, value: number, format: number, currency: number, rateOverride?: number): SellQuote {
-  const rate = rateOverride ?? Math.round(BASE_RATES[brand][format] * CURRENCY_FACTOR[currency]);
-  return { brand, value, format, currency, rate, total: round2(rate * value) };
+  const selected = findCustomerRate(sellCardName(brand), SELL_CURRENCIES[currency], SELL_FORMATS[format]);
+  const rate = rateOverride ?? selected.rate;
+  return { brand, cardId: selected.card, value, format: SELL_FORMATS.indexOf(selected.format as typeof SELL_FORMATS[number]), currency: SELL_CURRENCIES.indexOf(selected.currency as typeof SELL_CURRENCIES[number]), rate, total: round2(rate * value) };
 }
 
 /** The quote a customer must re-confirm after the rate drops. */
@@ -51,7 +47,7 @@ export function reviseQuote(q: SellQuote): SellQuote {
 }
 
 export const isPhysical = (q: SellQuote) => q.format === 0;
-export const brandName = (q: SellQuote) => SELL_BRANDS[q.brand];
+export const brandName = (q: SellQuote) => q.cardId ?? SELL_BRANDS[q.brand];
 export const formatName = (q: SellQuote) => SELL_FORMATS[q.format];
 export const currencyName = (q: SellQuote) => SELL_CURRENCIES[q.currency];
 export { formatPoints } from "@/components/PointsAmount";

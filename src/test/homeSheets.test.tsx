@@ -26,13 +26,14 @@ describe("V2 rate selection", () => {
     fireEvent.click(selector);
     expect(screen.getByRole("radio", { name: "E-Code Digital code you type or paste in chat" })).toHaveAttribute("aria-checked", "true");
   });
-  it("applies a currency only after Apply", () => {
+  it("only offers V1-supported currencies and applies after Apply", () => {
     const onApply = vi.fn();
     render(<HomeSheets sheet="currency" rate={homeRates[0]} currency="USD" onClose={vi.fn()} onApply={onApply} onChat={vi.fn()} />);
-    fireEvent.click(screen.getByRole("radio", { name: "EUR Euro" }));
+    expect(screen.queryByRole("radio", { name: "EUR Euro" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "USD US Dollar" }));
     expect(onApply).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-    expect(onApply).toHaveBeenCalledWith("EUR");
+    expect(onApply).toHaveBeenCalledWith("USD");
   });
   it("does not allow an offline agent to replace the selected agent", () => {
     const onChat = vi.fn();

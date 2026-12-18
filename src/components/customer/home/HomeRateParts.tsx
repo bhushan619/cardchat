@@ -2,27 +2,23 @@ import { useState } from "react";
 import { ChevronRight, Music2 } from "lucide-react";
 import { formatCompactPoints, POINT_GLYPH, PointsAmount } from "@/components/PointsAmount";
 import { CARD_CURRENCIES, faceValueLabel } from "@/lib/cardCurrency";
+import { customerRates, type HomeRate } from "@/lib/customerRateCatalog";
+export type { HomeRate } from "@/lib/customerRateCatalog";
 
-export type HomeRate = { id: string; card: string; currency: string; format: string; rate: number; range: string; change: number; note: string };
-export const homeRates: HomeRate[] = [
-  { id: "itunes-code", card: "iTunes", currency: "USD", format: "E-Code", rate: 901, range: "10–2000", change: 0.1, note: "E-codes · Fast card · 14 digits" },
-  { id: "itunes-physical", card: "iTunes", currency: "USD", format: "Physical", rate: 918, range: "100–500", change: 0.4, note: "Physical card · Receipt required" },
-  { id: "itunes-large", card: "iTunes", currency: "USD", format: "E-Code", rate: 895, range: "2000–5000", change: -0.2, note: "E-codes · Large value card" },
-  { id: "amazon-code", card: "Amazon", currency: "USD", format: "E-Code", rate: 1180, range: "5–2000", change: 0.3, note: "E-codes · Fast card" },
-  { id: "amazon-physical", card: "Amazon", currency: "USD", format: "Physical", rate: 1195, range: "100–1000", change: 0.1, note: "Physical card · Receipt required" },
-  { id: "amazon-large", card: "Amazon", currency: "USD", format: "E-Code", rate: 1170, range: "500–2000", change: -0.4, note: "E-codes · Large value card" },
-  { id: "steam", card: "Steam", currency: "USD", format: "E-Code", rate: 840, range: "10–500", change: 0.2, note: "Digital code" },
-  { id: "google", card: "Google Play", currency: "USD", format: "E-Code", rate: 780, range: "10–500", change: 0.1, note: "Digital code" },
-  { id: "razer", card: "Razer Gold", currency: "USD", format: "E-Code", rate: 950, range: "10–500", change: 0.2, note: "Digital code" },
-];
+export const homeRates = customerRates();
 export const homeCurrencies = CARD_CURRENCIES.map(({ code, name, symbol }) => [code, name, symbol]);
 export function CardIcon({ card, small = false }: { card: string; small?: boolean }) {
-  return <span className={`v2-card-icon ${small ? "h-7 w-7" : "h-12 w-12"}`} aria-hidden="true">{card === "iTunes" ? <span className="v2-music-icon"><Music2 className={small ? "h-4 w-4" : "h-7 w-7"} /></span> : <span className={`v2-brand-icon ${small ? "text-base" : "text-3xl"}`}>{card === "Amazon" ? "a" : card === "Steam" ? "S" : card === "Google Play" ? "▷" : "●"}</span>}</span>;
+  return <span className={`v2-card-icon ${small ? "h-7 w-7" : "h-12 w-12"}`} aria-hidden="true">{card.startsWith("iTunes") ? <span className="v2-music-icon"><Music2 className={small ? "h-4 w-4" : "h-7 w-7"} /></span> : <span className={`v2-brand-icon ${small ? "text-base" : "text-3xl"}`}>{card.startsWith("Amazon") ? "a" : card.startsWith("Steam") ? "S" : card.startsWith("Google Play") ? "▷" : card.slice(0,1)}</span>}</span>;
 }
 export function RateRow({ rate, onClick, compact = false }: { rate: HomeRate; onClick?: () => void; compact?: boolean }) {
-  const body = <><CardIcon card={rate.card} /><div className="min-w-0 flex-1 text-left"><div className="flex items-center gap-2"><span className="text-base font-semibold">{rate.card}</span><span className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium ${rate.format === "E-Code" ? "bg-blue-100 text-blue-600" : "bg-orange-100 text-orange-700"}`}>{rate.format}</span></div><p className="mt-1 text-xs text-muted-foreground">{rate.currency} · {rate.range}</p></div><div className="shrink-0 text-right"><p className="flex items-center justify-end gap-1 text-base font-bold"><PointsAmount value={rate.rate} iconClassName="h-3.5 w-3.5 text-accent" /></p><p className={`mt-1 text-xs ${rate.change >= 0 ? "text-success" : "text-destructive"}`}>{rate.change >= 0 ? "+" : ""}{rate.change}%</p></div>{onClick && <ChevronRight className="h-4 w-4 text-muted-foreground" />}</>;
-  return onClick ? <button onClick={onClick} aria-label={`Sell ${rate.card} ${rate.currency} ${rate.format} at ${rate.rate}`} className="v2-rate-row hover:border-accent/50">{body}</button> : <div className="v2-rate-row bg-accent/5 border-accent/25">{body}</div>;
+  const [expanded, setExpanded] = useState(false);
+  const body = <><CardIcon card={rate.card} /><div className="min-w-0 flex-1 text-left"><div className="flex flex-wrap items-center gap-2"><span className="text-base font-semibold">{rate.card}</span><span className="rounded-md bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium text-accent">{rate.format}</span></div><p className="mt-1 text-xs text-muted-foreground">{rate.currency} · {rate.range}</p></div><div className="shrink-0 text-right"><p className="flex items-center justify-end gap-1 text-base font-bold">{rate.vip && <span className="rounded bg-amber-500 px-1 text-[10px] text-amber-950">VIP</span>}<PointsAmount value={rate.rate} iconClassName="h-3.5 w-3.5 text-accent" /></p>{rate.vip && <p className="text-xs text-muted-foreground line-through"><PointsAmount value={rate.regularRate} /></p>}<p className={`mt-1 text-xs ${rate.change >= 0 ? "text-success" : "text-destructive"}`}>{rate.change >= 0 ? "+" : ""}{rate.change}%</p></div>{onClick && <ChevronRight className="h-4 w-4 text-muted-foreground" />}</>;
+  return <article className="rounded-2xl border bg-card" aria-label={`${rate.card} ${rate.currency} ${rate.format} rate`}>
+    {onClick ? <button onClick={onClick} aria-label={`Sell ${rate.card} ${rate.currency} ${rate.format} at ${rate.rate}`} className="v2-rate-row !border-0 hover:bg-accent/5">{body}</button> : <div className="v2-rate-row !border-0 bg-accent/5">{body}</div>}
+    {!compact && rate.note && <div className="mx-3 border-t pb-3 pt-2"><p className={`text-xs leading-relaxed text-muted-foreground ${expanded ? "" : "line-clamp-2"}`}><span className="font-medium text-foreground">Note: </span>{rate.note}</p>{rate.note.length > 90 && <button className="mt-1 text-xs font-medium text-accent" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? "Show less" : "Read more"}</button>}</div>}
+  </article>;
 }
+
 export function RateChart({ card, period, rate, currency }: { card: string; period: string; rate: number; currency: string }) {
   const [activeTrade, setActiveTrade] = useState<number | null>(null);
   const paths: Record<string, string> = {

@@ -14,7 +14,7 @@ describe("customer orders", () => {
 
   it("shows a V2 sale as processing until it is credited, then as success", () => {
     const now = new Date(2026, 11, 18, 9, 0).getTime();
-    const order = createSellOrder(buildQuote(3, 100, 0, 3), false, [], now);
+    const order = createSellOrder({ brand: 3, value: 100, format: 0, currency: 3, rate: 821, total: 82100 }, false, [], now);
     expect(sellOrderView(order, now + PROCESSING_MS - 1)).toMatchObject({ status: "order_processing", creditedAt: undefined, format: "Physical", faceValue: "₵100" });
     expect(sellOrderView(order, now + PROCESSING_MS)).toMatchObject({ status: "success", creditedAt: now + PROCESSING_MS, method: "Self-service" });
   });

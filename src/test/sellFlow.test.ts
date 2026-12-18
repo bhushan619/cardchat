@@ -5,22 +5,22 @@ import {
 } from "@/lib/sellFlow";
 
 describe("sell flow quotes", () => {
-  it("quotes 100 USD of Razer physical at 1,587 points per dollar", () => {
+  it("uses V1’s Razer Gold rate and available E-Code format", () => {
     const q = buildQuote(0, 100, 0, 0);
-    expect(q.rate).toBe(1587);
-    expect(q.total).toBe(158700);
+    expect(q.rate).toBe(681);
+    expect(q.total).toBe(68100);
   });
-  it("uses the E-Code rate and the currency factor", () => {
-    expect(buildQuote(1, 200, 1, 0).total).toBe(180200);
-    expect(buildQuote(0, 100, 0, 1).rate).toBe(1873);
+  it("uses V1’s E-Code rate without inventing unsupported currencies", () => {
+    expect(buildQuote(1, 200, 1, 0).total).toBe(144200);
+    expect(buildQuote(0, 100, 0, 1).rate).toBe(681);
   });
   it("keeps the quoted rate when only the card value changes", () => {
     expect(buildQuote(0, 125, 0, 0, 1587).total).toBe(198375);
   });
   it("a changed quote is 10 points per unit lower", () => {
     const revised = reviseQuote(buildQuote(0, 100, 0, 0));
-    expect(revised.rate).toBe(1577);
-    expect(revised.total).toBe(157700);
+    expect(revised.rate).toBe(671);
+    expect(revised.total).toBe(67100);
   });
   it("accepts custom values up to 5 digits and 2 decimals", () => {
     expect(isValidAmountText("12345.67")).toBe(true);
@@ -30,7 +30,7 @@ describe("sell flow quotes", () => {
 });
 
 describe("sell flow submission rules", () => {
-  const physical = buildQuote(0, 100, 0, 0);
+  const physical = buildQuote(1, 100, 0, 0);
   const ecode = buildQuote(0, 100, 1, 0);
   it("needs a code for every card", () => {
     expect(hasAllCodes(["A", " "])).toBe(false);

@@ -6,8 +6,9 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import {
   buildQuote, brandName, currencyName, formatPoints, isValidAmountText,
-  QUICK_VALUES, SELL_BRANDS, SELL_CURRENCIES, SELL_FORMATS, type SellQuote,
+  sellCardName, SELL_BRANDS, SELL_CURRENCIES, SELL_FORMATS, type SellQuote,
 } from "@/lib/sellFlow";
+import { cardValues, rateCurrencies, rateFormats } from "@/lib/customerRateCatalog";
 import { BottomSheet, CardArt, QuoteHero, SheetHead, TopBar } from "./SellParts";
 
 type Props = {
@@ -52,6 +53,7 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
           <p className="mb-2 text-sm font-medium text-muted-foreground">Card format</p>
           <div role="radiogroup" aria-label="Card format" className="grid h-12 grid-cols-2 rounded-xl bg-secondary">
             {SELL_FORMATS.map((name, j) => {
+              if (!rateFormats(brandName(quote), currencyName(quote)).includes(name)) return null;
               const Icon = j ? CodeXml : CreditCard;
               const active = j === quote.format;
               return (
@@ -77,7 +79,7 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
             <span className="text-sm text-muted-foreground">{currencyName(quote)}</span>
           </button>
           <div className="mt-3 grid grid-cols-4 gap-2">
-            {QUICK_VALUES.map((value) => (
+            {cardValues(brandName(quote), currencyName(quote), SELL_FORMATS[quote.format]).map((value) => (
               <button key={value} type="button" aria-pressed={value === quote.value}
                 onClick={() => onQuote(buildQuote(quote.brand, value, quote.format, quote.currency, quote.rate))}
                 className={cn("h-10 rounded-xl bg-secondary text-[15px] font-medium", value === quote.value && "bg-primary/15 font-bold text-primary ring-1 ring-inset ring-primary")}>
@@ -113,7 +115,7 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
           {SELL_BRANDS.map((name, j) => (
             <button key={name} type="button" onClick={() => pick(buildQuote(j, quote.value, quote.format, quote.currency))}
               className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left font-medium", j === quote.brand && "bg-primary/10 text-primary")}>
-              <CardArt brand={j} width={57} />{name}{j === quote.brand && <Check className="ml-auto h-5 w-5" />}
+              <CardArt brand={j} width={57} />{sellCardName(j)}{j === quote.brand && <Check className="ml-auto h-5 w-5" />}
             </button>
           ))}
         </BottomSheet>
@@ -121,7 +123,7 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
       {sheet === "currency" && (
         <BottomSheet label="Choose a currency" onClose={() => setSheet(null)}>
           <h2 className="mb-3 font-heading text-2xl font-bold tracking-tight">Choose a currency</h2>
-          {SELL_CURRENCIES.map((name, j) => (
+          {SELL_CURRENCIES.map((name, j) => rateCurrencies(brandName(quote)).includes(name) && (
             <button key={name} type="button" onClick={() => pick(buildQuote(quote.brand, quote.value, quote.format, j))}
               className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-left font-medium", j === quote.currency && "bg-primary/10 text-primary")}>
               {name}{j === quote.currency && <Check className="ml-auto h-5 w-5" />}

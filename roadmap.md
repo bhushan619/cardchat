@@ -111,3 +111,8 @@
 ## V2 Confirm Sale agent handoff
 - [x] Open the shared agent picker after sale confirmation, including changed quotes.
 - [x] Carry prepared details into the selected agent chat without creating an order; verify close/back, offline blocking and Home isolation.
+
+## V2 rate parity
+- [x] Match V1 rate details and catalog in V2 Home.
+- [x] Align calculator availability and agent quotes while preserving saved orders.
+- [x] Verify rate parity, selections, notes and V1 isolation.

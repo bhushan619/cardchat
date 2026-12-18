@@ -29,3 +29,5 @@
 - Scope the V2 look to the customer-v2 class that CustomerVersionTheme sets on the page root from the URL version, overriding only design tokens; this keeps V1 and admin untouched and covers dialogs rendered outside the page.
 - Keep New User Reward rules (tiers, period, statuses, claims, review) and its session-scoped store in src/lib/newUserReward, shared by the V2 floating icon, reward screen and the admin Rewards tab, so customer and admin always agree; withdrawal limits live in src/lib/withdrawalRules.
 - Keep V2 account, wallet, chats, agents and sign-in (/customer/auth-v2) screens as presentation in components/customer/account and components/customer/v2, fed by the V1 pages' state and src/lib rules, so both versions share one set of rules.
+
+- Source V2 Home and Calculator quotes from customerRateCatalog using V1 cardRates and VIP eligibility; keep legacy sale indexes stable and snapshot cardId on new quotes so saved receipts do not change identity.

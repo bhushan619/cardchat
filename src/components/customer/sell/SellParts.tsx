@@ -16,6 +16,7 @@ export function Points({ value, plus, className }: { value: number | string | nu
 
 /** Brand card artwork, cut from the shared 2×2 art sheet. */
 export function CardArt({ brand, width, className }: { brand: number; width: number; className?: string }) {
+  if (brand > 3) return <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-lg bg-primary/10 font-bold text-primary", className)} style={{ width, height: width * 2 / 3 }}>{brandName({ brand } as SellQuote).slice(0, 2)}</span>;
   const style: CSSProperties = {
     width,
     height: width * (2 / 3),
