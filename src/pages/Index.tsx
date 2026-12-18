@@ -21,7 +21,7 @@ export default function Index() {
             <Link to="/customer"><Smartphone className="w-5 h-5" /> Customer App V1</Link>
           </Button>
           <Button size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 gap-2 h-12 px-6" asChild>
-            <Link to="/customer/home-v2"><Smartphone className="w-5 h-5" /> Customer App V2</Link>
+            <Link to="/customer/auth-v2?step=splash"><Smartphone className="w-5 h-5" /> Customer App V2</Link>
           </Button>
           <Button size="lg" variant="outline" className="gap-2 h-12 px-6" asChild>
             <Link to="/admin/login"><Monitor className="w-5 h-5" /> Admin Panel</Link>
