@@ -129,3 +129,8 @@
 - [x] Admin page for card images with trend and estimate shade colours.
 - [x] One shared card image across V2 Home, Calculator, sale screens and orders.
 - [x] Verify admin edits reach V2 on desktop and phone.
+
+## Admin New User Reward parity
+- [x] Include approved New User Reward claims in overall reward totals, records and exports.
+- [x] Make per-customer tier progress and qualifying orders visible using the V2 statuses.
+- [x] Test the reward rules and verify the admin workflows on desktop and phone.

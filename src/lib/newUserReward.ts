@@ -83,6 +83,34 @@ export const creditedTotal = (p: Participant) =>
 export const rewardCost = (ps: Participant[]) => ps.reduce((s, p) => s + creditedTotal(p), 0);
 export const maxReward = (c: RewardConfig) => c.tiers.reduce((s, t) => s + t.reward, 0);
 
+export type RewardClaimRecord = {
+  id: string;
+  alias: string;
+  tierId: string;
+  requirement: string;
+  status: ClaimState;
+  amount: number;
+  at: number;
+};
+
+/** One shared claim feed for admin records, reviews and paid-reward reporting. */
+export function claimRecords(participants: Participant[], config: RewardConfig): RewardClaimRecord[] {
+  return participants
+    .flatMap((p) => Object.entries(p.claims).map(([tierId, claim]) => {
+      const tier = config.tiers.find((t) => t.id === tierId);
+      return {
+        id: `NU-${p.alias}-${tierId}`,
+        alias: p.alias,
+        tierId,
+        requirement: tier ? tierRequirement(tier) : tierId,
+        status: claim.status,
+        amount: claim.amount,
+        at: claim.at,
+      };
+    }))
+    .sort((a, b) => b.at - a.at);
+}
+
 export function progressPercent(total: number, c: RewardConfig): number {
   const top = Math.max(...c.tiers.map((t) => t.threshold), 0);
   return top <= 0 ? 0 : Math.min(100, (total / top) * 100);

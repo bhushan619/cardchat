@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  claimTier, creditedTotal, DAY_MS, DEFAULT_REWARD_CONFIG as C, formatCountdown, maxReward, reviewClaim, rewardCost,
+  claimRecords, claimTier, creditedTotal, DAY_MS, DEFAULT_REWARD_CONFIG as C, formatCountdown, maxReward, reviewClaim, rewardCost,
   showRewardIcon, successfulTotal, tierStatus, validateConfig, type Participant,
 } from "@/lib/newUserReward";
 import { MIN_WITHDRAWAL, withdrawalWithinLimits } from "@/lib/withdrawalRules";
@@ -69,6 +69,20 @@ describe("new user 7-day trading reward", () => {
     expect(successfulTotal(rejected, C)).toBe(60_000);
     expect(tierStatus(rejected, tier("t50k"), C, now)).toBe("ready");
     expect(rewardCost([rejected])).toBe(0);
+  });
+
+  it("provides one sorted claim feed without treating pending or rejected claims as paid", () => {
+    const p = user([60_000], { claims: {
+      first: { status: "claimed", amount: 1_000, at: now - 100 },
+      t50k: { status: "in_review", amount: 1_500, at: now },
+      t150k: { status: "rejected", amount: 2_000, at: now - 50 },
+    } });
+    expect(claimRecords([p], C).map((r) => [r.id, r.status])).toEqual([
+      ["NU-TEST01-t50k", "in_review"],
+      ["NU-TEST01-t150k", "rejected"],
+      ["NU-TEST01-first", "claimed"],
+    ]);
+    expect(claimRecords([p], C).filter((r) => r.status === "claimed").reduce((s, r) => s + r.amount, 0)).toBe(rewardCost([p]));
   });
 
   it("expires unqualified tiers after 7 days but keeps earned ones claimable", () => {

@@ -1,6 +1,6 @@
 import { formatDateTime, formatDateAndTime, parseDateTime } from "@/lib/dateTime";
 import { useState, useMemo } from "react";
-import { parse } from "date-fns";
+import { format } from "date-fns";
 import { formatDate } from "@/lib/utils";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { useAdminRole } from "@/contexts/AdminRoleContext";
@@ -32,13 +32,14 @@ import { getReferralBonus, setReferralBonus, type ReferralBonusSettings } from "
 import { toast } from "sonner";
 import PointsAmount from "@/components/admin/PointsAmount";
 import NewUserRewardAdmin from "@/components/admin/NewUserRewardAdmin";
+import { claimRecords, useRewardState } from "@/lib/newUserReward";
 
 
 
 type RewardRecord = {
   id: string;
   alias: string;
-  type: "ranking" | "referral";
+  type: "ranking" | "referral" | "new-user";
   amount: number;
   description: string;
   date: string;
@@ -86,6 +87,7 @@ const periodOptions = getPeriodOptions();
 export default function AdminRewards() {
   const { role } = useAdminRole();
   const isSuperAdmin = role === "super_admin";
+  const { config: newUserConfig, participants: newUserParticipants } = useRewardState();
 
   // Shared period
   const [selectedPeriod, setSelectedPeriod] = useState("2-h1");
@@ -93,7 +95,7 @@ export default function AdminRewards() {
 
   // Records tab
   const [search, setSearch] = useState("");
-  const [typeFilter, setTypeFilter] = useState<"all" | "ranking" | "referral">("all");
+  const [typeFilter, setTypeFilter] = useState<"all" | "ranking" | "referral" | "new-user">("all");
   const [dateFrom, setDateFrom] = useState<Date | undefined>();
   const [dateTo, setDateTo] = useState<Date | undefined>();
   const [allRecords, setAllRecords] = useState<RewardRecord[]>(rewardRecords);
@@ -131,7 +133,20 @@ export default function AdminRewards() {
   const pendingOrders = mockPendingOrders[selectedPeriod] || [];
   const isDistributed = distributedPeriods.has(selectedPeriod);
 
-  const filtered = allRecords.filter(r => {
+  const newUserRecords = useMemo<RewardRecord[]>(() => claimRecords(newUserParticipants, newUserConfig)
+    .filter((claim) => claim.status === "claimed")
+    .map((claim) => ({
+      id: claim.id,
+      alias: claim.alias,
+      type: "new-user",
+      amount: claim.amount,
+      description: `New user reward — ${claim.requirement}`,
+      date: format(claim.at, "dd/MM/yyyy"),
+      time: format(claim.at, "hh:mm a"),
+    })), [newUserParticipants, newUserConfig]);
+  const records = useMemo(() => [...newUserRecords, ...allRecords], [newUserRecords, allRecords]);
+
+  const filtered = records.filter(r => {
     const matchSearch = !search || r.alias.toLowerCase().includes(search.toLowerCase());
     const matchType = typeFilter === "all" || r.type === typeFilter;
     let matchDate = true;
@@ -152,9 +167,10 @@ export default function AdminRewards() {
     return list.slice(0, 20); // leaderboard shows top 20 only
   }, [rankSearch, rankedUsers]);
 
-  const totalRewards = allRecords.reduce((s, r) => s + r.amount, 0);
-  const totalRanking = allRecords.filter(r => r.type === "ranking").reduce((s, r) => s + r.amount, 0);
-  const totalReferral = allRecords.filter(r => r.type === "referral").reduce((s, r) => s + r.amount, 0);
+  const totalRewards = records.reduce((s, r) => s + r.amount, 0);
+  const totalRanking = records.filter(r => r.type === "ranking").reduce((s, r) => s + r.amount, 0);
+  const totalReferral = records.filter(r => r.type === "referral").reduce((s, r) => s + r.amount, 0);
+  const totalNewUser = newUserRecords.reduce((s, r) => s + r.amount, 0);
   const projectedPayout = rankedUsers.reduce((s, u) => s + u.reward, 0);
 
 
@@ -239,7 +255,7 @@ export default function AdminRewards() {
               <Trophy className="w-5 h-5 text-accent" /> Ranking &amp; Rewards
             </h1>
             <p className="text-sm text-muted-foreground">
-              Bi-weekly trading volume leaderboard and all rewards distributed to customers. Referral rewards are automatic; ranking rewards require manual distribution.
+              Bi-weekly trading volume leaderboard plus ranking, referral and New User rewards. Referral rewards are automatic; ranking rewards require manual distribution.
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
@@ -287,10 +303,14 @@ export default function AdminRewards() {
         </div>
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
           <div className="bg-card border rounded-xl p-4 text-center">
             <p className="text-2xl font-heading font-bold text-accent">Pts {totalRewards.toLocaleString()}</p>
             <p className="text-xs text-muted-foreground mt-1">Total Rewards Paid</p>
+          </div>
+          <div className="bg-card border rounded-xl p-4 text-center">
+            <p className="text-2xl font-heading font-bold text-primary">Pts {totalNewUser.toLocaleString()}</p>
+            <p className="text-xs text-muted-foreground mt-1">New User Rewards</p>
           </div>
           <div className="bg-card border rounded-xl p-4 text-center">
             <p className="text-2xl font-heading font-bold text-success">Pts {totalRanking.toLocaleString()}</p>
@@ -416,6 +436,7 @@ export default function AdminRewards() {
                   <SelectItem value="all">All Types</SelectItem>
                   <SelectItem value="ranking">Ranking</SelectItem>
                   <SelectItem value="referral">Referral</SelectItem>
+                  <SelectItem value="new-user">New User</SelectItem>
                 </SelectContent>
               </Select>
               <DateTimePicker value={dateFrom} onChange={setDateFrom} placeholder="From" />
@@ -459,9 +480,9 @@ export default function AdminRewards() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1.5">
-                          <ArrowDownLeft className={`w-3.5 h-3.5 ${r.type === "ranking" ? "text-success" : "text-warning"}`} />
-                          <span className={`text-xs font-medium capitalize ${r.type === "ranking" ? "text-success" : "text-warning"}`}>
-                            {r.type}
+                          <ArrowDownLeft className={`w-3.5 h-3.5 ${r.type === "ranking" ? "text-success" : r.type === "new-user" ? "text-primary" : "text-warning"}`} />
+                          <span className={`text-xs font-medium ${r.type === "ranking" ? "text-success" : r.type === "new-user" ? "text-primary" : "text-warning"}`}>
+                            {r.type === "new-user" ? "New user" : r.type === "ranking" ? "Ranking" : "Referral"}
                           </span>
                         </div>
                       </TableCell>
