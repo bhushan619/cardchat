@@ -30,6 +30,7 @@ import CustomerRewards from "./pages/customer/CustomerRewards";
 import CustomerRanking from "./pages/customer/CustomerRanking";
 import CustomerRankingV2 from "./pages/customer/CustomerRankingV2";
 import CustomerMeV2 from "./pages/customer/CustomerMeV2";
+import CustomerNotificationsV2 from "./pages/customer/CustomerNotificationsV2";
 import CustomerVersionTheme from "./components/customer/CustomerVersionTheme";
 
 // Admin Panel
@@ -106,6 +107,7 @@ const App = () => (
               <Route path="/customer/ranking" element={<CustomerRanking />} />
               <Route path="/customer/ranking-v2" element={<CustomerRankingV2 />} />
               <Route path="/customer/me-v2" element={<CustomerMeV2 />} />
+              <Route path="/customer/notifications-v2" element={<CustomerNotificationsV2 />} />
               <Route path="/customer/reward-v2" element={<CustomerRewardV2 />} />
 
               {/* Admin Login */}

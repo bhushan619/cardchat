@@ -19,4 +19,4 @@ export function profileError(profile: CustomerProfileV2): string | null {
   return null;
 }
 /** Preview only; never use this fixed code for live verification. */
-export function profileCodeValid(code: string): boolean { return code === "1234"; }
+export function profileCodeValid(code: string): boolean { return code === "123456"; }

@@ -104,4 +104,6 @@
 
 ## V2 notifications and profile editing
 - [x] Add the Home notification bell and verify inbox reads and announcements.
-- [x] Add name, email and WhatsApp editing with current-email code confirmation; verify session-saved profile and V1 isolation (prototype code 1234, no real email delivery).
+- [x] Add name, email and WhatsApp editing with current-email code confirmation; verify session-saved profile and V1 isolation (prototype only, no real email delivery).
+- [x] Use six separate digit boxes for profile confirmation and verify incomplete/wrong-code blocking.
+- [x] Move the V2 inbox to a dedicated notification page and verify reads, navigation and V1 isolation.
