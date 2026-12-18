@@ -84,6 +84,7 @@ export default function CustomerMeV2() {
             </p>
             <button type="button" onClick={() => openSection("wallet")} className={cn(primaryPill, "h-12 shrink-0")}>Withdraw</button>
           </div>
+          <p className="mt-2 text-sm text-muted-foreground">1 Point = 1 Naira</p>
           <button type="button" onClick={() => openSection("wallet")} className="mt-2 flex items-center gap-1 text-[15px] font-medium text-accent">
             View details <ChevronRight className="h-4 w-4" />
           </button>
