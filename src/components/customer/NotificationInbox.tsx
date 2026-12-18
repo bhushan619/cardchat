@@ -14,7 +14,7 @@ export default function NotificationInbox() {
   const [reads, setReads] = useState<string[]>(readNotificationIds);
   const [campaigns, setCampaigns] = useState<AppNotification[]>([]);
   const [image, setImage] = useState<string | null>(null);
-  const { navigate } = useCustomerNavigation();
+  const { navigate, version } = useCustomerNavigation();
   useEffect(() => {
     const refresh = () => {
       setReads(readNotificationIds());
@@ -37,12 +37,12 @@ export default function NotificationInbox() {
     else if (["h5", "browser"].includes(n.action) && /^https:\/\//.test(n.pathParam)) window.open(n.pathParam, "_blank", "noopener,noreferrer");
   };
   return <>
-    <Button variant="outline" size="icon" className="relative shrink-0" aria-label={`Notifications, ${unread} unread`} onClick={() => setOpen(true)}>
+    <Button variant="outline" size="icon" className={version === "v2" ? "relative h-10 w-10 shrink-0 rounded-full border-primary/20 bg-card text-primary" : "relative shrink-0"} aria-label={`Notifications, ${unread} unread`} onClick={() => setOpen(true)}>
       <Bell className="h-5 w-5" />
       {unread > 0 && <span className="absolute -right-1 -top-1 min-w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[10px] px-1">{unread > 99 ? "99+" : unread}</span>}
     </Button>
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="w-[calc(100%-2rem)] max-w-md max-h-[80dvh] flex flex-col p-0 gap-0 overflow-hidden">
+      <DialogContent className="w-[calc(100%_-_2rem)] max-w-md max-h-[80dvh] flex flex-col p-0 gap-0 overflow-hidden">
         <DialogHeader className="p-5 border-b text-left">
           <DialogTitle>Notifications</DialogTitle><DialogDescription>{unread} unread</DialogDescription>
           <Button size="sm" variant="ghost" className="self-start" disabled={!unread} onClick={() => campaigns.forEach(n => saveNotificationRead(n.id))}><CheckCheck className="h-4 w-4 mr-2" />Mark all read</Button>
@@ -61,6 +61,6 @@ export default function NotificationInbox() {
         </div>
       </DialogContent>
     </Dialog>
-    <Dialog open={!!image} onOpenChange={v => !v && setImage(null)}><DialogContent className="max-w-3xl w-[calc(100%-2rem)]"><DialogHeader><DialogTitle>Notification image</DialogTitle></DialogHeader>{image && <img src={image} alt="Campaign preview" className="w-full max-h-[70dvh] object-contain" />}</DialogContent></Dialog>
+    <Dialog open={!!image} onOpenChange={v => !v && setImage(null)}><DialogContent className="max-w-3xl w-[calc(100%_-_2rem)]"><DialogHeader><DialogTitle>Notification image</DialogTitle></DialogHeader>{image && <img src={image} alt="Campaign preview" className="w-full max-h-[70dvh] object-contain" />}</DialogContent></Dialog>
   </>;
 }

@@ -101,3 +101,7 @@
 - [x] V2 onboarding, sign-up, sign-in, password recovery and signed-out support chat from the Figma screens; 6-digit PIN kept (user answer).
 - [x] V2 wallet with filters and the withdraw flow (amount, PIN, receipt), chats list, agents list and agent profile; V1 unchanged.
 - [ ] Still on the old layout in V2 (waiting on the user's go-ahead): the open conversation screen, order list/detail, quick unlock, active devices, change password.
+
+## V2 notifications and profile editing
+- [x] Add the Home notification bell and verify inbox reads and announcements.
+- [x] Add name, email and WhatsApp editing with current-email code confirmation; verify session-saved profile and V1 isolation (prototype code 1234, no real email delivery).

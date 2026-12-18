@@ -13,17 +13,20 @@ import { walletBalance } from "@/data/mock";
 import { creditedTotal, ME_REWARD_ALIAS, useRewardState } from "@/lib/newUserReward";
 import { bestFinish, compactVolume, highestAward, ME_ALIAS, MY_HISTORY, tierLevel } from "@/lib/rankingV2";
 import { cn } from "@/lib/utils";
+import EditProfileV2 from "@/components/customer/account/EditProfileV2";
+import { loadProfileV2, saveProfileV2 } from "@/lib/customerProfileV2";
+import { maskEmail } from "@/lib/authV2";
 
 const CURRENT_ME = "/customer/me?shared=1&version=v2";
 const RANKING = "/customer/ranking-v2";
-const NAME = "John Doe";
-const EMAIL = "jo••••@gmail.com";
 
 
 /** New-version Me page beside the current one; its sections open the current Me page's screens. */
 export default function CustomerMeV2() {
   const { navigate, destination, version } = useCustomerNavigation();
   const [shown, setShown] = useState(true);
+  const [profile, setProfile] = useState(loadProfileV2);
+  const [editing, setEditing] = useState(false);
   const rewardMe = useRewardState().participants.find((p) => p.alias === ME_REWARD_ALIAS);
   const rewardCredit = rewardMe ? creditedTotal(rewardMe) : 0;
   const openSection = (section: string) => navigate(CURRENT_ME, { state: { openSection: section } });
@@ -54,19 +57,20 @@ export default function CustomerMeV2() {
 
         <header className="relative flex items-center gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent font-heading text-lg font-bold text-accent-foreground">
-            {NAME.split(" ").map((part) => part[0]).join("")}
+            {profile.name.split(" ").map((part) => part[0]).join("").slice(0, 2)}
           </span>
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-2 font-heading text-xl font-bold">
-              <span className="truncate">{NAME}</span>
-              <Link to={CURRENT_ME} aria-label="Edit profile" className="text-accent"><Pencil className="h-4 w-4" /></Link>
+              <span className="truncate">{profile.name}</span>
+              <button type="button" onClick={() => setEditing(true)} aria-label="Edit profile" className="text-accent"><Pencil className="h-4 w-4" /></button>
             </p>
             <p className="mt-0.5 flex items-center gap-2 text-[13px] text-muted-foreground">
               <span>ID {ME_ALIAS}</span>
               <button type="button" aria-label="Copy ID" onClick={copyId}><Copy className="h-3.5 w-3.5" /></button>
               <span className="text-border">|</span>
-              <span className="truncate">{EMAIL}</span>
+              <span className="truncate">{maskEmail(profile.email)}</span>
             </p>
+            {profile.whatsapp && <p className="mt-1 text-xs text-muted-foreground">WhatsApp · {profile.whatsapp}</p>}
           </div>
           <Link to={destination("/customer/chat")} aria-label="Contact support" className="rounded-full p-2 hover:bg-secondary"><Headset className="h-6 w-6" /></Link>
         </header>
@@ -158,6 +162,7 @@ export default function CustomerMeV2() {
           <LogOut className="h-4 w-4" /> Sign out
         </Link>
       </div>
+      {editing && <EditProfileV2 profile={profile} onClose={() => setEditing(false)} onSave={next => { saveProfileV2(next); setProfile(next); setEditing(false); toast.success("Profile updated"); }} />}
     </CustomerLayout>
   );
 }
