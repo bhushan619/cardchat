@@ -34,7 +34,6 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
     <>
       <TopBar title="Rate Calculator" onBack={onBack} onOrders={onOrders} marked={busy} />
       <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
-        <QuoteHero quote={quote} />
         <div className="mt-5 grid grid-cols-[1.08fr_1fr] gap-3">
           <div>
             <p className="mb-2 text-sm font-medium text-muted-foreground">Gift card</p>
@@ -95,6 +94,9 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
           <span>Prototype: make the rate change on the next self-service sale</span>
           <Switch checked={simulateChange} onCheckedChange={onSimulateChange} aria-label="Simulate a rate change" />
         </label>
+        <div className="mt-5">
+          <QuoteHero quote={quote} />
+        </div>
       </div>
       {quote.value > 0 && (
         <div className="shrink-0 space-y-2.5 border-t bg-background px-5 pb-6 pt-3">
