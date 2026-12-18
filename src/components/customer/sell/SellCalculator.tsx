@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ArrowRight, Check, ChevronDown, CodeXml, CreditCard, Globe, Info, MessageCircleMore } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import {
   buildQuote, brandName, currencyName, isValidAmountText,
@@ -19,11 +18,11 @@ type Props = {
   onAgent: () => void;
   onSell: () => void;
   busy: boolean;
-  simulateChange: boolean;
-  onSimulateChange: (on: boolean) => void;
 };
 
-export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAgent, onSell, busy, simulateChange, onSimulateChange }: Props) {
+const AMOUNT_PRESETS = [25, 50, 100, 300, 500, 1000];
+
+export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAgent, onSell, busy }: Props) {
   const [sheet, setSheet] = useState<"brand" | "currency" | null>(null);
   const [amountText, setAmountText] = useState(() => quote.value ? String(quote.value) : "");
   const field = "flex h-[3.25rem] w-full items-center gap-2.5 rounded-xl border bg-secondary px-3 font-bold";
@@ -81,15 +80,24 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
               className="h-14 rounded-xl pr-16 font-heading text-2xl font-bold" />
             <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">{currencyName(quote)}</span>
           </div>
+          <div className="mt-3 grid grid-cols-3 gap-2" aria-label="Amount shortcuts">
+            {AMOUNT_PRESETS.map((amount) => (
+              <button key={amount} type="button" aria-pressed={Number(amountText) === amount}
+                onClick={() => {
+                  setAmountText(String(amount));
+                  onQuote(buildQuote(quote.brand, amount, quote.format, quote.currency, quote.rate));
+                }}
+                className={cn("h-10 rounded-xl border bg-secondary text-sm font-semibold transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary",
+                  Number(amountText) === amount && "border-primary bg-primary/10 text-primary")}>
+                {amount.toLocaleString()}
+              </button>
+            ))}
+          </div>
         </div>
         <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
           <Info className="h-4 w-4 shrink-0" />
           {quote.value ? "You’ll confirm the final rate before selling." : "Enter a card value to get a quote."}
         </p>
-        <label className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-dashed px-3 py-2.5 text-xs text-muted-foreground">
-          <span>Prototype: make the rate change on the next self-service sale</span>
-          <Switch checked={simulateChange} onCheckedChange={onSimulateChange} aria-label="Simulate a rate change" />
-        </label>
         <div className="mt-5">
           <QuoteHero quote={quote} />
         </div>

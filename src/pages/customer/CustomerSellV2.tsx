@@ -93,7 +93,6 @@ export default function CustomerSellV2() {
               quote={quote} onQuote={setQuote} busy={busy}
               onBack={() => navigate("/customer")} onOrders={openOrders}
               onAgent={() => push({ page: "chat" })} onSell={() => push({ page: "order" })}
-              simulateChange={simulateChange} onSimulateChange={setSimulateChange}
             />
           )}
           {screen.page === "order" && (
