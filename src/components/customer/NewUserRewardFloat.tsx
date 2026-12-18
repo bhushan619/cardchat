@@ -9,7 +9,7 @@ const HIDDEN_ON = ["/customer/auth", "/customer/support-chat", REWARD_PAGE];
 
 /** Floating New User Reward icon, shown on every signed-in V2 customer screen. */
 export default function NewUserRewardFloat() {
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const { config, participants } = useRewardState();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -26,7 +26,7 @@ export default function NewUserRewardFloat() {
 
   return (
     <Link
-      to={`${REWARD_PAGE}?tab=new-user`}
+      to={`${REWARD_PAGE}?${new URLSearchParams({ tab: "new-user", returnTo: `${pathname}${search}${hash}` })}`}
       aria-label={ready ? `New User Reward, ${ready} ready to claim` : "New User Reward"}
       className="fixed bottom-24 right-[max(0.75rem,calc(50%-14rem+0.75rem))] z-40 flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white shadow-lg ring-4 ring-accent/25 transition-transform hover:scale-105"
     >

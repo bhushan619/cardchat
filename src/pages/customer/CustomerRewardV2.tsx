@@ -7,6 +7,7 @@ import { primaryPill, ScreenHeader, Segmented } from "@/components/customer/rank
 import { Input } from "@/components/ui/input";
 import { LIMIT_REACHED_CODES, rewardHistory } from "@/data/customerRewardsMock";
 import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
+import { customerRewardReturnTo } from "@/lib/customerNavigation";
 import { formatDateTime } from "@/lib/dateTime";
 import { getReferralBonus } from "@/lib/referralBonus";
 import { cn, maskAlias } from "@/lib/utils";
@@ -34,6 +35,7 @@ const STATUS_STYLE: Record<TierStatus, string> = {
 export default function CustomerRewardV2() {
   const { destination } = useCustomerNavigation();
   const [params] = useSearchParams();
+  const returnTo = customerRewardReturnTo(params.get("returnTo"), destination("/customer"));
   const { config, participants } = useRewardState();
   const [now, setNow] = useState(() => Date.now());
   const [showInfo, setShowInfo] = useState(false);
@@ -63,7 +65,7 @@ export default function CustomerRewardV2() {
     <div className="v2-main-shade relative mx-auto flex h-[100dvh] max-w-md flex-col border-x bg-background">
       <ScreenHeader
         title="Rewards"
-        backTo={destination("/customer")}
+        backTo={returnTo}
         right={
           <button type="button" onClick={() => setShowInfo(true)} className="flex items-center gap-1.5 px-2 py-2 text-[15px] font-medium text-accent">
             <Info className="h-[18px] w-[18px]" /> How it works
@@ -86,7 +88,11 @@ export default function CustomerRewardV2() {
         </section>
 
         <div className="mt-5">
-          <Segmented label="Rewards sections" options={tabs.map((t) => ({ to: `${PAGE}?tab=${t.id}`, text: t.text, active: tab === t.id }))} />
+          <Segmented label="Rewards sections" options={tabs.map((t) => {
+            const next = new URLSearchParams(params);
+            next.set("tab", t.id);
+            return { to: `${PAGE}?${next}`, text: t.text, active: tab === t.id };
+          })} />
         </div>
 
         <div className="mt-5 space-y-4 px-5">

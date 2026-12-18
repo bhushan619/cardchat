@@ -1,5 +1,13 @@
 export type CustomerVersion = "v1" | "v2";
 
+/** Only allow an internal customer page as the reward icon's return destination. */
+export function customerRewardReturnTo(value: string | null, fallback: string): string {
+  if (!value?.startsWith("/customer/") || /[\\\r\n]/.test(value)) return fallback;
+  const url = new URL(value, "https://cardchat.local");
+  if (url.pathname === "/customer/reward-v2") return fallback;
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
 export function customerVersion(pathname: string, search = ""): CustomerVersion {
   return pathname.startsWith("/customer/") && (/-v2$/.test(pathname) || new URLSearchParams(search).get("version") === "v2") ? "v2" : "v1";
 }

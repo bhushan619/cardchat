@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { customerDestination, customerVersion } from "@/lib/customerNavigation";
+import { customerDestination, customerRewardReturnTo, customerVersion } from "@/lib/customerNavigation";
 
 describe("customer version navigation", () => {
+  it("returns from the reward icon to the originating page with its filters and anchor", () => {
+    const origin = "/customer/contacts?version=v2&status=busy#agents";
+    expect(customerRewardReturnTo(origin, "/customer/home-v2")).toBe(origin);
+  });
+  it("uses Home for a direct reward visit or an unsafe return destination", () => {
+    for (const value of [null, "https://example.com", "//example.com", "/admin", "/customer/reward-v2", "/customer/\\example.com"]) {
+      expect(customerRewardReturnTo(value, "/customer/home-v2")).toBe("/customer/home-v2");
+    }
+  });
   it("keeps V1 destinations unchanged", () => {
     for (const to of ["/customer", "/customer/me", "/customer/ranking", "/customer/contacts"]) {
       expect(customerDestination(to, "v1")).toBe(to);
