@@ -1,8 +1,8 @@
 import { formatDateTime } from "@/lib/dateTime";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import RateAgentChat from "@/components/customer/home/RateAgentChat";
 import { customerVersion } from "@/lib/customerNavigation";
-import { useLocation } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import CustomerLayout from "@/components/customer/CustomerLayout";
 import CustomerChatView from "@/pages/customer/CustomerChatView";
 import { MessageCircle, Search } from "lucide-react";
@@ -20,7 +20,27 @@ export default function CustomerChat() {
   const location = useLocation();
   const { navigate } = useCustomerNavigation();
   const agentChatId = (location.state as any)?.chatId ?? null;
-  const [selectedChat, setSelectedChat] = useState<string | null>(agentChatId);
+  const [params, setParams] = useSearchParams();
+  const v2 = customerVersion(location.pathname, location.search) === "v2";
+  const [legacyChat, setLegacyChat] = useState<string | null>(agentChatId);
+  const selectedChat = v2 ? params.get("conversation") ?? agentChatId : legacyChat;
+  const setSelectedChat = (id: string | null) => {
+    if (!v2) { setLegacyChat(id); return; }
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (id) next.set("conversation", id); else next.delete("conversation");
+      return next;
+    });
+  };
+  useEffect(() => {
+    if (v2 && agentChatId && !params.has("conversation")) {
+      setParams((previous) => {
+        const next = new URLSearchParams(previous);
+        next.set("conversation", String(agentChatId));
+        return next;
+      }, { replace: true });
+    }
+  }, [v2, agentChatId, params, setParams]);
 
   const rateState = location.state as any;
   if (customerVersion(location.pathname, location.search) === "v2" && rateState?.v2Rate && rateState?.v2Agent) {
@@ -28,7 +48,10 @@ export default function CustomerChat() {
   }
 
   if (selectedChat) {
-    return <CustomerChatView onBack={() => setSelectedChat(null)} />;
+    return <CustomerChatView onBack={() => {
+      if (v2 && agentChatId) navigate("/customer/chat", { replace: true, state: null });
+      else setSelectedChat(null);
+    }} />;
   }
 
   if (customerVersion(location.pathname, location.search) === "v2") {

@@ -55,12 +55,12 @@ export function LeaderCard({ width, className }: { width: number; className?: st
   );
 }
 
-export function ScreenHeader({ title, subtitle, backTo, right }: {
-  title: string; subtitle?: string; backTo: string; right?: ReactNode;
+export function ScreenHeader({ title, subtitle, backTo, backState, right }: {
+  title: string; subtitle?: string; backTo: string; backState?: unknown; right?: ReactNode;
 }) {
   return (
     <header className="relative flex shrink-0 items-center gap-2 px-3 pb-3 pt-4">
-      <Link to={backTo} aria-label="Back" className="rounded-full p-2 hover:bg-secondary">
+      <Link to={backTo} state={backState} aria-label="Back" className="rounded-full p-2 hover:bg-secondary">
         <ChevronLeft className="h-6 w-6" />
       </Link>
       <div className="min-w-0 flex-1">
@@ -72,12 +72,12 @@ export function ScreenHeader({ title, subtitle, backTo, right }: {
   );
 }
 
-export function Segmented({ label, options }: { label: string; options: { to: string; text: string; active: boolean }[] }) {
+export function Segmented({ label, options }: { label: string; options: { to: string; text: string; active: boolean; state?: unknown }[] }) {
   return (
     <div role="tablist" aria-label={label} className="mx-5 flex shrink-0 rounded-2xl bg-secondary p-1">
       {options.map((o) => (
         <Link
-          key={o.text} to={o.to} replace role="tab" aria-selected={o.active}
+          key={o.text} to={o.to} state={o.state} replace role="tab" aria-selected={o.active}
           className={cn(
             "flex-1 rounded-xl py-2.5 text-center text-[15px] font-medium transition-colors",
             o.active ? "bg-card font-semibold text-accent shadow-sm" : "text-muted-foreground hover:text-foreground",

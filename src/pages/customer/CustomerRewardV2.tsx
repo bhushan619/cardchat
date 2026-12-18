@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { ArrowDownLeft, Award, CheckCircle, Copy, Gift, Info, MessageSquare, Timer, Trophy, UserRoundPlus, Users, X, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { BottomSheet, Points } from "@/components/customer/sell/SellParts";
@@ -35,6 +35,7 @@ const STATUS_STYLE: Record<TierStatus, string> = {
 export default function CustomerRewardV2() {
   const { destination } = useCustomerNavigation();
   const [params] = useSearchParams();
+  const { state } = useLocation();
   const returnTo = customerRewardReturnTo(params.get("returnTo"), destination("/customer"));
   const { config, participants } = useRewardState();
   const [now, setNow] = useState(() => Date.now());
@@ -66,6 +67,7 @@ export default function CustomerRewardV2() {
       <ScreenHeader
         title="Rewards"
         backTo={returnTo}
+        backState={state?.rewardReturnState}
         right={
           <button type="button" onClick={() => setShowInfo(true)} className="flex items-center gap-1.5 px-2 py-2 text-[15px] font-medium text-accent">
             <Info className="h-[18px] w-[18px]" /> How it works
@@ -91,7 +93,7 @@ export default function CustomerRewardV2() {
           <Segmented label="Rewards sections" options={tabs.map((t) => {
             const next = new URLSearchParams(params);
             next.set("tab", t.id);
-            return { to: `${PAGE}?${next}`, text: t.text, active: tab === t.id };
+            return { to: `${PAGE}?${next}`, state, text: t.text, active: tab === t.id };
           })} />
         </div>
 
