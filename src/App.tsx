@@ -107,6 +107,7 @@ const App = () => (
               <Route path="/customer/ranking" element={<CustomerRanking />} />
               <Route path="/customer/ranking-v2" element={<CustomerRankingV2 />} />
               <Route path="/customer/me-v2" element={<CustomerMeV2 />} />
+              <Route path="/customer/notifications" element={<CustomerNotificationsV2 />} />
               <Route path="/customer/notifications-v2" element={<CustomerNotificationsV2 />} />
               <Route path="/customer/reward-v2" element={<CustomerRewardV2 />} />
 
