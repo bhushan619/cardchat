@@ -76,7 +76,7 @@ export default function CustomerLayout({ children }: { children: ReactNode }) {
         <span>Customer App {version.toUpperCase()}</span>
         <Link to="/" className="font-medium text-accent">Switch version</Link>
       </div>
-      <div className={`flex-1 overflow-y-auto ${version === "v2" ? "v2-main-shade" : ""}`}>{children}</div>
+      <div className={`flex-1 overflow-y-auto ${version === "v2" && location.pathname !== "/customer/home-v2" && location.pathname !== "/customer" ? "v2-main-shade" : ""}`}>{children}</div>
 
       <nav aria-label="Customer navigation" data-v2-tour="navigation" className={version === "v2" ? "relative z-20 mx-5 mb-6 mt-3 flex h-16 shrink-0 items-center justify-between rounded-full border bg-card p-2 shadow-lg" : "relative z-50 flex items-center justify-around border-t bg-card py-2 px-2 shrink-0"}>
         {tabs.map(tab => (
