@@ -178,9 +178,10 @@ export default function CustomerRewardV2() {
   );
 }
 
-export function NewUserPanel({ me, config, now }: { me: Participant; config: RewardConfig; now: number }) {
+export function NewUserPanel({ me, config, now, onClose }: { me: Participant; config: RewardConfig; now: number; onClose?: () => void }) {
   const total = successfulTotal(me, config);
   const end = activityEnd(me, config);
+  const expired = now >= end;
   const progress = welcomeRewardProgress(total, config);
   const tiers = config.tiers.map(tier => ({ tier, status: tierStatus(me, tier, config, now) }));
   const ready = tiers.find(t => t.status === "ready");
@@ -196,10 +197,10 @@ export function NewUserPanel({ me, config, now }: { me: Participant; config: Rew
   return (
     <section className="v2-welcome-bonus space-y-5" aria-label="7-Day Welcome Bonus">
       <header className="flex items-center gap-3">
-        <span role="img" aria-label="Welcome gift" className="text-[52px] leading-none">🎁</span>
+        <span role="img" aria-label="Welcome gift" className={cn("text-[52px] leading-none", expired && onClose && "grayscale opacity-60")}>🎁</span>
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-accent">{config.windowDays}-Day Welcome Bonus</h2>
-          <p className="mt-1 text-[23px] font-bold tracking-tight">Earn up to <Points value={maxReward(config)} className="text-accent" /></p>
+          <p className="mt-1 text-[23px] font-bold tracking-tight">{expired && onClose ? "Bonus expired" : <>Earn up to <Points value={maxReward(config)} className="text-accent" /></>}</p>
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-xs text-warning"><Clock3 className="h-3.5 w-3.5" />{now >= end ? "Activity ended" : `Ends in ${formatCountdown(end - now)}`}</p>
         </div>
       </header>
@@ -230,8 +231,8 @@ export function NewUserPanel({ me, config, now }: { me: Participant; config: Rew
           })}
         </ul>
       </section>
-      <p className="text-center text-xs text-muted-foreground">Claim each tier once within your {config.windowDays} days.</p>
-      {ready ? <button type="button" onClick={claim} className={cn(primaryPill, "h-14 w-full")} aria-label={`Claim ${ready.tier.reward.toLocaleString("en-US")}`}>Claim {ready.tier.reward.toLocaleString("en-US")}</button> : <Link to="/customer/sell-v2" className={cn(primaryPill, "flex h-14 w-full items-center justify-center")}>Trade now</Link>}
+      <p className="text-center text-xs text-muted-foreground">{expired && onClose ? "Your reward period has ended. Unclaimed rewards have expired." : `Claim each tier once within your ${config.windowDays} days.`}</p>
+      {ready ? <button type="button" onClick={claim} className={cn(primaryPill, "h-14 w-full")} aria-label={`Claim ${ready.tier.reward.toLocaleString("en-US")}`}>Claim {ready.tier.reward.toLocaleString("en-US")}</button> : expired && onClose ? <button type="button" onClick={onClose} className="h-14 w-full rounded-full border font-semibold">Close bonus</button> : <Link to="/customer/sell-v2" className={cn(primaryPill, "flex h-14 w-full items-center justify-center")}>Trade now</Link>}
     </section>
   );
 }
