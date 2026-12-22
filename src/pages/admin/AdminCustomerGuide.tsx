@@ -1,5 +1,7 @@
 import AdminLayout from "@/components/admin/AdminLayout";
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { customerGuideV2 } from "@/data/customerGuideV2";
 import { ChevronDown, ChevronRight, Home, MessageCircle, Users, User, Gift, BookOpen, CheckCircle2, ShieldCheck, Bell, Banknote } from "lucide-react";
 
 interface GuideStep {
@@ -15,7 +17,7 @@ interface GuideSection {
   steps: GuideStep[];
 }
 
-const guides: GuideSection[] = [
+const guidesV1: GuideSection[] = [
   {
     id: "getting-started",
     title: "Getting Started",
@@ -38,7 +40,7 @@ const guides: GuideSection[] = [
     steps: [
       { text: "The Home tab features a clean, iOS-inspired modular grid with four core actions: Sell Cards, Live Rates, Chat, and Guide." },
       { text: "A search bar allows filtering cards by name (e.g., 'iTunes', 'Amazon')." },
-      { text: "A search bar allows filtering cards by name (e.g., 'iTunes', 'Amazon')." },
+      { text: "The bell on Home opens the customer's Notifications page, with a badge for unread items." },
       { text: "Live Rates section below the grid displays current buy rates with card type, format, currency, and points per $1." },
       { text: "A 'Ready to trade?' CTA at the bottom directs customers to start chatting with an agent.", tip: "If a customer can't find a card, remind them to use the search bar — it filters in real-time." },
     ],
@@ -155,12 +157,16 @@ const guides: GuideSection[] = [
       { text: "The customer app uses a dark luxury theme by default — reducing device power consumption and providing a premium feel." },
       { text: "All interactive elements provide immediate visual feedback with a subtle scale-down animation on tap." },
       { text: "The minimalist iOS-inspired layout reduces visual clutter and highlights core trading functions." },
-      { text: "Navigation uses a 5-tab bottom bar: Home, Chat, Contacts, Me, and Guide.", tip: "The dark theme is designed for comfort during extended use — especially for night trading." },
+      { text: "Navigation uses a 4-tab bottom bar: Home, Chat, Contacts, and Me. The guide opens from Home and the Me tab.", tip: "The dark theme is designed for comfort during extended use — especially for night trading." },
     ],
   },
 ];
 
 export default function AdminCustomerGuide() {
+  const [params, setParams] = useSearchParams();
+  const app = params.get("app") === "v1" ? "v1" : "v2";
+  const guides: GuideSection[] = app === "v2" ? customerGuideV2 : guidesV1;
+  const chooseApp = (value: string) => setParams(prev => { const next = new URLSearchParams(prev); next.set("app", value); return next; });
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(["getting-started"]));
 
   const toggleSection = (id: string) => {
@@ -192,6 +198,20 @@ export default function AdminCustomerGuide() {
             <span className="text-xs text-muted-foreground">|</span>
             <button onClick={collapseAll} className="text-xs text-accent hover:underline">Collapse All</button>
           </div>
+        </div>
+
+        <div role="group" aria-label="App version" className="mb-4 inline-flex rounded-lg border bg-card p-1">
+          {[{ id: "v2", label: "New app (V2)" }, { id: "v1", label: "Current app (V1)" }].map(o => (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={app === o.id}
+              onClick={() => chooseApp(o.id)}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${app === o.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              {o.label}
+            </button>
+          ))}
         </div>
 
         {/* Quick nav */}

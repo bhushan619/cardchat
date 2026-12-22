@@ -14,8 +14,8 @@ export interface GuideTopic {
 const START = "getting-started";
 const GROUPS = [
   { label: "Basics", ids: ["beginner-guide", "home", "profile"] },
-  { label: "Trading", ids: ["sell-card", "chat", "contacts", "agent-profile", "rates"] },
-  { label: "Money & rewards", ids: ["payments", "wallet", "rewards", "ranking"] },
+  { label: "Trading", ids: ["sell-card", "rates", "chat", "contacts", "agent-profile", "orders"] },
+  { label: "Money & rewards", ids: ["wallet", "payments", "welcome-bonus", "rewards", "ranking"] },
   { label: "Account & safety", ids: ["security", "settings", "safety", "notifications"] },
 ];
 

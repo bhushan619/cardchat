@@ -2,6 +2,7 @@ import CustomerLayout from "@/components/customer/CustomerLayout";
 import { useState } from "react";
 import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 import GuideV2 from "@/components/customer/account/GuideV2";
+import { customerGuideV2 } from "@/data/customerGuideV2";
 import { ChevronDown, ChevronRight, Home, MessageCircle, Users, User, CreditCard, Gift, BookOpen, CheckCircle2, ShieldCheck, Bell, Banknote, Settings } from "lucide-react";
 
 interface GuideStep {
@@ -245,6 +246,7 @@ const guides: GuideSection[] = [
     icon: Bell,
     description: "Get notified about trades, rates, and promotions.",
     steps: [
+      { text: "Tap the bell on the Home screen to open your Notifications page. A badge shows how many are unread; tap Back to return." },
       { text: "Enable push notifications to receive real-time updates about your trades." },
       { text: "You'll be notified when: your cards are verified, payment is sent, or an agent replies." },
       { text: "Check the Home screen for the latest rate changes and 'Ready to trade?' shortcut." },
@@ -273,7 +275,7 @@ export default function CustomerGuide() {
   if (v2) {
     return (
       <CustomerLayout>
-        <GuideV2 guides={guides} backTo={destination("/customer/me")} supportTo={destination("/customer/support-chat")} />
+        <GuideV2 guides={customerGuideV2} backTo={destination("/customer/me")} supportTo={destination("/customer/support-chat")} />
       </CustomerLayout>
     );
   }
