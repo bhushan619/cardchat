@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ImagePlus, Lock, Plus, RotateCcw, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImagePlus, Lock, Plus, RotateCcw, Save, Search } from "lucide-react";
 import { toast } from "sonner";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { useAdminRole } from "@/contexts/AdminRoleContext";
@@ -11,6 +11,8 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatDateTime } from "@/lib/dateTime";
+import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
+import { rateCards, rateCurrencies, rateFormats } from "@/lib/customerRateCatalog";
 import {
   estimateShadeVars, getCardRateImages, isFallback, isHexColor, saveCardRateImages, trendShadeVars, validateCardRateImage,
   type CardRateImage,
@@ -51,11 +53,16 @@ function ShadeField({ id, label, hint, value, onChange }: { id: string; label: s
   );
 }
 
-const Swatch = ({ color, label }: { color: string; label: string }) => (
-  <span className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
-    <span className="h-5 w-5 rounded-md border border-border" style={{ background: color }} aria-label={`${label} ${color}`} />{color}
-  </span>
-);
+const MOBILE_SETTINGS_KEY = "cardchat_card_rates_mobile_settings";
+const emptyMobileSettings = { card: "", currency: "", format: "", graph: true };
+function readMobileSettings(): typeof emptyMobileSettings {
+  try {
+    const saved = JSON.parse(readLocalValue(MOBILE_SETTINGS_KEY) ?? "null");
+    if (saved && rateCards.includes(saved.card) && rateCurrencies(saved.card).includes(saved.currency)
+      && rateFormats(saved.card, saved.currency).includes(saved.format) && typeof saved.graph === "boolean") return saved;
+  } catch { /* Invalid settings start with unselected controls. */ }
+  return emptyMobileSettings;
+}
 
 export default function AdminCardRateImages() {
   const { role } = useAdminRole();
@@ -67,6 +74,8 @@ export default function AdminCardRateImages() {
   const [editing, setEditing] = useState<CardRateImage | "new" | null>(null);
   const [draft, setDraft] = useState<Draft>(blank);
   const [deleting, setDeleting] = useState<CardRateImage | null>(null);
+  const [mobile, setMobile] = useState(readMobileSettings);
+  const pageSize = [10, 20, 50].includes(Number(params.get("size"))) ? Number(params.get("size")) : 10;
   const fileRef = useRef<HTMLInputElement>(null);
 
   if (role !== "super_admin" && role !== "team_lead") {
@@ -86,13 +95,20 @@ export default function AdminCardRateImages() {
     r.cardType.toLowerCase().includes(applied.name.trim().toLowerCase())
     && (applied.status === "all" || (applied.status === "active") === r.active));
 
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  const requestedPage = Number(params.get("page"));
+  const page = Math.min(pageCount, Math.max(1, Number.isInteger(requestedPage) ? requestedPage : 1));
+  const visibleRows = rows.slice((page - 1) * pageSize, page * pageSize);
+  const changePage = (value: number) => setParams(prev => { const next = new URLSearchParams(prev); next.set("page", String(value)); return next; });
+
   const search = () => setParams(prev => {
     const next = new URLSearchParams(prev);
+    next.delete("page");
     nameInput.trim() ? next.set("name", nameInput.trim()) : next.delete("name");
     statusInput === "all" ? next.delete("status") : next.set("status", statusInput);
     return next;
   });
-  const reset = () => { setNameInput(""); setStatusInput("all"); setParams(prev => { const next = new URLSearchParams(prev); next.delete("name"); next.delete("status"); return next; }); };
+  const reset = () => { setNameInput(""); setStatusInput("all"); setParams(prev => { const next = new URLSearchParams(prev); next.delete("name"); next.delete("status"); next.delete("page"); return next; }); };
 
   const open = (record: CardRateImage | "new") => {
     setEditing(record);
@@ -125,23 +141,57 @@ export default function AdminCardRateImages() {
 
   return (
     <AdminLayout>
-      <div className="space-y-4 p-6">
+      <div className="space-y-3 p-4 sm:p-5">
         <div>
-          <h1 className="font-heading text-xl font-bold">Card Rates Images</h1>
-          <p className="text-sm text-muted-foreground">
-            Images and section shades shown for each card in the customer app. The <code className="font-mono">default</code> image is used when no card type has its own image.
+          <h1 className="font-heading text-lg font-bold">Card Rates Images</h1>
+          <p className="text-xs text-muted-foreground">
+            Images shown on the app's card rates list. The <code className="font-mono">default</code> image is used when no card type has its own image.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4">
+        <section aria-labelledby="mobile-settings-heading" className="rounded-xl border border-border bg-card p-3">
+          <h2 id="mobile-settings-heading" className="text-sm font-semibold">Card Rates Mobile Settings</h2>
+          <p className="mb-3 text-xs text-muted-foreground">What the app's Home card rates open on, and whether the rates graph is shown.</p>
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="w-full space-y-1 sm:w-52">
+              <Label htmlFor="mobile-gift-card" className="text-xs text-muted-foreground">Gift card</Label>
+              <Select value={mobile.card} onValueChange={card => setMobile(m => ({ ...m, card, currency: "", format: "" }))}>
+                <SelectTrigger id="mobile-gift-card" className="h-8 text-xs"><SelectValue placeholder="Select gift card" /></SelectTrigger>
+                <SelectContent>{rateCards.map(card => <SelectItem key={card} value={card}>{card}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="w-32 space-y-1">
+              <Label htmlFor="mobile-currency" className="text-xs text-muted-foreground">Currency</Label>
+              <Select value={mobile.currency} disabled={!mobile.card} onValueChange={currency => setMobile(m => ({ ...m, currency, format: "" }))}>
+                <SelectTrigger id="mobile-currency" className="h-8 text-xs"><SelectValue placeholder="Select" /></SelectTrigger>
+                <SelectContent>{rateCurrencies(mobile.card).map(currency => <SelectItem key={currency} value={currency}>{currency}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="w-32 space-y-1">
+              <Label htmlFor="mobile-card-type" className="text-xs text-muted-foreground">Card type</Label>
+              <Select value={mobile.format} disabled={!mobile.currency} onValueChange={format => setMobile(m => ({ ...m, format }))}>
+                <SelectTrigger id="mobile-card-type" className="h-8 text-xs"><SelectValue placeholder="Select" /></SelectTrigger>
+                <SelectContent>{rateFormats(mobile.card, mobile.currency).map(format => <SelectItem key={format} value={format}>{format}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="mobile-rates-graph" className="text-xs text-muted-foreground">Card Rates graph</Label>
+              <div className="flex h-8 items-center gap-2 pr-2"><Switch id="mobile-rates-graph" checked={mobile.graph} onCheckedChange={graph => setMobile(m => ({ ...m, graph }))} /><span className="text-xs text-muted-foreground">{mobile.graph ? "On" : "Off"}</span></div>
+            </div>
+            <Button className="h-8 gap-2 text-xs" disabled={!mobile.card || !mobile.currency || !mobile.format} onClick={() => { writeLocalValue(MOBILE_SETTINGS_KEY, JSON.stringify(mobile)); toast.success("Mobile settings saved in this browser"); }}><Save className="h-3.5 w-3.5" />Save</Button>
+          </div>
+          <p className="mt-2 text-[11px] text-muted-foreground">Admin preview settings only; customer Home is unchanged.</p>
+        </section>
+
+        <div className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-card p-3">
           <div className="space-y-1.5">
             <Label htmlFor="card-image-name" className="text-xs text-muted-foreground">Card Type Name</Label>
-            <Input id="card-image-name" value={nameInput} onChange={e => setNameInput(e.target.value)} onKeyDown={e => e.key === "Enter" && search()} placeholder="Search card type name" className="w-60" />
+            <Input id="card-image-name" value={nameInput} onChange={e => setNameInput(e.target.value)} onKeyDown={e => e.key === "Enter" && search()} placeholder="Search card type name" className="h-8 w-52 text-xs" />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="card-image-status" className="text-xs text-muted-foreground">Status</Label>
             <Select value={statusInput} onValueChange={setStatusInput}>
-              <SelectTrigger id="card-image-status" className="w-36"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="card-image-status" className="h-8 w-32 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All</SelectItem>
                 <SelectItem value="active">Active</SelectItem>
@@ -149,44 +199,54 @@ export default function AdminCardRateImages() {
               </SelectContent>
             </Select>
           </div>
-          <Button onClick={search} className="gap-2"><Search className="h-4 w-4" /> Search</Button>
-          <Button variant="outline" onClick={reset} className="gap-2"><RotateCcw className="h-4 w-4" /> Reset</Button>
-          <Button onClick={() => open("new")} className="ml-auto gap-2"><Plus className="h-4 w-4" /> Add Card Image</Button>
+          <Button onClick={search} className="h-8 gap-2 text-xs"><Search className="h-4 w-4" /> Search</Button>
+          <Button variant="outline" onClick={reset} className="h-8 gap-2 text-xs"><RotateCcw className="h-4 w-4" /> Reset</Button>
+          <Button onClick={() => open("new")} className="ml-auto h-8 gap-2 text-xs"><Plus className="h-4 w-4" /> Add Card Image</Button>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full min-w-[860px] text-sm">
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="overflow-x-auto">
+          <table aria-label="Card rate images" className="w-full min-w-[680px] text-xs">
             <thead>
               <tr className="border-b border-border text-left">
-                {["Image", "Card Type Name", "Trend Shade", "Estimate Shade", "Status", "Last Updated", "Actions"].map(h => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}
+                {["Image", "Card Type Name", "Status", "Last Updated", "Actions"].map(h => <th key={h} className="bg-muted/30 px-3 py-3 font-medium">{h}</th>)}
               </tr>
             </thead>
             <tbody>
-              {rows.map(r => (
+              {visibleRows.map(r => (
                 <tr key={r.id} className="border-b border-border last:border-0 hover:bg-muted/40">
-                  <td className="px-4 py-3"><img src={r.image} alt={`${r.cardType} card image`} className="h-12 w-12 rounded-xl border border-border object-cover" /></td>
+                  <td className="px-4 py-3"><img src={r.image} alt={`${r.cardType} card image`} className="h-10 w-10 border border-border object-cover" /></td>
                   <td className="px-4 py-3">
                     <span className="font-mono">{r.cardType}</span>
                     {isFallback(r) && <span className="ml-2 rounded-md bg-accent/10 px-1.5 py-0.5 text-xs font-medium text-accent">Fallback</span>}
                   </td>
-                  <td className="px-4 py-3"><Swatch color={r.trendShade} label="Trend shade" /></td>
-                  <td className="px-4 py-3"><Swatch color={r.estimateShade} label="Estimate shade" /></td>
                   <td className="px-4 py-3">
                     <span className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${r.active ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>{r.active ? "Active" : "Inactive"}</span>
                   </td>
                   <td className="px-4 py-3"><p>{formatDateTime(r.updatedAt)}</p><p className="text-xs text-muted-foreground">{r.updatedBy}</p></td>
                   <td className="px-4 py-3">
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm" aria-label={`Edit ${r.cardType}`} onClick={() => open(r)}>Edit</Button>
+                      <Button variant="outline" size="sm" className="h-6 px-2 text-xs" aria-label={`Edit ${r.cardType}`} onClick={() => open(r)}>Edit</Button>
                       <Button variant="outline" size="sm" aria-label={`Delete ${r.cardType}`} disabled={isFallback(r)} title={isFallback(r) ? "The fallback image cannot be deleted" : undefined}
-                        className="border-destructive/40 text-destructive hover:bg-destructive/10" onClick={() => setDeleting(r)}>Delete</Button>
+                        className="h-6 border-destructive/40 px-2 text-xs text-destructive hover:bg-destructive/10" onClick={() => setDeleting(r)}>Delete</Button>
                     </div>
                   </td>
                 </tr>
               ))}
-              {rows.length === 0 && <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">No card images match these filters.</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">No card images match these filters.</td></tr>}
             </tbody>
           </table>
+          </div>
+          <nav aria-label="Card image pagination" className="flex flex-wrap items-center justify-end gap-2 border-t border-border px-3 py-3">
+            <span className="mr-auto text-xs text-muted-foreground">{rows.length ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, rows.length)} of ${rows.length}` : "0 images"}</span>
+            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Previous page" disabled={page <= 1} onClick={() => changePage(page - 1)}><ChevronLeft className="h-3.5 w-3.5" /></Button>
+            <span className="rounded-md border border-accent/50 px-2.5 py-1 text-xs text-accent" aria-label={`Page ${page} of ${pageCount}`}>{page}</span>
+            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Next page" disabled={page >= pageCount} onClick={() => changePage(page + 1)}><ChevronRight className="h-3.5 w-3.5" /></Button>
+            <Select value={String(pageSize)} onValueChange={size => setParams(prev => { const next = new URLSearchParams(prev); next.set("size", size); next.delete("page"); return next; })}>
+              <SelectTrigger aria-label="Images per page" className="h-7 w-28 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>{[10, 20, 50].map(size => <SelectItem key={size} value={String(size)}>{size} / page</SelectItem>)}</SelectContent>
+            </Select>
+          </nav>
         </div>
       </div>
 
