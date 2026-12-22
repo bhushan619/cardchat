@@ -1,5 +1,9 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, Check, Eye, Search, X } from "lucide-react";
+import { AlertTriangle, Check, Eye, Search, X, Settings2, Pencil, Download, ChevronLeft, ChevronRight, Users } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,19 +31,58 @@ const TIER_STATUS_STYLE: Record<TierStatus, string> = {
 export default function NewUserRewardAdmin({ canEdit }: { canEdit: boolean }) {
   const { config, participants } = useRewardState();
   const [draft, setDraft] = useState<RewardConfig>(config);
-  const [search, setSearch] = useState("");
+  const [params, setParams] = useSearchParams();
+  const [search, setSearch] = useState(params.get("nurAlias") ?? "");
+  const [status, setStatus] = useState(params.get("nurStatus") ?? "all");
+  const [risk, setRisk] = useState(params.get("nurRisk") ?? "all");
+  const [from, setFrom] = useState<Date | undefined>(() => params.get("nurFrom") ? new Date(params.get("nurFrom")!) : undefined);
+  const [to, setTo] = useState<Date | undefined>(() => params.get("nurTo") ? new Date(params.get("nurTo")!) : undefined);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [editingTier, setEditingTier] = useState<string | null>(null);
+  const view = params.get("nurView") === "progress" ? "progress" : "claims";
+  const pageSize = [10, 20, 50].includes(Number(params.get("nurSize"))) ? Number(params.get("nurSize")) : 10;
+  const changeParams = (values: Record<string, string>) => setParams(prev => {
+    const next = new URLSearchParams(prev);
+    Object.entries(values).forEach(([key, value]) => value ? next.set(key, value) : next.delete(key));
+    next.delete("nurPage");
+    return next;
+  });
+  const applySearch = () => changeParams({ nurAlias: search.trim(), nurStatus: status, nurRisk: risk, nurFrom: from?.toISOString() ?? "", nurTo: to?.toISOString() ?? "" });
   const [selectedAlias, setSelectedAlias] = useState<string | null>(null);
   const now = Date.now();
 
   const eligible = useMemo(() => participants.filter(isEligibleParticipant), [participants]);
-  const shown = eligible.filter((p) => p.alias.toLowerCase().includes(search.trim().toLowerCase()));
-  const claims = useMemo(
-    () => claimRecords(eligible, config).filter((r) => r.alias.toLowerCase().includes(search.trim().toLowerCase())),
-    [eligible, config, search],
-  );
-  const pending = eligible.reduce((n, p) => n + Object.values(p.claims).filter((c) => c.status === "in_review").length, 0);
-  const paidCount = eligible.reduce((n, p) => n + Object.values(p.claims).filter((c) => c.status === "claimed").length, 0);
-  const activeCount = eligible.filter((p) => now < activityEnd(p, config)).length;
+  const matchesAlias = (alias: string) => alias.toLowerCase().includes((params.get("nurAlias") ?? "").toLowerCase());
+  const matchesRisk = (reason?: string) => !params.get("nurRisk") || params.get("nurRisk") === "all" || (params.get("nurRisk") === "flagged" ? !!reason : !reason);
+  const appliedStatus = params.get("nurStatus") ?? "all";
+  const allClaims = useMemo(() => claimRecords(eligible, config), [eligible, config]);
+  const shown = eligible.filter(p => matchesAlias(p.alias) && matchesRisk(p.suspicious)
+    && (appliedStatus === "all" || (appliedStatus === "active" ? now < activityEnd(p, config) : appliedStatus === "ended" ? now >= activityEnd(p, config) : true))
+    && (!params.get("nurFrom") || p.registeredAt >= new Date(params.get("nurFrom")!).getTime())
+    && (!params.get("nurTo") || p.registeredAt <= new Date(params.get("nurTo")!).getTime()));
+  const claims = allClaims.filter(r => matchesAlias(r.alias) && matchesRisk(eligible.find(p => p.alias === r.alias)?.suspicious)
+    && (appliedStatus === "all" || ["active", "ended"].includes(appliedStatus) || r.status === appliedStatus));
+  const pendingClaims = allClaims.filter(c => c.status === "in_review");
+  const rejectedClaims = allClaims.filter(c => c.status === "rejected");
+  const activeCount = eligible.filter(p => now < activityEnd(p, config)).length;
+  const rowCount = view === "claims" ? claims.length : shown.length;
+  const pageCount = Math.max(1, Math.ceil(rowCount / pageSize));
+  const page = Math.min(pageCount, Math.max(1, Number(params.get("nurPage")) || 1));
+  const pageClaims = claims.slice((page - 1) * pageSize, page * pageSize);
+  const pageUsers = shown.slice((page - 1) * pageSize, page * pageSize);
+  const exportRows = () => {
+    const rows: unknown[][] = view === "claims"
+      ? [["Claim", "Customer", "Tier", "Reward (points)", "Qualified total (points)", "Status", "Risk / review", "Claimed at"], ...claims.map(c => {
+        const p = eligible.find(p => p.alias === c.alias)!;
+        return [c.id, c.alias, c.tierId, c.amount, successfulTotal(p, config), STATUS_LABEL[c.status], p.suspicious ?? "None", formatDateTime(c.at)];
+      })]
+      : [["Customer", "Enrolled at", "Ends at", "Successful orders", "Successful total (points)", "Tiers claimed", "Reward paid (points)", "Risk flag", "Status"], ...shown.map(p => [p.alias, formatDateTime(p.registeredAt), formatDateTime(activityEnd(p, config)), successfulCount(p, config), successfulTotal(p, config), Object.values(p.claims).filter(c => c.status === "claimed").length, creditedTotal(p), p.suspicious ?? "None", now < activityEnd(p, config) ? "Active" : "Ended"])];
+    const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = `new_user_rewards_${view}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  };
   const selected = eligible.find((p) => p.alias === selectedAlias);
 
   const setTier = (id: string, field: "threshold" | "reward", value: string) =>
@@ -49,6 +92,8 @@ export default function NewUserRewardAdmin({ canEdit }: { canEdit: boolean }) {
     if (error) return toast.error(error);
     saveRewardConfig(draft);
     toast.success("Reward rules saved");
+    setSettingsOpen(false);
+    setEditingTier(null);
   };
   const review = (alias: string, tierId: string, approve: boolean) => {
     updateParticipant(alias, (p) => reviewClaim(p, tierId, approve, Date.now()));
@@ -56,165 +101,97 @@ export default function NewUserRewardAdmin({ canEdit }: { canEdit: boolean }) {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div className="space-y-5 text-foreground [&_td]:px-3 [&_td]:py-3 [&_th]:h-10 [&_th]:px-3 [&_th]:text-xs">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          ["Active participants", activeCount.toLocaleString()],
-          ["Rewards claimed", paidCount.toLocaleString()],
-          ["Total reward cost", rewardCost(eligible)],
-          ["Waiting for review", pending.toLocaleString()],
-        ].map(([label, value]) => (
-          <div key={label} className="rounded-xl border bg-card p-4 text-center">
-            <p className="font-heading text-2xl font-bold">{typeof value === "number" ? <PointsAmount value={value} /> : value}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{label}</p>
-          </div>
-        ))}
+          { label: "Enrolled users", value: eligible.length, note: `${activeCount} active · App users only` },
+          { label: "Total reward cost", value: rewardCost(eligible), points: true, note: `${allClaims.filter(c => c.status === "claimed").length} paid claims`, tone: "text-success" },
+          { label: "Pending review", value: pendingClaims.reduce((n, c) => n + c.amount, 0), points: true, note: `${pendingClaims.length} claims`, tone: "text-warning" },
+          { label: "Rejected", value: rejectedClaims.reduce((n, c) => n + c.amount, 0), points: true, note: `${rejectedClaims.length} claims`, tone: "text-destructive" },
+        ].map(item => <div key={item.label} className="rounded-lg border bg-card px-4 py-3">
+          <p className={`font-heading text-xl font-bold ${item.tone ?? ""}`}>{item.points ? <PointsAmount value={item.value} /> : item.value.toLocaleString()}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{item.label}</p>
+          <p className="mt-1 text-[11px] text-muted-foreground">{item.note}</p>
+        </div>)}
       </div>
 
       <section className="rounded-xl border bg-card p-4" aria-label="Activity rules">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="font-heading text-sm font-semibold">Activity rules</h3>
-            <p className="text-xs text-muted-foreground">App users only (WhatsApp users excluded). Up to <PointsAmount value={maxReward(draft)} /> per new App user. Changes apply to rewards not yet claimed.</p>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <Switch id="nur-enabled" checked={draft.enabled} disabled={!canEdit} onCheckedChange={(enabled) => setDraft((d) => ({ ...d, enabled }))} />
-              <Label htmlFor="nur-enabled" className="text-xs">Activity on</Label>
-            </div>
-            <div className="flex items-center gap-2">
-              <Label htmlFor="nur-days" className="text-xs">Days after registration</Label>
-              <Input id="nur-days" type="number" min={1} className="h-8 w-20" disabled={!canEdit} value={draft.windowDays}
-                onChange={(e) => setDraft((d) => ({ ...d, windowDays: Number(e.target.value) }))} />
-            </div>
-          </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Users className="h-4 w-4 text-success" /><h3 className="font-heading text-sm font-semibold">Activity rules</h3>
+          <span className={`rounded-full px-2 py-0.5 text-[11px] ${config.enabled ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>{config.enabled ? "Enabled" : "Disabled"}</span>
+          <span className="text-muted-foreground">{config.windowDays} days after registration · App users only · Flagged claims require review</span>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          {draft.tiers.map((t, i) => (
-            <div key={t.id} className="space-y-2 rounded-lg border p-3">
-              <p className="text-xs font-medium">Reward {i + 1}</p>
-              {t.threshold === 0 && i === 0 ? (
-                <p className="flex h-8 items-center text-xs text-muted-foreground">First successful transaction</p>
-              ) : (
-                <div>
-                  <Label htmlFor={`nur-th-${t.id}`} className="text-[11px] text-muted-foreground">Total successful ≥ (points)</Label>
-                  <Input id={`nur-th-${t.id}`} type="number" className="h-8" disabled={!canEdit} value={t.threshold} onChange={(e) => setTier(t.id, "threshold", e.target.value)} />
-                </div>
-              )}
-              <div>
-                <Label htmlFor={`nur-rw-${t.id}`} className="text-[11px] text-muted-foreground">Reward (points)</Label>
-                <Input id={`nur-rw-${t.id}`} type="number" className="h-8" disabled={!canEdit} value={t.reward} onChange={(e) => setTier(t.id, "reward", e.target.value)} />
-              </div>
-            </div>
-          ))}
+        <p className="mt-1 text-xs leading-5 text-muted-foreground">Only successful App orders inside the activity period count. WhatsApp users and orders are excluded. Maximum reward: <span className="font-semibold text-success"><PointsAmount value={maxReward(config)} /></span>.</p>
+        <Button size="sm" variant="outline" className="my-3 h-8 gap-2 text-xs" disabled={!canEdit} onClick={() => { setDraft(config); setSettingsOpen(true); }}><Settings2 className="h-3.5 w-3.5" />Edit Settings</Button>
+        <div className="overflow-x-auto">
+          <Table aria-label="Reward rules">
+            <TableHeader><TableRow className="bg-muted/30"><TableHead>#</TableHead><TableHead>Code</TableHead><TableHead>Name</TableHead><TableHead>Requirement</TableHead><TableHead className="text-right">Reward</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
+            <TableBody>{config.tiers.map((tier, i) => <TableRow key={tier.id}>
+              <TableCell className="text-xs">{i + 1}</TableCell><TableCell className="whitespace-nowrap text-xs">{tier.threshold === 0 ? "NU_FIRST_TRADE" : `NU_${tier.threshold / 1000}K`}</TableCell>
+              <TableCell className="whitespace-nowrap text-xs">{tier.threshold === 0 ? "First successful trade" : <>Total trades ≥ <PointsAmount value={tier.threshold} /></>}</TableCell>
+              <TableCell className="whitespace-nowrap text-xs">{tier.threshold === 0 ? "First successful trade" : <>Total successful trade amount ≥ <PointsAmount value={tier.threshold} /></>}</TableCell>
+              <TableCell className="text-right text-xs font-semibold"><PointsAmount value={tier.reward} /></TableCell>
+              <TableCell><span className={`rounded-full px-2 py-0.5 text-[11px] ${config.enabled ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>{config.enabled ? "Active" : "Inactive"}</span></TableCell>
+              <TableCell><Button size="sm" variant="outline" className="h-7 gap-1 text-xs" disabled={!canEdit} aria-label={`Edit reward tier ${i + 1}`} onClick={() => { setDraft(config); setEditingTier(tier.id); }}><Pencil className="h-3 w-3" />Edit</Button></TableCell>
+            </TableRow>)}</TableBody>
+          </Table>
         </div>
-        {canEdit ? (
-          <div className="mt-4 flex justify-end gap-2">
-            <Button size="sm" variant="outline" onClick={() => setDraft(config)}>Discard</Button>
-            <Button size="sm" onClick={save}>Save rules</Button>
-          </div>
-        ) : (
-          <p className="mt-3 text-xs text-muted-foreground">Only a Super Admin can change these rules.</p>
-        )}
       </section>
 
-      <div className="relative max-w-xs">
-        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-        <Input aria-label="Search customer alias" placeholder="Search customer alias" className="pl-8" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <Tabs value={view} onValueChange={value => { setStatus("all"); changeParams({ nurView: value, nurStatus: "all" }); }}>
+        <TabsList><TabsTrigger value="claims">Claims &amp; Review</TabsTrigger><TabsTrigger value="progress">Customer Progress</TabsTrigger></TabsList>
+      </Tabs>
+      <form onSubmit={e => { e.preventDefault(); applySearch(); }} className="flex flex-wrap items-center gap-2">
+        <div className="relative w-52"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search customer alias" placeholder="Customer alias" className="h-9 pl-8 text-xs" value={search} onChange={e => setSearch(e.target.value)} /></div>
+        <Select value={status} onValueChange={setStatus}><SelectTrigger aria-label="Reward status" className="h-9 w-44 text-xs"><SelectValue /></SelectTrigger><SelectContent>
+          <SelectItem value="all">Status: All</SelectItem>{view === "claims" ? <><SelectItem value="in_review">Pending review</SelectItem><SelectItem value="claimed">Claimed</SelectItem><SelectItem value="rejected">Rejected</SelectItem></> : <><SelectItem value="active">Active</SelectItem><SelectItem value="ended">Ended</SelectItem></>}
+        </SelectContent></Select>
+        <Select value={risk} onValueChange={setRisk}><SelectTrigger aria-label="Risk flag" className="h-9 w-40 text-xs"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Risk flag: All</SelectItem><SelectItem value="flagged">Flagged</SelectItem><SelectItem value="none">No risk flag</SelectItem></SelectContent></Select>
+        {view === "progress" && <><DateTimePicker value={from} onChange={setFrom} placeholder="Enrolled from" /><DateTimePicker value={to} onChange={setTo} placeholder="Enrolled to" /></>}
+        <Button type="submit" variant="outline" size="sm" className="h-9 text-xs">Search</Button>
+        <Button type="button" variant="ghost" size="sm" className="h-9 text-xs" onClick={() => { setSearch(""); setStatus("all"); setRisk("all"); setFrom(undefined); setTo(undefined); changeParams({ nurAlias: "", nurStatus: "", nurRisk: "", nurFrom: "", nurTo: "" }); }}>Reset</Button>
+        <Button type="button" variant="outline" size="sm" className="ml-auto h-9 gap-2 text-xs" onClick={exportRows}><Download className="h-3.5 w-3.5" />Export CSV</Button>
+      </form>
+
+      {view === "claims" ? <section aria-label="Reward claim records" className="overflow-x-auto rounded-lg border bg-card">
+        <Table><TableHeader><TableRow className="bg-muted/30"><TableHead>Claim</TableHead><TableHead>Customer</TableHead><TableHead>Tier</TableHead><TableHead className="text-right">Reward</TableHead><TableHead className="text-right">Qualified with</TableHead><TableHead>Status</TableHead><TableHead>Risk / review</TableHead><TableHead>Claimed at</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
+          <TableBody>{pageClaims.map(c => {
+            const p = eligible.find(p => p.alias === c.alias)!;
+            const tier = config.tiers.find(t => t.id === c.tierId);
+            return <TableRow key={c.id}>
+              <TableCell className="whitespace-nowrap text-[11px] text-muted-foreground">{c.id}</TableCell><TableCell className="font-mono text-xs font-semibold">{c.alias}</TableCell>
+              <TableCell className="min-w-44 text-xs">{tier ? tier.threshold === 0 ? "NU_FIRST_TRADE" : `NU_${tier.threshold / 1000}K` : c.tierId}<p className="mt-1 text-[11px] text-muted-foreground">{c.requirement}</p></TableCell>
+              <TableCell className="text-right text-xs font-semibold"><PointsAmount value={c.amount} /></TableCell><TableCell className="text-right text-xs"><PointsAmount value={successfulTotal(p, config)} /></TableCell>
+              <TableCell><span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] ${TIER_STATUS_STYLE[c.status]}`}>{c.status === "in_review" ? "Pending review" : STATUS_LABEL[c.status]}</span></TableCell>
+              <TableCell className={`min-w-48 text-xs ${p.suspicious ? "text-warning" : "text-muted-foreground"}`}>{p.suspicious ?? "None"}</TableCell><TableCell className="whitespace-nowrap text-xs">{formatDateTime(c.at)}</TableCell>
+              <TableCell>{c.status === "in_review" && <div className="flex gap-1.5"><Button size="sm" className="h-7 gap-1 bg-success text-success-foreground hover:bg-success/90" disabled={!canEdit} aria-label={`Approve ${c.alias}`} onClick={() => review(c.alias, c.tierId, true)}><Check className="h-3.5 w-3.5" />Approve</Button><Button size="sm" variant="outline" className="h-7 gap-1" disabled={!canEdit} aria-label={`Reject ${c.alias}`} onClick={() => review(c.alias, c.tierId, false)}><X className="h-3.5 w-3.5" />Reject</Button></div>}</TableCell>
+            </TableRow>;
+          })}{!claims.length && <TableRow><TableCell colSpan={9} className="py-8 text-center text-xs text-muted-foreground">No claims found</TableCell></TableRow>}</TableBody>
+        </Table>
+      </section> : <section aria-label="User transaction progress" className="overflow-x-auto rounded-lg border bg-card">
+        <Table><TableHeader><TableRow className="bg-muted/30"><TableHead>Customer</TableHead><TableHead>Enrolled at</TableHead><TableHead>Ends at</TableHead><TableHead className="text-right">Successful orders</TableHead><TableHead className="text-right">Successful trade total</TableHead><TableHead>Tiers claimed</TableHead><TableHead className="text-right">Reward paid</TableHead><TableHead>Risk flag</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+          <TableBody>{pageUsers.map(p => <TableRow key={p.alias}>
+            <TableCell className="font-mono text-xs font-semibold">{p.alias}</TableCell><TableCell className="whitespace-nowrap text-xs">{formatDateTime(p.registeredAt)}</TableCell><TableCell className="whitespace-nowrap text-xs">{formatDateTime(activityEnd(p, config))}</TableCell>
+            <TableCell className="text-right text-xs">{successfulCount(p, config)}</TableCell><TableCell className="text-right text-xs"><PointsAmount value={successfulTotal(p, config)} /></TableCell>
+            <TableCell><button type="button" aria-label={`View reward progress for ${p.alias}`} onClick={() => setSelectedAlias(p.alias)} className="flex items-center gap-2 whitespace-nowrap text-xs">{Object.values(p.claims).filter(c => c.status === "claimed").length} / {config.tiers.length}<Eye className="h-3.5 w-3.5 text-muted-foreground" /></button></TableCell>
+            <TableCell className="text-right text-xs"><PointsAmount value={creditedTotal(p)} /></TableCell><TableCell className={`min-w-48 text-xs ${p.suspicious ? "text-warning" : "text-muted-foreground"}`}>{p.suspicious ?? "None"}</TableCell><TableCell><span className={`rounded-full px-2 py-0.5 text-[11px] ${now < activityEnd(p, config) ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>{now < activityEnd(p, config) ? "Active" : "Ended"}</span></TableCell>
+          </TableRow>)}{!shown.length && <TableRow><TableCell colSpan={9} className="py-8 text-center text-xs text-muted-foreground">No customers found</TableCell></TableRow>}</TableBody>
+        </Table>
+      </section>}
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <span className="mr-auto text-xs text-muted-foreground">{rowCount ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, rowCount)} of ${rowCount}` : "0 records"}</span>
+        <Button variant="outline" size="icon" className="h-8 w-8" aria-label="Previous reward page" disabled={page <= 1} onClick={() => setParams(prev => { const n = new URLSearchParams(prev); n.set("nurPage", String(page - 1)); return n; })}><ChevronLeft className="h-4 w-4" /></Button>
+        <span className="rounded-md border px-3 py-1 text-xs text-success">Page {page} of {pageCount}</span>
+        <Button variant="outline" size="icon" className="h-8 w-8" aria-label="Next reward page" disabled={page >= pageCount} onClick={() => setParams(prev => { const n = new URLSearchParams(prev); n.set("nurPage", String(page + 1)); return n; })}><ChevronRight className="h-4 w-4" /></Button>
+        <Select value={String(pageSize)} onValueChange={size => changeParams({ nurSize: size })}><SelectTrigger aria-label="Reward rows per page" className="h-8 w-32 text-xs"><SelectValue /></SelectTrigger><SelectContent>{[10, 20, 50].map(size => <SelectItem key={size} value={String(size)}>{size} / page</SelectItem>)}</SelectContent></Select>
       </div>
 
-      <section aria-label="User transaction progress">
-        <h3 className="mb-2 font-heading text-sm font-semibold">User transaction progress</h3>
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Customer</TableHead><TableHead>Registered</TableHead><TableHead>Activity ends</TableHead>
-                <TableHead className="text-right">Successful total</TableHead><TableHead className="text-right">Orders</TableHead>
-                <TableHead>Reward progress</TableHead><TableHead className="text-right">Credited</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shown.map((p) => (
-                <TableRow key={p.alias}>
-                  <TableCell className="font-mono text-xs font-semibold">
-                    {p.alias}
-                    {p.suspicious && (
-                      <span className="mt-0.5 flex items-center gap-1 font-sans text-[11px] font-normal text-warning">
-                        <AlertTriangle className="h-3 w-3" /> {p.suspicious}
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs">{formatDateTime(p.registeredAt)}</TableCell>
-                  <TableCell className="whitespace-nowrap text-xs">{formatDateTime(activityEnd(p, config))}{now >= activityEnd(p, config) && <span className="ml-1 text-muted-foreground">(ended)</span>}</TableCell>
-                  <TableCell className="text-right text-xs font-medium"><PointsAmount value={successfulTotal(p, config)} /></TableCell>
-                  <TableCell className="text-right text-xs">{successfulCount(p, config)}</TableCell>
-                  <TableCell>
-                    <button
-                      type="button"
-                      aria-label={`View reward progress for ${p.alias}`}
-                      onClick={() => setSelectedAlias(p.alias)}
-                      className="group flex min-w-36 items-center gap-2 rounded-md py-1 text-left"
-                    >
-                      <span className="flex gap-1" aria-hidden="true">
-                        {config.tiers.map((t) => {
-                          const s = tierStatus(p, t, config, now);
-                          return (
-                            <span key={t.id} title={`${pointsLabel(t.reward)} · ${STATUS_LABEL[s]}`}
-                              className={`h-2.5 w-4 rounded-full ${s === "claimed" ? "bg-success" : s === "ready" ? "bg-sky-400" : s === "in_review" ? "bg-warning" : s === "rejected" ? "bg-destructive" : "bg-secondary"}`} />
-                          );
-                        })}
-                      </span>
-                      <span className="text-[11px] text-muted-foreground group-hover:text-foreground">
-                        {config.tiers.filter((t) => tierStatus(p, t, config, now) === "claimed").length}/{config.tiers.length} claimed
-                      </span>
-                      <Eye className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground" />
-                    </button>
-                  </TableCell>
-                  <TableCell className="text-right text-xs font-medium"><PointsAmount value={creditedTotal(p)} /></TableCell>
-                </TableRow>
-              ))}
-              {!shown.length && <TableRow><TableCell colSpan={7} className="py-8 text-center text-xs text-muted-foreground">No customers found</TableCell></TableRow>}
-            </TableBody>
-          </Table>
-        </div>
-      </section>
-
-      <section aria-label="Reward claim records">
-        <h3 className="mb-2 font-heading text-sm font-semibold">Reward claim records</h3>
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Customer</TableHead><TableHead>Requirement</TableHead><TableHead className="text-right">Reward</TableHead>
-                <TableHead>Status</TableHead><TableHead>Updated</TableHead><TableHead className="text-right">Review</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {claims.map(({ id, alias, tierId, requirement, status, amount, at }) => (
-                <TableRow key={id}>
-                  <TableCell className="font-mono text-xs font-semibold">{alias}</TableCell>
-                  <TableCell className="text-xs">{requirement}</TableCell>
-                  <TableCell className="text-right text-xs font-medium"><PointsAmount value={amount} /></TableCell>
-                  <TableCell className="text-xs">
-                    <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${TIER_STATUS_STYLE[status]}`}>{STATUS_LABEL[status]}</span>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs">{formatDateTime(at)}</TableCell>
-                  <TableCell className="text-right">
-                    {status === "in_review" && (
-                      <div className="flex justify-end gap-1.5">
-                        <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" aria-label={`Approve ${alias}`} onClick={() => review(alias, tierId, true)}><Check className="h-3.5 w-3.5" /> Approve</Button>
-                        <Button size="sm" variant="outline" className="h-7 gap-1 text-xs text-destructive" aria-label={`Reject ${alias}`} onClick={() => review(alias, tierId, false)}><X className="h-3.5 w-3.5" /> Reject</Button>
-                      </div>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-              {!claims.length && <TableRow><TableCell colSpan={6} className="py-8 text-center text-xs text-muted-foreground">No claims yet</TableCell></TableRow>}
-            </TableBody>
-          </Table>
-        </div>
-      </section>
+      <Dialog open={settingsOpen || !!editingTier} onOpenChange={open => { if (!open) { setSettingsOpen(false); setEditingTier(null); } }}>
+        <DialogContent><DialogHeader><DialogTitle>{editingTier ? "Edit reward tier" : "Edit activity settings"}</DialogTitle><DialogDescription>App-only reward rules. Changes apply to rewards not yet claimed.</DialogDescription></DialogHeader>
+          {settingsOpen ? <div className="space-y-4"><div className="flex items-center justify-between"><Label htmlFor="nur-enabled">Activity enabled</Label><Switch id="nur-enabled" checked={draft.enabled} onCheckedChange={enabled => setDraft(d => ({ ...d, enabled }))} /></div><Label htmlFor="nur-days">Days after registration</Label><Input id="nur-days" type="number" min={1} max={90} value={draft.windowDays} onChange={e => setDraft(d => ({ ...d, windowDays: Number(e.target.value) }))} /></div> : draft.tiers.filter(t => t.id === editingTier).map(t => <div key={t.id} className="space-y-3">{t.threshold === 0 ? <p className="text-sm">First successful trade (any amount)</p> : <><Label htmlFor={`nur-th-${t.id}`}>Total successful trade amount (points)</Label><Input id={`nur-th-${t.id}`} type="number" value={t.threshold} onChange={e => setTier(t.id, "threshold", e.target.value)} /></>}<Label htmlFor={`nur-rw-${t.id}`}>Reward (points)</Label><Input id={`nur-rw-${t.id}`} type="number" value={t.reward} onChange={e => setTier(t.id, "reward", e.target.value)} /></div>)}
+          <div className="flex justify-end gap-2"><Button variant="outline" onClick={() => { setSettingsOpen(false); setEditingTier(null); }}>Cancel</Button><Button onClick={save}>Save rules</Button></div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelectedAlias(null); }}>
         <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">

@@ -134,3 +134,7 @@
 - [x] Include approved New User Reward claims in overall reward totals, records and exports.
 - [x] Make per-customer tier progress and qualifying orders visible using the V2 statuses.
 - [x] Test the reward rules and verify the admin workflows on desktop and phone.
+
+## Admin New User Reward reference layout
+- [x] Match the supplied rules table, review/progress tabs, summaries, filters and pagination without changing reward eligibility.
+- [x] Verify rule editing, claim review, filtered exports and the compact layout.
