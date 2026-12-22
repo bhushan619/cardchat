@@ -250,7 +250,7 @@ export function NewUserPanel({ me, config, now, onClose, closeTo = "/customer/ho
         <p className="mt-2.5 text-xs text-muted-foreground">{progress.next ? <>Trade <Points value={progress.remaining} className="font-semibold text-foreground" /> more to unlock <Points value={progress.next.reward} className="font-semibold text-foreground" /></> : "You've reached all trading milestones."}</p>
       </section>
       <section aria-label="Reward milestones">
-        <div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold">Reward milestones</h3><p className="text-xs text-muted-foreground"><Points value={maxReward(config)} /></p></div>
+        <div className="mb-2 flex items-center justify-between"><h3 className="text-sm font-semibold">Reward milestones</h3><p className="text-xs text-muted-foreground">Up to <Points value={maxReward(config)} /></p></div>
         <ul aria-label="Reward tiers">
           {tiers.map(({ tier, status }, index) => {
             const highlighted = ready ? ready.tier.id === tier.id : nextGoal?.tier.id === tier.id;
