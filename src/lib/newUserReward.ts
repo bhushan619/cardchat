@@ -59,8 +59,8 @@ export function tierQualified(t: RewardTier, total: number, count: number): bool
 export function tierStatus(p: Participant, t: RewardTier, c: RewardConfig, now: number): TierStatus {
   const claim = p.claims[t.id];
   if (claim) return claim.status;
-  if (tierQualified(t, successfulTotal(p, c), successfulCount(p, c))) return "ready";
-  return now >= activityEnd(p, c) ? "expired" : "not_qualified";
+  if (tierQualified(t, successfulTotal(p, c), successfulCount(p, c))) return now >= activityEnd(p, c) ? "expired" : "ready";
+  return "not_qualified";
 }
 
 /** Claim a tier once. Flagged accounts wait for review; a rejected tier never blocks the others. */

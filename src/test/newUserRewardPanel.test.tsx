@@ -10,6 +10,19 @@ const now = Date.UTC(2026, 11, 18);
 const participant = (claims: Participant["claims"]): Participant => ({ alias: ME_REWARD_ALIAS, registeredAt: now - 86_400_000, orders: [{ id: "O1", amount: 62_000, status: "success", at: now - 1000 }], claims });
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 describe("welcome bonus primary action", () => {
+  it("shows final outcomes without claim or trade actions after expiry", () => {
+    const me = participant({ first: { status: "claimed", amount: 1000, at: now } });
+    const close = vi.fn();
+    render(<MemoryRouter><NewUserPanel me={me} config={DEFAULT_REWARD_CONFIG} now={now + 7 * 86_400_000} onClose={close} /></MemoryRouter>);
+    expect(screen.getByRole("progressbar", { name: "Final trade progress" })).toHaveAttribute("aria-valuenow", "41");
+    expect(screen.getByTestId("reward-tier-first")).toHaveTextContent("Claimed");
+    expect(screen.getByTestId("reward-tier-t50k")).toHaveTextContent("Expired");
+    expect(screen.getByTestId("reward-tier-t150k")).toHaveTextContent("Not Qualified");
+    expect(screen.queryByRole("button", { name: /Claim/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Trade now" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(close).toHaveBeenCalledOnce();
+  });
   it("claims the next ready tier even when the first tier was rejected", () => {
     const me = participant({ first: { status: "rejected", amount: 1000, at: now } });
     render(<MemoryRouter><NewUserPanel me={me} config={DEFAULT_REWARD_CONFIG} now={now} /></MemoryRouter>);

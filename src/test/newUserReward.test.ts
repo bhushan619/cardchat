@@ -91,12 +91,14 @@ describe("new user 7-day trading reward", () => {
     expect(claimRecords([p], C).filter((r) => r.status === "claimed").reduce((s, r) => s + r.amount, 0)).toBe(rewardCost([p]));
   });
 
-  it("expires unqualified tiers after 7 days but keeps earned ones claimable", () => {
+  it("expires qualified unclaimed tiers at the deadline and leaves unreached tiers Not Qualified", () => {
     const after = T0 + 7 * DAY_MS;
     const p = user([60_000]);
-    expect(tierStatus(p, tier("t50k"), C, after)).toBe("ready");
-    expect(tierStatus(p, tier("t150k"), C, after)).toBe("expired");
-    expect(showRewardIcon(p, C, after)).toBe(true);
+    expect(tierStatus(p, tier("t50k"), C, after)).toBe("expired");
+    expect(tierStatus(p, tier("t150k"), C, after)).toBe("not_qualified");
+    expect(claimTier(p, "t50k", C, after)).toBe(p);
+    expect(tierStatus(p, tier("t50k"), C, after - 1)).toBe("ready");
+    expect(showRewardIcon(p, C, after)).toBe(false);
     expect(showRewardIcon(user([]), C, after)).toBe(false);
     expect(showRewardIcon(user([]), C, after - 1)).toBe(true);
   });
@@ -106,6 +108,17 @@ describe("new user 7-day trading reward", () => {
     expect(formatCountdown(0)).toBe("Ended");
     expect(validateConfig(C)).toBeNull();
     expect(validateConfig({ ...C, tiers: C.tiers.map((t) => (t.id === "t150k" ? { ...t, threshold: 40_000 } : t)) })).toMatch(/higher/);
+  });
+  it("preserves claimed, review and rejected outcomes after the deadline", () => {
+    const p = user([90_000], { claims: {
+      first: { status: "claimed", amount: 1000, at: now },
+      t50k: { status: "in_review", amount: 1500, at: now },
+      t150k: { status: "rejected", amount: 2000, at: now },
+    } });
+    const after = T0 + 7 * DAY_MS;
+    expect(C.tiers.slice(0, 3).map(t => tierStatus(p, t, C, after))).toEqual(["claimed", "in_review", "rejected"]);
+    expect(creditedTotal(p)).toBe(1000);
+    expect(showRewardIcon(p, C, after)).toBe(true);
   });
 });
 

@@ -13,7 +13,7 @@ import { getReferralBonus } from "@/lib/referralBonus";
 import { cn, maskAlias } from "@/lib/utils";
 import {
   activityEnd, claimTier, creditedTotal, formatCountdown, maxReward, ME_REWARD_ALIAS, pointsLabel, welcomeRewardProgress,
-  showRewardIcon, STATUS_LABEL, successfulTotal, tierRequirement, tierStatus,
+  STATUS_LABEL, successfulTotal, tierRequirement, tierStatus,
   updateParticipant, useRewardState, type Participant, type RewardConfig, type TierStatus,
 } from "@/lib/newUserReward";
 
@@ -39,7 +39,7 @@ export default function CustomerRewardV2() {
   const me = participants.find((p) => p.alias === ME_REWARD_ALIAS);
   const newUserOpen = !!me && config.enabled;
   const asked = params.get("tab") as Tab | null;
-  const fallback: Tab = me && showRewardIcon(me, config, now) ? "new-user" : "referral";
+  const fallback: Tab = newUserOpen ? "new-user" : "referral";
   const tab: Tab = asked && TABS.includes(asked) && (asked !== "new-user" || newUserOpen) ? asked : newUserOpen ? fallback : "referral";
 
   const newUserEarned = me ? creditedTotal(me) : 0;
@@ -89,7 +89,7 @@ export default function CustomerRewardV2() {
         </div>
 
         <div className="mt-5 space-y-4 px-5">
-          {tab === "new-user" && me && <NewUserPanel me={me} config={config} now={now} />}
+          {tab === "new-user" && me && <NewUserPanel me={me} config={config} now={now} closeTo={returnTo} backState={state?.rewardReturnState} />}
           {tab === "referral" && <ReferralPanel />}
           {tab === "history" && <HistoryPanel me={me} config={config} />}
         </div>
@@ -178,7 +178,7 @@ export default function CustomerRewardV2() {
   );
 }
 
-export function NewUserPanel({ me, config, now, onClose }: { me: Participant; config: RewardConfig; now: number; onClose?: () => void }) {
+export function NewUserPanel({ me, config, now, onClose, closeTo = "/customer/home-v2", backState }: { me: Participant; config: RewardConfig; now: number; onClose?: () => void; closeTo?: string; backState?: unknown }) {
   const total = successfulTotal(me, config);
   const end = activityEnd(me, config);
   const expired = now >= end;
@@ -194,14 +194,49 @@ export function NewUserPanel({ me, config, now, onClose }: { me: Participant; co
     toast.success(me.suspicious ? "Claim received — it will be credited after review." : `${pointsLabel(ready.tier.reward)} credited to your account.`);
   };
   const labels: Record<TierStatus, string> = { not_qualified: "Locked", ready: "Ready to claim", claimed: "Claimed", in_review: "Under review", rejected: "Rejected", expired: "Expired" };
+  if (expired) return (
+    <section className="v2-welcome-bonus space-y-5" aria-label="7-Day Welcome Bonus">
+      <header className="-mx-5 flex items-center justify-between gap-3 bg-secondary/50 px-5 py-5">
+        <div>
+          <h2 className="text-base font-semibold text-muted-foreground">{config.windowDays}-Day Welcome Bonus</h2>
+          <p className="mt-2 text-[30px] font-bold tracking-tight">Bonus expired</p>
+          <p className="mt-3 inline-flex items-center gap-2 rounded-full border bg-secondary px-3 py-2 text-sm text-muted-foreground"><Clock3 className="h-4 w-4" />Time left <strong>00:00:00</strong></p>
+        </div>
+        <span role="img" aria-label="Expired welcome gift" className="shrink-0 text-[72px] grayscale opacity-60">🎁</span>
+      </header>
+      <section aria-label="Final reward progress">
+        <p className="text-sm text-muted-foreground">Final successful trade total</p>
+        <div className="mt-2 flex flex-wrap items-baseline gap-2">
+          <strong className="text-[28px] tracking-tight" data-testid="reward-total"><Points value={total} /></strong>
+          <span className="text-sm text-muted-foreground">/ <Points value={progress.target} /></span>
+          <span className="ml-auto text-sm font-semibold text-muted-foreground">{progress.percent}%</span>
+        </div>
+        <div role="progressbar" aria-label="Final trade progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent} className="mt-2 h-2 overflow-hidden rounded-full bg-secondary"><div className="h-full rounded-full bg-muted-foreground/50" style={{ width: `${progress.percent}%` }} /></div>
+        <p className="mt-3 text-sm text-muted-foreground">You claimed <strong className="text-foreground"><Points value={creditedTotal(me)} /></strong> during your first {config.windowDays} days.</p>
+      </section>
+      <table className="w-full text-left text-sm" aria-label="Final reward tiers">
+        <thead className="bg-secondary/60 text-xs text-muted-foreground"><tr><th className="rounded-l-xl px-2 py-3 font-semibold">Trade total</th><th className="px-2 py-3 font-semibold">Reward</th><th className="rounded-r-xl px-2 py-3 text-right font-semibold">Status</th></tr></thead>
+        <tbody>{tiers.map(({ tier, status }) => {
+          const Icon = status === "claimed" ? Check : status === "expired" || status === "in_review" ? Clock3 : status === "rejected" ? X : LockKeyhole;
+          return <tr key={tier.id} data-testid={`reward-tier-${tier.id}`} className="border-b">
+            <td className="px-2 py-4">{tier.threshold === 0 ? <><span className="font-medium">First trade</span><span className="mt-1 block text-xs text-muted-foreground">Any amount</span></> : <span className="text-muted-foreground"><Points value={tier.threshold} />+</span>}</td>
+            <td className={cn("px-2 py-4 font-semibold", status !== "claimed" && "text-muted-foreground")}><Points value={tier.reward} /></td>
+            <td className="px-2 py-4 text-right"><span className={cn("inline-flex items-center justify-end gap-1 whitespace-nowrap text-xs", status === "claimed" ? "text-accent" : "text-muted-foreground", status === "expired" && "rounded-full bg-secondary px-2 py-1.5")}><Icon className="h-3.5 w-3.5 shrink-0" />{status === "not_qualified" ? "Not Qualified" : labels[status]}</span></td>
+          </tr>;
+        })}</tbody>
+      </table>
+      <p className="text-center text-sm text-muted-foreground">Your {config.windowDays} days are up. Unclaimed rewards have expired.</p>
+      {onClose ? <button type="button" onClick={onClose} className="h-14 w-full rounded-full border font-semibold">Close</button> : <Link to={closeTo} state={backState} className="flex h-14 w-full items-center justify-center rounded-full border font-semibold">Close</Link>}
+    </section>
+  );
   return (
     <section className="v2-welcome-bonus space-y-5" aria-label="7-Day Welcome Bonus">
       <header className="flex items-center gap-3">
-        <span role="img" aria-label="Welcome gift" className={cn("text-[52px] leading-none", expired && onClose && "grayscale opacity-60")}>🎁</span>
+        <span role="img" aria-label="Welcome gift" className="text-[52px] leading-none">🎁</span>
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-accent">{config.windowDays}-Day Welcome Bonus</h2>
-          <p className="mt-1 text-[23px] font-bold tracking-tight">{expired && onClose ? "Bonus expired" : <>Earn up to <Points value={maxReward(config)} className="text-accent" /></>}</p>
-          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-xs text-warning"><Clock3 className="h-3.5 w-3.5" />{now >= end ? "Activity ended" : `Ends in ${formatCountdown(end - now)}`}</p>
+          <p className="mt-1 text-[23px] font-bold tracking-tight">Earn up to <Points value={maxReward(config)} className="text-accent" /></p>
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-2.5 py-1 text-xs text-warning"><Clock3 className="h-3.5 w-3.5" />Ends in {formatCountdown(end - now)}</p>
         </div>
       </header>
       {reviews.length > 0 && <div role="status" className="v2-reward-review flex items-start gap-2.5 rounded-xl border p-3 text-xs leading-4"><Clock3 className="h-4 w-4 shrink-0" /><p>Your <Points value={reviews.reduce((sum, r) => sum + r.tier.reward, 0)} /> is under review. We'll update you soon.</p></div>}
@@ -231,8 +266,8 @@ export function NewUserPanel({ me, config, now, onClose }: { me: Participant; co
           })}
         </ul>
       </section>
-      <p className="text-center text-xs text-muted-foreground">{expired && onClose ? "Your reward period has ended. Unclaimed rewards have expired." : `Claim each tier once within your ${config.windowDays} days.`}</p>
-      {ready ? <button type="button" onClick={claim} className={cn(primaryPill, "h-14 w-full")} aria-label={`Claim ${ready.tier.reward.toLocaleString("en-US")}`}>Claim {ready.tier.reward.toLocaleString("en-US")}</button> : expired && onClose ? <button type="button" onClick={onClose} className="h-14 w-full rounded-full border font-semibold">Close bonus</button> : <Link to="/customer/sell-v2" className={cn(primaryPill, "flex h-14 w-full items-center justify-center")}>Trade now</Link>}
+      <p className="text-center text-xs text-muted-foreground">Claim each tier once within your {config.windowDays} days.</p>
+      {ready ? <button type="button" onClick={claim} className={cn(primaryPill, "h-14 w-full")} aria-label={`Claim ${ready.tier.reward.toLocaleString("en-US")}`}>Claim {ready.tier.reward.toLocaleString("en-US")}</button> : <Link to="/customer/sell-v2" className={cn(primaryPill, "flex h-14 w-full items-center justify-center")}>Trade now</Link>}
     </section>
   );
 }
