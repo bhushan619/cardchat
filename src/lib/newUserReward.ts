@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 
 /** New User 7-Day Trading Reward: rules, statuses and the session-scoped prototype store. */
+export type RewardChannel = "app" | "whatsapp";
 export type RewardTier = { id: string; /** 0 = first successful transaction, no minimum amount */ threshold: number; reward: number };
 export type RewardConfig = { enabled: boolean; windowDays: number; tiers: RewardTier[] };
-export type RewardOrder = { id: string; amount: number; status: "success" | "cancelled" | "failed"; at: number };
+export type RewardOrder = { id: string; amount: number; status: "success" | "cancelled" | "failed"; at: number; channel?: RewardChannel };
 export type ClaimState = "claimed" | "in_review" | "rejected";
 export type RewardClaim = { status: ClaimState; amount: number; at: number };
 export type Participant = {
   alias: string;
+  /** Only App users qualify for the New User 7-Day Reward; WhatsApp users are excluded. */
+  channel?: RewardChannel;
   registeredAt: number;
   orders: RewardOrder[];
   claims: Record<string, RewardClaim>;
@@ -43,11 +46,13 @@ export const tierRequirement = (t: RewardTier) =>
   t.threshold === 0 ? "First successful transaction" : `Total successful transactions ≥ ${pointsLabel(t.threshold)}`;
 
 export const activityEnd = (p: Participant, c: RewardConfig) => p.registeredAt + c.windowDays * DAY_MS;
+export const isEligibleParticipant = (p: Participant) => (p.channel ?? "app") === "app";
 
-/** Only successful orders placed inside the activity period count. */
+/** Only successful App orders placed by App users inside the activity period count. */
 export function countedOrders(p: Participant, c: RewardConfig): RewardOrder[] {
+  if (!isEligibleParticipant(p)) return [];
   const end = activityEnd(p, c);
-  return p.orders.filter((o) => o.status === "success" && o.at >= p.registeredAt && o.at < end);
+  return p.orders.filter((o) => o.status === "success" && (o.channel ?? "app") === "app" && o.at >= p.registeredAt && o.at < end);
 }
 export const successfulTotal = (p: Participant, c: RewardConfig) => countedOrders(p, c).reduce((s, o) => s + o.amount, 0);
 export const successfulCount = (p: Participant, c: RewardConfig) => countedOrders(p, c).length;
@@ -57,6 +62,7 @@ export function tierQualified(t: RewardTier, total: number, count: number): bool
 }
 
 export function tierStatus(p: Participant, t: RewardTier, c: RewardConfig, now: number): TierStatus {
+  if (!isEligibleParticipant(p)) return "not_qualified";
   const claim = p.claims[t.id];
   if (claim) return claim.status;
   if (tierQualified(t, successfulTotal(p, c), successfulCount(p, c))) return now >= activityEnd(p, c) ? "expired" : "ready";
@@ -79,7 +85,7 @@ export function reviewClaim(p: Participant, tierId: string, approve: boolean, no
 
 /** Amount actually credited to the account: approved claims only. */
 export const creditedTotal = (p: Participant) =>
-  Object.values(p.claims).reduce((s, cl) => s + (cl.status === "claimed" ? cl.amount : 0), 0);
+  (isEligibleParticipant(p) ? Object.values(p.claims).reduce((s, cl) => s + (cl.status === "claimed" ? cl.amount : 0), 0) : 0);
 export const rewardCost = (ps: Participant[]) => ps.reduce((s, p) => s + creditedTotal(p), 0);
 export const maxReward = (c: RewardConfig) => c.tiers.reduce((s, t) => s + t.reward, 0);
 
@@ -96,6 +102,7 @@ export type RewardClaimRecord = {
 /** One shared claim feed for admin records, reviews and paid-reward reporting. */
 export function claimRecords(participants: Participant[], config: RewardConfig): RewardClaimRecord[] {
   return participants
+    .filter(isEligibleParticipant)
     .flatMap((p) => Object.entries(p.claims).map(([tierId, claim]) => {
       const tier = config.tiers.find((t) => t.id === tierId);
       return {
@@ -125,7 +132,7 @@ export function welcomeRewardProgress(total: number, c: RewardConfig) {
 
 /** The icon stays while the activity runs, or while something is still claimable or under review. */
 export function showRewardIcon(p: Participant, c: RewardConfig, now: number): boolean {
-  if (!c.enabled) return false;
+  if (!c.enabled || !isEligibleParticipant(p)) return false;
   if (now < activityEnd(p, c)) return true;
   return c.tiers.some((t) => ["ready", "in_review"].includes(tierStatus(p, t, c, now)));
 }
@@ -162,14 +169,14 @@ function seed(now: number): RewardState {
   return {
     config: DEFAULT_REWARD_CONFIG,
     participants: [
-      { alias: ME_REWARD_ALIAS, registeredAt: now - 16 * h, orders: [], claims: {} },
-      { alias: "A7X3KP", registeredAt: a, orders: [ord("ORD-7101", 60_000, a + 5 * h), ord("ORD-7118", 40_000, a + 20 * h, "cancelled"), ord("ORD-7140", 120_000, a + 40 * h)],
+      { alias: ME_REWARD_ALIAS, channel: "app", registeredAt: now - 16 * h, orders: [], claims: {} },
+      { alias: "A7X3KP", channel: "app", registeredAt: a, orders: [ord("ORD-7101", 60_000, a + 5 * h), ord("ORD-7118", 40_000, a + 20 * h, "cancelled"), ord("ORD-7140", 120_000, a + 40 * h)],
         claims: { first: paid(1_000, a + 6 * h), t50k: paid(1_500, a + 7 * h) } },
-      { alias: "K9M2BL", registeredAt: k, orders: [ord("ORD-7032", 280_000, k + 10 * h), ord("ORD-7066", 440_000, k + 60 * h)],
+      { alias: "R4P8TN", channel: "app", registeredAt: k, orders: [ord("ORD-7032", 280_000, k + 10 * h), ord("ORD-7066", 440_000, k + 60 * h)],
         claims: { first: paid(1_000, k + 11 * h), t50k: paid(1_500, k + 11 * h), t150k: paid(2_000, k + 11 * h), t350k: paid(4_000, k + 61 * h), t700k: paid(7_000, k + 61 * h) } },
-      { alias: "D3F9RX", registeredAt: d, suspicious: "Same device ID as K9M2BL", orders: [ord("ORD-7155", 55_000, d + 8 * h)],
+      { alias: "D3F9RX", channel: "app", registeredAt: d, suspicious: "Same device ID as R4P8TN", orders: [ord("ORD-7155", 55_000, d + 8 * h)],
         claims: { first: { status: "in_review", amount: 1_000, at: d + 9 * h } } },
-      { alias: "B5N1QW", registeredAt: b, orders: [ord("ORD-6950", 20_000, b + 30 * h), ord("ORD-7160", 90_000, b + 8 * DAY_MS)],
+      { alias: "H2L6YD", channel: "app", registeredAt: b, orders: [ord("ORD-6950", 20_000, b + 30 * h), ord("ORD-7160", 90_000, b + 8 * DAY_MS)],
         claims: { first: paid(1_000, b + 31 * h) } },
     ],
   };

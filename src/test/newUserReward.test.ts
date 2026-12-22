@@ -120,6 +120,33 @@ describe("new user 7-day trading reward", () => {
     expect(creditedTotal(p)).toBe(1000);
     expect(showRewardIcon(p, C, after)).toBe(true);
   });
+
+  it("restricts eligibility, orders, claims and icon visibility to App users only", () => {
+    const waUser = user([100_000], {
+      alias: "WA0001",
+      channel: "whatsapp",
+      claims: { first: { status: "claimed", amount: 1_000, at: now } },
+    });
+    expect(successfulTotal(waUser, C)).toBe(0);
+    expect(tierStatus(waUser, tier("first"), C, now)).toBe("not_qualified");
+    expect(tierStatus(waUser, tier("t50k"), C, now)).toBe("not_qualified");
+    expect(claimTier(waUser, "t50k", C, now)).toBe(waUser);
+    expect(showRewardIcon(waUser, C, now)).toBe(false);
+    expect(creditedTotal(waUser)).toBe(0);
+    expect(rewardCost([waUser])).toBe(0);
+    expect(claimRecords([waUser], C)).toEqual([]);
+
+    const appUserMixedOrders = user([], {
+      channel: "app",
+      orders: [
+        { id: "wa-1", amount: 60_000, status: "success", at: T0 + 1, channel: "whatsapp" },
+        { id: "app-1", amount: 20_000, status: "success", at: T0 + 2, channel: "app" },
+      ],
+    });
+    expect(successfulTotal(appUserMixedOrders, C)).toBe(20_000);
+    expect(tierStatus(appUserMixedOrders, tier("first"), C, now)).toBe("ready");
+    expect(tierStatus(appUserMixedOrders, tier("t50k"), C, now)).toBe("not_qualified");
+  });
 });
 
 describe("withdrawal limits", () => {

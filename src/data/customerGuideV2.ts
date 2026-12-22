@@ -171,10 +171,10 @@ export const customerGuideV2: GuideTopic[] = [
     id: "welcome-bonus",
     title: "7-Day Welcome Bonus",
     icon: Gift,
-    description: "Rewards for trading in your first 7 days.",
+    description: "App-only rewards for trading in your first 7 days.",
     steps: [
-      { text: "The bonus runs for 7 days from registration. A countdown shows the time left." },
-      { text: "Your successful trades add up over the period. Failed and cancelled orders don't count." },
+      { text: "The bonus is for App users only (WhatsApp users and WhatsApp trades are not eligible) and runs for 7 days from registration. A countdown shows the time left." },
+      { text: "Your successful App trades add up over the period. Failed and cancelled orders don't count." },
       { text: "Milestones: first successful trade 1,000 · total of 50,000 → 1,500 · 150,000 → 2,000 · 350,000 → 4,000 · 700,000 → 7,000. Up to 15,500 in all." },
       { text: "The progress bar shows how far you are from the next milestone." },
       { text: "When a milestone is reached, tap 'Claim'. Each milestone can be claimed once; some claims are reviewed before they're credited." },

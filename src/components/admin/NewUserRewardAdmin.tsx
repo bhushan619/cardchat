@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { formatDateTime } from "@/lib/dateTime";
 import PointsAmount from "@/components/admin/PointsAmount";
 import {
-  activityEnd, claimRecords, countedOrders, creditedTotal, maxReward, pointsLabel, reviewClaim, rewardCost, saveRewardConfig, STATUS_LABEL, successfulCount,
+  activityEnd, claimRecords, countedOrders, creditedTotal, isEligibleParticipant, maxReward, pointsLabel, reviewClaim, rewardCost, saveRewardConfig, STATUS_LABEL, successfulCount,
   successfulTotal, tierRequirement, tierStatus, updateParticipant, useRewardState, validateConfig, type RewardConfig, type TierStatus,
 } from "@/lib/newUserReward";
 
@@ -31,15 +31,16 @@ export default function NewUserRewardAdmin({ canEdit }: { canEdit: boolean }) {
   const [selectedAlias, setSelectedAlias] = useState<string | null>(null);
   const now = Date.now();
 
-  const shown = participants.filter((p) => p.alias.toLowerCase().includes(search.trim().toLowerCase()));
+  const eligible = useMemo(() => participants.filter(isEligibleParticipant), [participants]);
+  const shown = eligible.filter((p) => p.alias.toLowerCase().includes(search.trim().toLowerCase()));
   const claims = useMemo(
-    () => claimRecords(participants, config).filter((r) => r.alias.toLowerCase().includes(search.trim().toLowerCase())),
-    [participants, config, search],
+    () => claimRecords(eligible, config).filter((r) => r.alias.toLowerCase().includes(search.trim().toLowerCase())),
+    [eligible, config, search],
   );
-  const pending = participants.reduce((n, p) => n + Object.values(p.claims).filter((c) => c.status === "in_review").length, 0);
-  const paidCount = participants.reduce((n, p) => n + Object.values(p.claims).filter((c) => c.status === "claimed").length, 0);
-  const activeCount = participants.filter((p) => now < activityEnd(p, config)).length;
-  const selected = participants.find((p) => p.alias === selectedAlias);
+  const pending = eligible.reduce((n, p) => n + Object.values(p.claims).filter((c) => c.status === "in_review").length, 0);
+  const paidCount = eligible.reduce((n, p) => n + Object.values(p.claims).filter((c) => c.status === "claimed").length, 0);
+  const activeCount = eligible.filter((p) => now < activityEnd(p, config)).length;
+  const selected = eligible.find((p) => p.alias === selectedAlias);
 
   const setTier = (id: string, field: "threshold" | "reward", value: string) =>
     setDraft((d) => ({ ...d, tiers: d.tiers.map((t) => (t.id === id ? { ...t, [field]: Number(value) } : t)) }));
@@ -60,7 +61,7 @@ export default function NewUserRewardAdmin({ canEdit }: { canEdit: boolean }) {
         {[
           ["Active participants", activeCount.toLocaleString()],
           ["Rewards claimed", paidCount.toLocaleString()],
-          ["Total reward cost", rewardCost(participants)],
+          ["Total reward cost", rewardCost(eligible)],
           ["Waiting for review", pending.toLocaleString()],
         ].map(([label, value]) => (
           <div key={label} className="rounded-xl border bg-card p-4 text-center">
@@ -74,7 +75,7 @@ export default function NewUserRewardAdmin({ canEdit }: { canEdit: boolean }) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-heading text-sm font-semibold">Activity rules</h3>
-            <p className="text-xs text-muted-foreground">Up to <PointsAmount value={maxReward(draft)} /> per new user. Changes apply to rewards not yet claimed.</p>
+            <p className="text-xs text-muted-foreground">App users only (WhatsApp users excluded). Up to <PointsAmount value={maxReward(draft)} /> per new App user. Changes apply to rewards not yet claimed.</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
@@ -271,7 +272,7 @@ export default function NewUserRewardAdmin({ canEdit }: { canEdit: boolean }) {
 
               <section aria-label={`${selected.alias} qualifying orders`}>
                 <h3 className="mb-1 text-sm font-semibold">Qualifying orders</h3>
-                <p className="mb-2 text-xs text-muted-foreground">Only successful orders inside the activity period count.</p>
+                <p className="mb-2 text-xs text-muted-foreground">Only successful App orders inside the activity period count.</p>
                 <ul className="divide-y rounded-lg border">
                   {countedOrders(selected, config).map((order) => (
                     <li key={order.id} className="flex items-center justify-between gap-3 p-3 text-xs">
