@@ -138,3 +138,7 @@
 ## Admin New User Reward reference layout
 - [x] Match the supplied rules table, review/progress tabs, summaries, filters and pagination without changing reward eligibility.
 - [x] Verify rule editing, claim review, filtered exports and the compact layout.
+
+## V2 Home all cards and rate filters
+- [x] Default to All Cards and support card-specific selection.
+- [x] Add reference-style price sort and face-value sheets; test and verify desktop/mobile.

@@ -27,3 +27,21 @@ export function cardValues(card: string, currency: string, format: string) {
   const source = cardRates.find(r => r.cardType === card && r.currency === currency && r.cardFormat === format);
   return source ? expandDenominations(source.denominationSpec) : [];
 }
+export type RateSort = "default" | "high" | "low";
+export function acceptsFaceValue(rate: HomeRate, value: number) {
+  if (!Number.isFinite(value) || value <= 0) return false;
+  const spec = cardRates.find(r => String(r.id) === rate.id)?.denominationSpec;
+  if (!spec) return false;
+  if (spec.kind === "any") return true;
+  if (spec.kind === "list") return spec.values.includes(value);
+  if (spec.kind === "range") return value >= spec.min && value <= spec.max;
+  return value >= (spec.min ?? spec.of) && value <= (spec.max ?? Infinity) && Math.abs(value / spec.of - Math.round(value / spec.of)) < 1e-9;
+}
+export function filterCustomerRates(rates: HomeRate[], filters: { card?: string; currency?: string; format?: string; faceValue?: number; sort?: RateSort }) {
+  const result = rates.filter(r => (!filters.card || filters.card === "all" || r.card === filters.card)
+    && (!filters.currency || r.currency === filters.currency) && (!filters.format || r.format === filters.format)
+    && (!filters.faceValue || acceptsFaceValue(r, filters.faceValue)));
+  if (filters.sort === "high") result.sort((a,b) => b.rate - a.rate);
+  if (filters.sort === "low") result.sort((a,b) => a.rate - b.rate);
+  return result;
+}

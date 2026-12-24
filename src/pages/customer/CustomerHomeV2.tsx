@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChevronDown, CreditCard, Calculator, Trophy, Wallet, Badge, HelpCircle } from "lucide-react";
+import { SlidersHorizontal, ChevronDown, CreditCard, Calculator, Trophy, Wallet, Badge, HelpCircle } from "lucide-react";
 import NotificationInbox from "@/components/customer/NotificationInbox";
 import CustomerLayout from "@/components/customer/CustomerLayout";
 import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
@@ -9,25 +9,33 @@ import { faceValueLabel } from "@/lib/cardCurrency";
 import { cardImageFor } from "@/lib/cardRateImages";
 import { CardImage } from "@/components/customer/CardImage";
 import { cardPalette, CardIcon, RateChart, RateRow, type HomeRate } from "@/components/customer/home/HomeRateParts";
-import { cardValues, customerRates, findCustomerRate } from "@/lib/customerRateCatalog";
+import { cardValues, customerRates, findCustomerRate, filterCustomerRates, type RateSort } from "@/lib/customerRateCatalog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import HomeSheets, { type HomeSheet } from "@/components/customer/home/HomeSheets";
+import RateFilterSheets from "@/components/customer/home/RateFilterSheets";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import HomeTour from "@/components/customer/home/HomeTour";
 import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
 
 export default function CustomerHomeV2() {
  const { navigate } = useCustomerNavigation();
  const [params,setParams]=useSearchParams();
- const card=params.get("card") || "iTunes US";
+ const card=params.get("card") || "all";
+ const allCards=card === "all";
  const requestedCurrency=params.get("currency") || "USD";
  const format=params.get("type") || "Physical";
  const period=["1D","7D","30D","90D"].includes(params.get("period") || "") ? params.get("period")! : "30D";
- const rate=findCustomerRate(card,requestedCurrency,format);
+ const rate=findCustomerRate(allCards ? "iTunes US" : card,requestedCurrency,format);
  const currency=rate.currency;
  const amounts=cardValues(rate.card,currency,rate.format);
  const requestedAmount=Number(params.get("amount") || 100);
  const amount=amounts.includes(requestedAmount) ? requestedAmount : amounts.includes(100) ? 100 : amounts[0] ?? 100;
  const homeRates=customerRates();
+ const sort:RateSort=["high","low"].includes(params.get("sort") || "") ? params.get("sort") as RateSort : "default";
+ const faceValue=Number(params.get("faceValue")) || undefined;
+ const visibleRates=filterCustomerRates(homeRates,{card,currency:allCards ? params.get("currency") || undefined : currency,format:params.get("type") || undefined,faceValue,sort});
+ const [filterSheet,setFilterSheet]=useState<"sort" | "face" | null>(null);
+ const applyFilter=(key:string,value:string)=>{setParams(prev=>{const next=new URLSearchParams(prev);if(value) next.set(key,value);else next.delete(key);return next;});setFilterSheet(null);};
  const [sheet,setSheet]=useState<HomeSheet | null>(null);
  const [sale,setSale]=useState<HomeRate>(rate);
  const [trendOpen,setTrendOpen]=useState(true);
@@ -36,7 +44,7 @@ export default function CustomerHomeV2() {
  const apply=(value:string)=>{setParams(prev=>{const p=new URLSearchParams(prev);p.set(sheet === "amount" ? "amount" : sheet === "card" ? "card" : sheet === "currency" ? "currency" : "type",value);return p;});setSheet(null);};
  const sell=(r:HomeRate)=>{setSale(r);setSheet("agent");};
  const actions=[{name:"Sell Cards",icon:CreditCard,run:()=>navigate("/customer/sell-v2")},{name:"Rewards",icon:Badge,run:()=>navigate("/customer/rewards")},{name:"Leaderboard",icon:Trophy,run:()=>navigate("/customer/ranking")},{name:"Wallet",icon:Wallet,run:()=>navigate("/customer/me",{state:{openWallet:true}})},{name:"Calculator",icon:Calculator,run:()=>navigate("/customer/sell-v2")}];
- return <CustomerLayout><main className="v2-home space-y-4 p-5"><header className="flex flex-wrap items-center justify-between gap-2"><h1 className="min-w-0 text-xl font-bold tracking-tight">Gift card rates</h1><div className="flex shrink-0 items-center gap-2"><NotificationInbox /></div></header><div className="grid grid-cols-[1.4fr_0.8fr_0.9fr] gap-2" data-v2-tour="selectors">{[{id:"card" as const,label:"Gift card",value:rate.card},{id:"currency" as const,label:"Currency",value:currency},{id:"format" as const,label:"Card type",value:rate.format}].map(s=><button key={s.id} onClick={()=>setSheet(s.id)} aria-label={`Select ${s.label}`} className="flex min-w-0 items-center gap-2 rounded-xl border bg-card px-2.5 py-2 text-left">{s.id === "card" && <CardIcon card={rate.card} small/>}<span className="min-w-0 flex-1"><span className="block text-[10px] text-muted-foreground">{s.label}</span><span className="block truncate text-sm font-semibold">{s.value}</span></span><ChevronDown className="h-3.5 w-3.5 shrink-0"/></button>)}</div><section aria-label="Selected card rate" data-card-palette={cardImageFor(rate.card).trendShade} style={cardPalette(rate.card)} className="v2-price-card !rounded-[20px] !p-3">
+ return <CustomerLayout><main className="v2-home space-y-4 p-5"><header className="flex flex-wrap items-center justify-between gap-2"><h1 className="min-w-0 text-xl font-bold tracking-tight">Gift card rates</h1><div className="flex shrink-0 items-center gap-2"><NotificationInbox /></div></header><div className="grid grid-cols-[1.4fr_0.8fr_0.9fr] gap-2" data-v2-tour="selectors">{[{id:"card" as const,label:"Gift card",value:allCards ? "All Cards" : rate.card},{id:"currency" as const,label:"Currency",value:allCards && !params.has("currency") ? "All currencies" : currency},{id:"format" as const,label:"Card type",value:rate.format}].map(s=><button key={s.id} onClick={()=>setSheet(s.id)} aria-label={`Select ${s.label}`} className="flex min-w-0 items-center gap-2 rounded-xl border bg-card px-2.5 py-2 text-left">{s.id === "card" && (allCards ? <CreditCard className="h-7 w-7 shrink-0 text-accent"/> : <CardIcon card={rate.card} small/>)}<span className="min-w-0 flex-1"><span className="block text-[10px] text-muted-foreground">{s.label}</span><span className="block truncate text-sm font-semibold">{s.value}</span></span><ChevronDown className="h-3.5 w-3.5 shrink-0"/></button>)}</div><section aria-label="Selected card rate" data-card-palette={cardImageFor(rate.card).trendShade} style={cardPalette(rate.card)} className="v2-price-card !rounded-[20px] !p-3">
   <Collapsible open={trendOpen} onOpenChange={setTrendOpen} data-v2-tour="trend">
     <div className="flex items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -65,5 +73,5 @@ export default function CustomerHomeV2() {
       </CollapsibleContent>
     </Collapsible>
   <button data-v2-tour="sell" className="v2-home-primary mt-2 !min-h-11 !rounded-xl !py-2.5 !text-sm" onClick={()=>sell(rate)}><CreditCard className="h-5 w-5"/>Sell {rate.card} Card</button>
-</section><div className="grid grid-cols-3 gap-x-2 gap-y-3 min-[420px]:grid-cols-5">{actions.map(a=><button key={a.name} onClick={a.run} className="flex min-h-[88px] min-w-0 flex-col items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-accent/15 bg-card text-accent"><a.icon className="h-7 w-7"/></span><span className="text-[14px] font-semibold leading-5 tracking-tight">{a.name}</span></button>)}</div><section data-v2-tour="rates"><div className="mb-3 flex items-center justify-between gap-3"><h2 className="shrink-0 text-base font-bold">Live Card Rates</h2><p className="max-w-[55%] text-right text-xs leading-4 text-muted-foreground">Rates are refreshed every minute.</p></div><div className="space-y-3">{homeRates.filter(r=>r.card===rate.card && r.currency===currency).map(r=><RateRow key={r.id} rate={r} onClick={()=>sell(r)}/>)}</div></section><button onClick={()=>setTour(-1)} className="flex items-center gap-1.5 text-xs text-muted-foreground"><HelpCircle className="h-3.5 w-3.5"/>Take a quick tour</button></main>{sheet && <HomeSheets key={sheet} amount={amount} sheet={sheet} rate={sheet === "agent" ? sale : rate} currency={currency} onClose={()=>setSheet(null)} onApply={apply} onChat={agent=>{setSheet(null);navigate("/customer/chat",{state:{v2Rate:{...sale,currency},v2Agent:agent}});}}/>}{tour!==null && <HomeTour step={tour} onSkip={finishTour} onNext={()=>tour===4 ? finishTour() : setTour(tour+1)}/>}</CustomerLayout>;
+</section><div className="grid grid-cols-3 gap-x-2 gap-y-3 min-[420px]:grid-cols-5">{actions.map(a=><button key={a.name} onClick={a.run} className="flex min-h-[88px] min-w-0 flex-col items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-accent/15 bg-card text-accent"><a.icon className="h-7 w-7"/></span><span className="text-[14px] font-semibold leading-5 tracking-tight">{a.name}</span></button>)}</div><section data-v2-tour="rates"><div className="mb-3 flex items-center justify-between gap-3"><h2 className="shrink-0 text-base font-bold">Live Card Rates</h2><div className="flex min-w-0 items-center gap-1"><p className="text-right text-xs leading-4 text-muted-foreground">Rates are refreshed every minute.</p><DropdownMenu><DropdownMenuTrigger asChild><button aria-label="Rate filters" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${sort!=="default" || faceValue ? "bg-accent/10 text-accent" : "text-muted-foreground"}`}><SlidersHorizontal className="h-4 w-4"/></button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={()=>setFilterSheet("sort")}>Sort by price</DropdownMenuItem><DropdownMenuItem onSelect={()=>setFilterSheet("face")}>Filter by face value</DropdownMenuItem>{(sort!=="default" || faceValue) && <DropdownMenuItem onSelect={()=>{setParams(prev=>{const next=new URLSearchParams(prev);next.delete("sort");next.delete("faceValue");return next;});}}>Clear rate filters</DropdownMenuItem>}</DropdownMenuContent></DropdownMenu></div></div><div className="space-y-3" role="region" aria-label="Live card offers">{visibleRates.map(r=><RateRow key={r.id} rate={r} onClick={()=>sell(r)}/>)}{!visibleRates.length && <p className="rounded-xl border p-4 text-sm text-muted-foreground">No rates match these filters. Try another face value or clear the filters.</p>}</div></section><button onClick={()=>setTour(-1)} className="flex items-center gap-1.5 text-xs text-muted-foreground"><HelpCircle className="h-3.5 w-3.5"/>Take a quick tour</button></main>{sheet && <HomeSheets key={sheet} selectedCard={card} allCards={allCards} amount={amount} sheet={sheet} rate={sheet === "agent" ? sale : rate} currency={sheet === "agent" ? sale.currency : currency} onClose={()=>setSheet(null)} onApply={apply} onChat={agent=>{setSheet(null);navigate("/customer/chat",{state:{v2Rate:sale,v2Agent:agent}});}}/>}{filterSheet && <RateFilterSheets key={filterSheet} sheet={filterSheet} sort={sort} faceValue={faceValue} onClose={()=>setFilterSheet(null)} onApply={value=>applyFilter(filterSheet === "sort" ? "sort" : "faceValue",value)}/>} {tour!==null && <HomeTour step={tour} onSkip={finishTour} onNext={()=>tour===4 ? finishTour() : setTour(tour+1)}/>}</CustomerLayout>;
 }

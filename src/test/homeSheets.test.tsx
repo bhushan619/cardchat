@@ -1,8 +1,9 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import CustomerHomeV2 from "@/pages/customer/CustomerHomeV2";
 import HomeSheets from "@/components/customer/home/HomeSheets";
+import RateFilterSheets from "@/components/customer/home/RateFilterSheets";
 import { homeRates } from "@/components/customer/home/HomeRateParts";
 
 vi.mock("@/components/customer/CustomerLayout", () => ({ default: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
@@ -10,6 +11,47 @@ vi.mock("@/components/customer/home/HomeTour", () => ({ default: () => null }));
 
 afterEach(cleanup);
 describe("V2 rate selection", () => {
+  it("applies face values only on confirmation and blocks invalid custom values", () => {
+    const onApply = vi.fn();
+    render(<RateFilterSheets sheet="face" sort="default" onClose={vi.fn()} onApply={onApply} />);
+    fireEvent.click(screen.getByRole("radio", {name: "100"}));
+    expect(onApply).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", {name: "Apply filter"}));
+    expect(onApply).toHaveBeenLastCalledWith("100");
+    fireEvent.change(screen.getByRole("textbox", {name: "Custom face value"}), {target: {value: "0"}});
+    expect(screen.getByRole("button", {name: "Apply filter"})).toBeDisabled();
+    fireEvent.change(screen.getByRole("textbox", {name: "Custom face value"}), {target: {value: "123.5"}});
+    fireEvent.click(screen.getByRole("button", {name: "Apply filter"}));
+    expect(onApply).toHaveBeenLastCalledWith("123.5");
+    fireEvent.click(screen.getByRole("radio", {name: "Any value"}));
+    fireEvent.click(screen.getByRole("button", {name: "Apply filter"}));
+    expect(onApply).toHaveBeenLastCalledWith("");
+  });
+  it("applies price sorting when the chosen direction is tapped", () => {
+    const onApply = vi.fn();
+    render(<RateFilterSheets sheet="sort" sort="default" onClose={vi.fn()} onApply={onApply} />);
+    fireEvent.click(screen.getByRole("radio", {name: "High to low"}));
+    expect(onApply).toHaveBeenLastCalledWith("high");
+    fireEvent.click(screen.getByRole("radio", {name: "Low to high"}));
+    expect(onApply).toHaveBeenLastCalledWith("low");
+    fireEvent.click(screen.getByRole("radio", {name: "Default order"}));
+    expect(onApply).toHaveBeenLastCalledWith("");
+  });
+  it("defaults to All Cards and restores every offer after choosing All Cards", () => {
+    render(<MemoryRouter initialEntries={["/customer/home-v2"]}><CustomerHomeV2 /></MemoryRouter>);
+    const selector = screen.getByRole("button", {name: "Select Gift card"});
+    expect(selector).toHaveTextContent("All Cards");
+    expect(within(screen.getByRole("region", {name: "Live card offers"})).getAllByRole("article")).toHaveLength(homeRates.length);
+    fireEvent.click(selector);
+    fireEvent.click(screen.getByRole("radio", {name: /^iTunes US /}));
+    fireEvent.click(screen.getByRole("button", {name: "Apply"}));
+    expect(selector).toHaveTextContent("iTunes US");
+    expect(within(screen.getByRole("region", {name: "Live card offers"})).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.card === "iTunes US").length);
+    fireEvent.click(selector);
+    fireEvent.click(screen.getByRole("radio", {name: "All Cards Every available gift card"}));
+    fireEvent.click(screen.getByRole("button", {name: "Apply"}));
+    expect(within(screen.getByRole("region", {name: "Live card offers"})).getAllByRole("article")).toHaveLength(homeRates.length);
+  });
   it("applies a supported amount only after confirmation in the amount sheet", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2?amount=100&period=90D"]}><CustomerHomeV2 /></MemoryRouter>);
     const selector = screen.getByRole("button", { name: "Card amount" });
