@@ -9,7 +9,8 @@ import { faceValueLabel } from "@/lib/cardCurrency";
 import { cardImageFor } from "@/lib/cardRateImages";
 import { CardImage } from "@/components/customer/CardImage";
 import { cardPalette, CardIcon, RateChart, RateRow, type HomeRate } from "@/components/customer/home/HomeRateParts";
-import { customerRates, findCustomerRate } from "@/lib/customerRateCatalog";
+import { cardValues, customerRates, findCustomerRate } from "@/lib/customerRateCatalog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import HomeSheets, { type HomeSheet } from "@/components/customer/home/HomeSheets";
 import HomeTour from "@/components/customer/home/HomeTour";
 import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
@@ -23,6 +24,9 @@ export default function CustomerHomeV2() {
  const period=["1D","7D","30D","90D"].includes(params.get("period") || "") ? params.get("period")! : "30D";
  const rate=findCustomerRate(card,requestedCurrency,format);
  const currency=rate.currency;
+ const amounts=cardValues(rate.card,currency,rate.format);
+ const requestedAmount=Number(params.get("amount") || 100);
+ const amount=amounts.includes(requestedAmount) ? requestedAmount : amounts.includes(100) ? 100 : amounts[0] ?? 100;
  const homeRates=customerRates();
  const [sheet,setSheet]=useState<HomeSheet | null>(null);
  const [sale,setSale]=useState<HomeRate>(rate);
@@ -35,17 +39,20 @@ export default function CustomerHomeV2() {
   <div data-v2-tour="trend">
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0 flex-1">
-        <span className="inline-block max-w-full rounded-full border bg-card px-3 py-1.5 text-sm font-semibold text-accent" title={rate.range}>{rate.range}</span>
+        <Select value={String(amount)} onValueChange={value=>setParams(prev=>{const next=new URLSearchParams(prev);next.set("amount",value);return next;})}>
+          <SelectTrigger aria-label="Card amount" className="h-10 w-fit min-w-24 gap-3 rounded-full bg-card font-semibold text-accent"><SelectValue /></SelectTrigger>
+          <SelectContent>{amounts.map(value=><SelectItem key={value} value={String(value)}>{faceValueLabel(currency,value)}</SelectItem>)}</SelectContent>
+        </Select>
         <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-bold leading-tight">
-          <PointsAmount value={rate.rate * 100} className="text-[32px] tracking-tight min-[420px]:text-[36px]" iconClassName="h-7 w-7 text-accent" />
-          <span className="text-base font-medium text-muted-foreground">/ {faceValueLabel(currency, 100)}</span>
+          <PointsAmount value={rate.rate * amount} className="text-[32px] tracking-tight min-[420px]:text-[36px]" iconClassName="h-7 w-7 text-accent" />
+          <span className="text-base font-medium text-muted-foreground">/ {faceValueLabel(currency, amount)}</span>
         </p>
-        <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-accent/10 px-3 py-1 text-xs text-accent"><span className="font-semibold">↗ {rate.card.startsWith("Amazon") ? "1.8" : "2.4"}%</span> past {period === "1D" ? "day" : `${period.slice(0, -1)} days`}</span>
       </div>
       <CardImage card={rate.card} size={64} className="mt-5 rotate-[8deg] shadow-sm" />
     </div>
-    <div className="mt-4 flex justify-end">
-      <div className="flex rounded-xl border bg-card p-1" aria-label="Price trend period">{["1D","7D","30D","90D"].map(p=><button key={p} aria-pressed={period===p} onClick={()=>setParams(prev=>{const next=new URLSearchParams(prev);next.set("period",p);return next;})} className={`min-h-9 min-w-10 rounded-lg px-3 py-1.5 text-sm ${period===p ? "bg-accent font-semibold text-white" : "text-muted-foreground"}`}>{p}</button>)}</div>
+    <div className="mt-4 flex items-center justify-between gap-2">
+      <span className="inline-flex items-center flex-wrap gap-1 rounded-full bg-accent/10 px-2 py-1 text-[10px] text-accent"><span className="font-semibold">↗ {rate.card.startsWith("Amazon") ? "1.8" : "2.4"}%</span> past {period === "1D" ? "day" : `${period.slice(0, -1)} days`}</span>
+      <div className="flex rounded-xl border bg-card p-1" aria-label="Price trend period">{["1D","7D","30D","90D"].map(p=><button key={p} aria-pressed={period===p} onClick={()=>setParams(prev=>{const next=new URLSearchParams(prev);next.set("period",p);return next;})} className={`min-h-9 min-w-9 rounded-lg px-2 py-1.5 text-xs ${period===p ? "bg-accent font-semibold text-white" : "text-muted-foreground"}`}>{p}</button>)}</div>
     </div>
     <RateChart card={rate.card} period={period} rate={rate.rate} currency={currency}/>
   </div>

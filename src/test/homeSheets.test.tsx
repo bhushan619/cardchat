@@ -10,6 +10,13 @@ vi.mock("@/components/customer/home/HomeTour", () => ({ default: () => null }));
 
 afterEach(cleanup);
 describe("V2 rate selection", () => {
+  it("uses the supported selected face value for the displayed estimate", () => {
+    render(<MemoryRouter initialEntries={["/customer/home-v2?amount=50"]}><CustomerHomeV2 /></MemoryRouter>);
+    expect(screen.getByRole("combobox", { name: "Card amount" })).toHaveTextContent("$50");
+    expect(screen.getByText("/ $50")).toBeInTheDocument();
+    const rate = homeRates.find(r => r.card === "iTunes US" && r.currency === "USD" && r.format === "Physical")!;
+    expect(screen.getByLabelText(`${(rate.rate * 50).toLocaleString("en-US")} points`)).toBeInTheDocument();
+  });
   it("defaults Home and its card-type modal to Physical", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2"]}><CustomerHomeV2 /></MemoryRouter>);
     const selector = screen.getByRole("button", { name: "Select Card type" });
