@@ -10,9 +10,26 @@ vi.mock("@/components/customer/home/HomeTour", () => ({ default: () => null }));
 
 afterEach(cleanup);
 describe("V2 rate selection", () => {
+  it("applies a supported amount only after confirmation in the amount sheet", () => {
+    render(<MemoryRouter initialEntries={["/customer/home-v2?amount=100&period=90D"]}><CustomerHomeV2 /></MemoryRouter>);
+    const selector = screen.getByRole("button", { name: "Card amount" });
+    fireEvent.click(selector);
+    expect(screen.getByRole("radio", { name: "$100" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("radio", { name: "$50" }));
+    expect(selector).toHaveTextContent("$100");
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(selector).toHaveTextContent("$50");
+    const rate = homeRates.find(r => r.card === "iTunes US" && r.currency === "USD" && r.format === "Physical")!;
+    expect(screen.getByLabelText(`${(rate.rate * 50).toLocaleString("en-US")} points`)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "90D" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(selector);
+    fireEvent.click(screen.getByRole("radio", { name: "$200" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close selection" }));
+    expect(selector).toHaveTextContent("$50");
+  });
   it("uses the supported selected face value for the displayed estimate", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2?amount=50"]}><CustomerHomeV2 /></MemoryRouter>);
-    expect(screen.getByRole("combobox", { name: "Card amount" })).toHaveTextContent("$50");
+    expect(screen.getByRole("button", { name: "Card amount" })).toHaveTextContent("$50");
     const rate = homeRates.find(r => r.card === "iTunes US" && r.currency === "USD" && r.format === "Physical")!;
     expect(screen.getByLabelText(`${(rate.rate * 50).toLocaleString("en-US")} points`)).toBeInTheDocument();
   });
@@ -21,7 +38,7 @@ describe("V2 rate selection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Hide chart" }));
     expect(screen.getByRole("button", { name: "Show chart" })).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByLabelText("Price trend period")).not.toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Card amount" })).toHaveTextContent("$50");
+    expect(screen.getByRole("button", { name: "Card amount" })).toHaveTextContent("$50");
     expect(screen.getByRole("button", { name: "Sell iTunes US Card" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Show chart" }));
     expect(screen.getByLabelText("Price trend period")).toBeInTheDocument();
