@@ -130,7 +130,7 @@ export default function WalletV2(p: WalletV2Props) {
               {shown ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
             </button>
           </div>
-          <p className="relative mt-2 text-[40px] font-bold leading-[48px]" data-testid="wallet-balance">
+          <p className="relative mt-2 font-heading text-[40px] font-bold leading-[48px]" data-testid="wallet-balance">
             {shown ? <PointsAmount value={p.balance} /> : "••••••"}
           </p>
           <p className="relative text-[12px] text-white/75">1 Point = 1 Naira</p>

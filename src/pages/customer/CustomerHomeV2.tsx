@@ -44,7 +44,7 @@ export default function CustomerHomeV2() {
         <CardImage card={rate.card} size={40} className="shadow-sm" />
         <div className="min-w-0">
           <p className="text-[10px] text-muted-foreground">Estimated points</p>
-          <PointsAmount value={rate.rate * amount} className="text-[24px] tracking-tight min-[420px]:text-[28px]" iconClassName="h-5 w-5 text-accent" />
+          <PointsAmount value={rate.rate * amount} className="font-heading text-[24px] font-bold tracking-tight min-[420px]:text-[28px]" iconClassName="h-5 w-5 text-accent" />
         </div>
       </div>
       <div className="flex shrink-0 flex-col items-end">
