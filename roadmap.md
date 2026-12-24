@@ -142,3 +142,7 @@
 ## V2 Home all cards and rate filters
 - [x] Default to All Cards and support card-specific selection.
 - [x] Add reference-style price sort and face-value sheets; test and verify desktop/mobile.
+
+## V2 independent and linked rates
+- [x] Restore the upper selectors and add lower-list currency filtering and Pin linking.
+- [x] Test mode isolation, linked updates, sorting and mobile layout.

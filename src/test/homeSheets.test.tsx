@@ -37,20 +37,52 @@ describe("V2 rate selection", () => {
     fireEvent.click(screen.getByRole("radio", {name: "Default order"}));
     expect(onApply).toHaveBeenLastCalledWith("");
   });
-  it("defaults to All Cards and restores every offer after choosing All Cards", () => {
-    render(<MemoryRouter initialEntries={["/customer/home-v2"]}><CustomerHomeV2 /></MemoryRouter>);
+  it("restores the upper card selector and keeps independent offers unchanged", () => {
+    render(<MemoryRouter initialEntries={["/customer/home-v2?card=all"]}><CustomerHomeV2 /></MemoryRouter>);
     const selector = screen.getByRole("button", {name: "Select Gift card"});
-    expect(selector).toHaveTextContent("All Cards");
-    expect(within(screen.getByRole("region", {name: "Live card offers"})).getAllByRole("article")).toHaveLength(homeRates.length);
+    expect(selector).toHaveTextContent("iTunes US");
+    const offers = screen.getByRole("region", {name: "Live card offers"});
+    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.length);
+    fireEvent.click(selector);
+    expect(screen.queryByRole("radio", {name: /All Cards/})).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", {name: /^Amazon US /}));
+    fireEvent.click(screen.getByRole("button", {name: "Apply"}));
+    expect(selector).toHaveTextContent("Amazon US");
+    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.length);
+    fireEvent.click(screen.getByRole("button", {name: "Pin rates to chart"}));
+    expect(screen.getByText("Linked Mode")).toBeInTheDocument();
+    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.card === "Amazon US" && r.currency === "USD" && r.format === "Physical").length);
     fireEvent.click(selector);
     fireEvent.click(screen.getByRole("radio", {name: /^iTunes US /}));
     fireEvent.click(screen.getByRole("button", {name: "Apply"}));
-    expect(selector).toHaveTextContent("iTunes US");
-    expect(within(screen.getByRole("region", {name: "Live card offers"})).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.card === "iTunes US").length);
-    fireEvent.click(selector);
-    fireEvent.click(screen.getByRole("radio", {name: "All Cards Every available gift card"}));
-    fireEvent.click(screen.getByRole("button", {name: "Apply"}));
-    expect(within(screen.getByRole("region", {name: "Live card offers"})).getAllByRole("article")).toHaveLength(homeRates.length);
+    expect(within(offers).getAllByRole("article")).toHaveLength(1);
+    expect(offers).toHaveTextContent("iTunes US");
+    fireEvent.click(screen.getByRole("button", {name: "Pin rates to chart"}));
+    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.length);
+  });
+  it("keeps independent currency filtering separate and restores it after unpinning", () => {
+    render(<MemoryRouter initialEntries={["/customer/home-v2?ratesCurrency=GBP&sort=low"]}><CustomerHomeV2 /></MemoryRouter>);
+    const offers = screen.getByRole("region", {name: "Live card offers"});
+    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.currency === "GBP").length);
+    expect(screen.getByRole("button", {name: "Select Currency"})).toHaveTextContent("USD");
+    fireEvent.click(screen.getByRole("button", {name: "Pin rates to chart"}));
+    expect(offers).toHaveTextContent("iTunes US");
+    expect(within(offers).getAllByRole("article")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", {name: "Pin rates to chart"}));
+    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.currency === "GBP").length);
+  });
+  it("applies the independent currency draft only on confirmation", () => {
+    const onApply=vi.fn();
+    render(<RateFilterSheets sheet="currency" sort="default" currencies={["USD","CAD"]} onClose={vi.fn()} onApply={onApply}/>);
+    fireEvent.click(screen.getByRole("radio",{name:"CAD"}));
+    expect(onApply).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button",{name:"Apply filter"}));
+    expect(onApply).toHaveBeenLastCalledWith("CAD");
+  });
+  it("only shows the two price directions for Home modes", () => {
+    render(<RateFilterSheets sheet="sort" sort="default" directionsOnly onClose={vi.fn()} onApply={vi.fn()}/>);
+    expect(screen.getAllByRole("radio")).toHaveLength(2);
+    expect(screen.queryByRole("radio",{name:"Default order"})).not.toBeInTheDocument();
   });
   it("applies a supported amount only after confirmation in the amount sheet", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2?amount=100&period=90D"]}><CustomerHomeV2 /></MemoryRouter>);
