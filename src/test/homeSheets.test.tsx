@@ -18,12 +18,12 @@ describe("V2 rate selection", () => {
   });
   it("collapses the trend without hiding the estimate or sell action", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2?amount=50"]}><CustomerHomeV2 /></MemoryRouter>);
-    fireEvent.click(screen.getByRole("button", { name: "Hide trend" }));
-    expect(screen.getByRole("button", { name: "Show trend" })).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(screen.getByRole("button", { name: "Hide chart" }));
+    expect(screen.getByRole("button", { name: "Show chart" })).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByLabelText("Price trend period")).not.toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Card amount" })).toHaveTextContent("$50");
     expect(screen.getByRole("button", { name: "Sell iTunes US Card" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Show trend" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show chart" }));
     expect(screen.getByLabelText("Price trend period")).toBeInTheDocument();
   });
   it("defaults Home and its card-type modal to Physical", () => {

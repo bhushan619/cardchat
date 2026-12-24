@@ -47,13 +47,14 @@ export default function CustomerHomeV2() {
           <PointsAmount value={rate.rate * amount} className="text-[24px] tracking-tight min-[420px]:text-[28px]" iconClassName="h-5 w-5 text-accent" />
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 flex-col items-end">
       <Select value={String(amount)} onValueChange={value=>setParams(prev=>{const next=new URLSearchParams(prev);next.set("amount",value);return next;})}>
-        <SelectTrigger aria-label="Card amount" className="h-10 w-fit min-w-20 shrink-0 gap-2 rounded-xl bg-card font-semibold text-accent"><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-label="Card amount" className="h-8 w-fit min-w-[72px] shrink-0 gap-1 rounded-lg bg-card px-2 py-1 text-xs font-semibold text-accent"><SelectValue /></SelectTrigger>
         <SelectContent>{amounts.map(value=><SelectItem key={value} value={String(value)}>{faceValueLabel(currency,value)}</SelectItem>)}</SelectContent>
       </Select>
-      <CollapsibleTrigger aria-label={trendOpen ? "Hide trend" : "Show trend"} title={trendOpen ? "Hide trend" : "Show trend"} className="flex min-h-11 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <ChevronDown className={`h-4 w-4 transition-transform ${trendOpen ? "rotate-180" : ""}`} />
+      <CollapsibleTrigger className="mt-0.5 flex min-h-8 items-center justify-end gap-1 rounded-lg px-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <span>{trendOpen ? "Hide chart" : "Show chart"}</span>
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${trendOpen ? "rotate-180" : ""}`} />
       </CollapsibleTrigger>
       </div>
     </div>
