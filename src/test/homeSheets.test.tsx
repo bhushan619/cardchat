@@ -13,9 +13,18 @@ describe("V2 rate selection", () => {
   it("uses the supported selected face value for the displayed estimate", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2?amount=50"]}><CustomerHomeV2 /></MemoryRouter>);
     expect(screen.getByRole("combobox", { name: "Card amount" })).toHaveTextContent("$50");
-    expect(screen.getByText("/ $50")).toBeInTheDocument();
     const rate = homeRates.find(r => r.card === "iTunes US" && r.currency === "USD" && r.format === "Physical")!;
     expect(screen.getByLabelText(`${(rate.rate * 50).toLocaleString("en-US")} points`)).toBeInTheDocument();
+  });
+  it("collapses the trend without hiding the estimate or sell action", () => {
+    render(<MemoryRouter initialEntries={["/customer/home-v2?amount=50"]}><CustomerHomeV2 /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: "Hide trend" }));
+    expect(screen.getByRole("button", { name: "Show trend" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByLabelText("Price trend period")).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Card amount" })).toHaveTextContent("$50");
+    expect(screen.getByRole("button", { name: "Sell iTunes US Card" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show trend" }));
+    expect(screen.getByLabelText("Price trend period")).toBeInTheDocument();
   });
   it("defaults Home and its card-type modal to Physical", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2"]}><CustomerHomeV2 /></MemoryRouter>);

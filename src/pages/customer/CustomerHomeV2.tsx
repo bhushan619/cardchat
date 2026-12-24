@@ -11,6 +11,7 @@ import { CardImage } from "@/components/customer/CardImage";
 import { cardPalette, CardIcon, RateChart, RateRow, type HomeRate } from "@/components/customer/home/HomeRateParts";
 import { cardValues, customerRates, findCustomerRate } from "@/lib/customerRateCatalog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import HomeSheets, { type HomeSheet } from "@/components/customer/home/HomeSheets";
 import HomeTour from "@/components/customer/home/HomeTour";
 import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
@@ -30,6 +31,7 @@ export default function CustomerHomeV2() {
  const homeRates=customerRates();
  const [sheet,setSheet]=useState<HomeSheet | null>(null);
  const [sale,setSale]=useState<HomeRate>(rate);
+ const [trendOpen,setTrendOpen]=useState(true);
  const [tour,setTour]=useState<number | null>(()=>readLocalValue("v2_home_tour_done") ? null : -1);
  const finishTour=()=>{setTour(null);writeLocalValue("v2_home_tour_done","1");};
  const apply=(value:string)=>{setParams(prev=>{const p=new URLSearchParams(prev);p.set(sheet === "card" ? "card" : sheet === "currency" ? "currency" : "type",value);return p;});setSheet(null);};
@@ -40,25 +42,29 @@ export default function CustomerHomeV2() {
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
         <CardImage card={rate.card} size={40} className="shadow-sm" />
-        <div className="min-w-0"><p className="truncate text-sm font-semibold">{rate.card}</p><p className="text-xs text-muted-foreground">{currency} · {rate.format}</p></div>
+        <div className="min-w-0">
+          <p className="text-[10px] text-muted-foreground">Estimated points</p>
+          <PointsAmount value={rate.rate * amount} className="text-[24px] tracking-tight min-[420px]:text-[28px]" iconClassName="h-5 w-5 text-accent" />
+        </div>
       </div>
       <Select value={String(amount)} onValueChange={value=>setParams(prev=>{const next=new URLSearchParams(prev);next.set("amount",value);return next;})}>
         <SelectTrigger aria-label="Card amount" className="h-10 w-fit min-w-20 shrink-0 gap-2 rounded-xl bg-card font-semibold text-accent"><SelectValue /></SelectTrigger>
         <SelectContent>{amounts.map(value=><SelectItem key={value} value={String(value)}>{faceValueLabel(currency,value)}</SelectItem>)}</SelectContent>
       </Select>
     </div>
-    <div className="my-3 border-y border-border/50 py-3">
-      <p className="text-xs text-muted-foreground">Estimated points</p>
-      <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-bold leading-tight">
-        <PointsAmount value={rate.rate * amount} className="text-[28px] tracking-tight min-[420px]:text-[30px]" iconClassName="h-6 w-6 text-accent" />
-        <span className="text-sm font-medium text-muted-foreground">/ {faceValueLabel(currency, amount)}</span>
-      </p>
-    </div>
+    <Collapsible open={trendOpen} onOpenChange={setTrendOpen} className="mt-3 border-t border-border/50 pt-1">
+      <CollapsibleTrigger className="flex min-h-11 w-full items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
+        <span>{trendOpen ? "Hide trend" : "Show trend"}</span>
+        <ChevronDown className={`h-4 w-4 transition-transform ${trendOpen ? "rotate-180" : ""}`} />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
     <div className="mt-2 flex items-center justify-between gap-2">
       <span className="inline-flex items-center flex-wrap gap-1 rounded-full bg-accent/10 px-2 py-1 text-[10px] text-accent"><span className="font-semibold">↗ {rate.card.startsWith("Amazon") ? "1.8" : "2.4"}%</span> past {period === "1D" ? "day" : `${period.slice(0, -1)} days`}</span>
       <div className="flex rounded-xl border bg-card p-1" aria-label="Price trend period">{["1D","7D","30D","90D"].map(p=><button key={p} aria-pressed={period===p} onClick={()=>setParams(prev=>{const next=new URLSearchParams(prev);next.set("period",p);return next;})} className={`min-h-9 min-w-9 rounded-lg px-2 py-1.5 text-xs ${period===p ? "bg-accent font-semibold text-primary-foreground" : "text-muted-foreground"}`}>{p}</button>)}</div>
     </div>
     <RateChart card={rate.card} period={period} rate={rate.rate} currency={currency}/>
+      </CollapsibleContent>
+    </Collapsible>
   </div>
   <button data-v2-tour="sell" className="v2-home-primary mt-2 !min-h-11 !rounded-xl !py-2.5 !text-sm" onClick={()=>sell(rate)}><CreditCard className="h-5 w-5"/>Sell {rate.card} Card</button>
 </section><div className="grid grid-cols-3 gap-x-2 gap-y-3 min-[420px]:grid-cols-5">{actions.map(a=><button key={a.name} onClick={a.run} className="flex min-h-[88px] min-w-0 flex-col items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-accent/15 bg-card text-accent"><a.icon className="h-7 w-7"/></span><span className="text-[14px] font-semibold leading-5 tracking-tight">{a.name}</span></button>)}</div><section data-v2-tour="rates"><div className="mb-3 flex items-center justify-between gap-3"><h2 className="shrink-0 text-base font-bold">Live Card Rates</h2><p className="max-w-[55%] text-right text-xs leading-4 text-muted-foreground">Rates are refreshed every minute.</p></div><div className="space-y-3">{homeRates.filter(r=>r.card===rate.card && r.currency===currency).map(r=><RateRow key={r.id} rate={r} onClick={()=>sell(r)}/>)}</div></section><button onClick={()=>setTour(-1)} className="flex items-center gap-1.5 text-xs text-muted-foreground"><HelpCircle className="h-3.5 w-3.5"/>Take a quick tour</button></main>{sheet && <HomeSheets key={sheet} sheet={sheet} rate={sheet === "agent" ? sale : rate} currency={currency} onClose={()=>setSheet(null)} onApply={apply} onChat={agent=>{setSheet(null);navigate("/customer/chat",{state:{v2Rate:{...sale,currency},v2Agent:agent}});}}/>}{tour!==null && <HomeTour step={tour} onSkip={finishTour} onNext={()=>tour===4 ? finishTour() : setTour(tour+1)}/>}</CustomerLayout>;
