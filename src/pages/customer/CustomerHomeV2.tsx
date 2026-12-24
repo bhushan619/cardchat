@@ -37,22 +37,26 @@ export default function CustomerHomeV2() {
  const actions=[{name:"Sell Cards",icon:CreditCard,run:()=>navigate("/customer/sell-v2")},{name:"Rewards",icon:Badge,run:()=>navigate("/customer/rewards")},{name:"Leaderboard",icon:Trophy,run:()=>navigate("/customer/ranking")},{name:"Wallet",icon:Wallet,run:()=>navigate("/customer/me",{state:{openWallet:true}})},{name:"Calculator",icon:Calculator,run:()=>navigate("/customer/sell-v2")}];
  return <CustomerLayout><main className="v2-home space-y-4 p-5"><header className="flex flex-wrap items-center justify-between gap-2"><h1 className="min-w-0 text-xl font-bold tracking-tight">Gift card rates</h1><div className="flex shrink-0 items-center gap-2"><NotificationInbox /></div></header><div className="grid grid-cols-[1.4fr_0.8fr_0.9fr] gap-2" data-v2-tour="selectors">{[{id:"card" as const,label:"Gift card",value:rate.card},{id:"currency" as const,label:"Currency",value:currency},{id:"format" as const,label:"Card type",value:rate.format}].map(s=><button key={s.id} onClick={()=>setSheet(s.id)} aria-label={`Select ${s.label}`} className="flex min-w-0 items-center gap-2 rounded-xl border bg-card px-2.5 py-2 text-left">{s.id === "card" && <CardIcon card={rate.card} small/>}<span className="min-w-0 flex-1"><span className="block text-[10px] text-muted-foreground">{s.label}</span><span className="block truncate text-sm font-semibold">{s.value}</span></span><ChevronDown className="h-3.5 w-3.5 shrink-0"/></button>)}</div><section aria-label="Selected card rate" data-card-palette={cardImageFor(rate.card).trendShade} style={cardPalette(rate.card)} className="v2-price-card !rounded-[20px] !p-3">
   <div data-v2-tour="trend">
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0 flex-1">
-        <Select value={String(amount)} onValueChange={value=>setParams(prev=>{const next=new URLSearchParams(prev);next.set("amount",value);return next;})}>
-          <SelectTrigger aria-label="Card amount" className="h-9 w-fit min-w-20 gap-2 rounded-full bg-card font-semibold text-accent"><SelectValue /></SelectTrigger>
-          <SelectContent>{amounts.map(value=><SelectItem key={value} value={String(value)}>{faceValueLabel(currency,value)}</SelectItem>)}</SelectContent>
-        </Select>
-        <p className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-bold leading-tight">
-          <PointsAmount value={rate.rate * amount} className="text-[28px] tracking-tight min-[420px]:text-[30px]" iconClassName="h-6 w-6 text-accent" />
-          <span className="text-base font-medium text-muted-foreground">/ {faceValueLabel(currency, amount)}</span>
-        </p>
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <CardImage card={rate.card} size={40} className="shadow-sm" />
+        <div className="min-w-0"><p className="truncate text-sm font-semibold">{rate.card}</p><p className="text-xs text-muted-foreground">{currency} · {rate.format}</p></div>
       </div>
-      <CardImage card={rate.card} size={48} className="mt-3 rotate-[8deg] shadow-sm" />
+      <Select value={String(amount)} onValueChange={value=>setParams(prev=>{const next=new URLSearchParams(prev);next.set("amount",value);return next;})}>
+        <SelectTrigger aria-label="Card amount" className="h-10 w-fit min-w-20 shrink-0 gap-2 rounded-xl bg-card font-semibold text-accent"><SelectValue /></SelectTrigger>
+        <SelectContent>{amounts.map(value=><SelectItem key={value} value={String(value)}>{faceValueLabel(currency,value)}</SelectItem>)}</SelectContent>
+      </Select>
+    </div>
+    <div className="my-3 border-y border-border/50 py-3">
+      <p className="text-xs text-muted-foreground">Estimated points</p>
+      <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-bold leading-tight">
+        <PointsAmount value={rate.rate * amount} className="text-[28px] tracking-tight min-[420px]:text-[30px]" iconClassName="h-6 w-6 text-accent" />
+        <span className="text-sm font-medium text-muted-foreground">/ {faceValueLabel(currency, amount)}</span>
+      </p>
     </div>
     <div className="mt-2 flex items-center justify-between gap-2">
       <span className="inline-flex items-center flex-wrap gap-1 rounded-full bg-accent/10 px-2 py-1 text-[10px] text-accent"><span className="font-semibold">↗ {rate.card.startsWith("Amazon") ? "1.8" : "2.4"}%</span> past {period === "1D" ? "day" : `${period.slice(0, -1)} days`}</span>
-      <div className="flex rounded-xl border bg-card p-1" aria-label="Price trend period">{["1D","7D","30D","90D"].map(p=><button key={p} aria-pressed={period===p} onClick={()=>setParams(prev=>{const next=new URLSearchParams(prev);next.set("period",p);return next;})} className={`min-h-9 min-w-9 rounded-lg px-2 py-1.5 text-xs ${period===p ? "bg-accent font-semibold text-white" : "text-muted-foreground"}`}>{p}</button>)}</div>
+      <div className="flex rounded-xl border bg-card p-1" aria-label="Price trend period">{["1D","7D","30D","90D"].map(p=><button key={p} aria-pressed={period===p} onClick={()=>setParams(prev=>{const next=new URLSearchParams(prev);next.set("period",p);return next;})} className={`min-h-9 min-w-9 rounded-lg px-2 py-1.5 text-xs ${period===p ? "bg-accent font-semibold text-primary-foreground" : "text-muted-foreground"}`}>{p}</button>)}</div>
     </div>
     <RateChart card={rate.card} period={period} rate={rate.rate} currency={currency}/>
   </div>
