@@ -78,13 +78,10 @@ export default function CustomerHomeV2() {
 </section><div className="grid grid-cols-3 gap-x-2 gap-y-3 min-[420px]:grid-cols-5">{actions.map(a=><button key={a.name} onClick={a.run} className="flex min-h-[88px] min-w-0 flex-col items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-accent/15 bg-card text-accent"><a.icon className="h-7 w-7"/></span><span className="text-[14px] font-semibold leading-5 tracking-tight">{a.name}</span></button>)}</div><section data-v2-tour="rates">
   <div className="mb-2 flex items-center justify-between gap-2">
     <h2 className="text-base font-bold">Live Card Rates</h2>
-    <button type="button" aria-label="Pin rates to chart" aria-pressed={linked} onClick={toggleLinked} className={`flex min-h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold ${linked ? "border-accent/30 bg-accent/10 text-accent" : "bg-card text-muted-foreground"}`}>
-      {linked ? <PinOff className="h-4 w-4"/> : <Pin className="h-4 w-4"/>}{linked ? "Unpin" : "Pin"}
-    </button>
-  </div>
-  <div className="mb-3 flex items-center justify-between gap-2">
-    <span className="shrink-0 text-[11px] font-medium text-accent">{linked ? "Linked Mode" : "Independent Mode"}</span>
-    <div className="flex min-w-0 items-center gap-1"><p className="text-right text-[11px] leading-4 text-muted-foreground">Rates are refreshed every minute.</p>
+    <div className="flex items-center gap-1">
+      <button type="button" aria-label="Pin rates to chart" aria-pressed={linked} onClick={toggleLinked} className={`flex min-h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold ${linked ? "border-accent/30 bg-accent/10 text-accent" : "bg-card text-muted-foreground"}`}>
+        {linked ? <PinOff className="h-4 w-4"/> : <Pin className="h-4 w-4"/>}{linked ? "Unpin" : "Pin"}
+      </button>
       <button aria-label="Rate filters" onClick={()=>setFiltersOpen(true)} className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${sort!=="default" || (!linked && listCurrency) ? "bg-accent/10 text-accent" : "text-muted-foreground"}`}><SlidersHorizontal className="h-4 w-4"/></button>
       <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}><DialogContent className="v2-home-sheet gap-3"><DialogTitle>Rate filters</DialogTitle><DialogDescription>{linked ? "Sort offers linked to the chart." : "Filter and sort all gift card offers."}</DialogDescription>
         <button role="menuitem" className="min-h-12 rounded-xl border p-3 text-left text-sm font-semibold" onClick={()=>{setFiltersOpen(false);setFilterSheet("sort");}}>Sort by price</button>
@@ -92,6 +89,10 @@ export default function CustomerHomeV2() {
         {(sort!=="default" || (!linked && listCurrency)) && <button role="menuitem" className="min-h-12 rounded-xl border p-3 text-left text-sm" onClick={()=>{setFiltersOpen(false);setParams(prev=>{const next=new URLSearchParams(prev);next.delete("sort");if(!linked) next.delete("ratesCurrency");return next;});}}>Clear rate filters</button>}
       </DialogContent></Dialog>
     </div>
+  </div>
+  <div className="mb-3 flex items-center gap-2">
+    {linked && <span className="shrink-0 text-[11px] font-medium text-accent">Linked Mode</span>}
+    <p className="text-[11px] text-muted-foreground">Rates are refreshed every minute.</p>
   </div>
   {linked && <p className="mb-3 text-xs text-muted-foreground">Following {rate.card} · {currency} · {rate.format} · {faceValueLabel(currency,amount)}</p>}
   {!linked && listCurrency && <p className="mb-3 text-xs text-muted-foreground">Currency: {listCurrency}</p>}
