@@ -44,6 +44,20 @@ describe("V2 rate selection", () => {
     fireEvent.click(screen.getByRole("button", {name: "Pin rates to chart"}));
     expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.length);
   });
+  it("keeps inline currency filtering independent and restores it after unpinning", () => {
+    render(<MemoryRouter initialEntries={["/customer/home-v2?ratesCurrency=GBP&sort=high"]}><CustomerHomeV2 /></MemoryRouter>);
+    const offers=screen.getByRole("region", {name:"Live card offers"});
+    expect(screen.getByRole("combobox", {name:"Filter rates by currency"})).toHaveTextContent("GBP");
+    expect(screen.getByRole("combobox", {name:"Sort rates by price"})).toHaveTextContent("High to low");
+    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.currency === "GBP").length);
+    fireEvent.click(screen.getByRole("button", {name:"Pin rates to chart"}));
+    expect(screen.queryByRole("combobox", {name:"Filter rates by currency"})).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", {name:"Sort rates by price"})).toBeInTheDocument();
+    expect(offers).toHaveTextContent("iTunes US");
+    fireEvent.click(screen.getByRole("button", {name:"Pin rates to chart"}));
+    expect(screen.getByRole("combobox", {name:"Filter rates by currency"})).toHaveTextContent("GBP");
+    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.currency === "GBP").length);
+  });
   it("applies a supported amount only after confirmation in the amount sheet", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2?amount=100&period=90D"]}><CustomerHomeV2 /></MemoryRouter>);
     const selector = screen.getByRole("button", { name: "Card amount" });

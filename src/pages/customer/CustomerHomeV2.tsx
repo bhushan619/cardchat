@@ -11,6 +11,7 @@ import { CardImage } from "@/components/customer/CardImage";
 import { cardPalette, CardIcon, RateChart, RateRow, type HomeRate } from "@/components/customer/home/HomeRateParts";
 import { cardValues, customerRates, findCustomerRate, filterCustomerRates } from "@/lib/customerRateCatalog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import HomeSheets, { type HomeSheet } from "@/components/customer/home/HomeSheets";
 import HomeTour from "@/components/customer/home/HomeTour";
 import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
@@ -29,7 +30,11 @@ export default function CustomerHomeV2() {
  const amount=amounts.includes(requestedAmount) ? requestedAmount : amounts.includes(100) ? 100 : amounts[0] ?? 100;
  const homeRates=customerRates();
  const linked=params.get("ratesMode") === "linked";
- const visibleRates=linked ? filterCustomerRates(homeRates,{card:rate.card,currency,format:rate.format,faceValue:amount}) : homeRates;
+ const listCurrency=params.get("ratesCurrency") || "all";
+ const sort=params.get("sort") === "low" ? "low" : params.get("sort") === "high" ? "high" : "default";
+ const listCurrencies=[...new Set(homeRates.map(r=>r.currency))];
+ const setListFilter=(key:string,value:string)=>setParams(prev=>{const next=new URLSearchParams(prev);if(value === "all" || value === "default") next.delete(key);else next.set(key,value);return next;});
+ const visibleRates=filterCustomerRates(homeRates,linked ? {card:rate.card,currency,format:rate.format,faceValue:amount,sort} : {currency:listCurrency === "all" ? undefined : listCurrency,sort});
  const toggleLinked=()=>{setParams(prev=>{const next=new URLSearchParams(prev);if(linked) next.delete("ratesMode");else next.set("ratesMode","linked");return next;});};
  const [sheet,setSheet]=useState<HomeSheet | null>(null);
  const [sale,setSale]=useState<HomeRate>(rate);
@@ -74,8 +79,16 @@ export default function CustomerHomeV2() {
     </Collapsible>
   <button data-v2-tour="sell" className="v2-home-primary mt-2 !min-h-11 !rounded-xl !py-2.5 !text-sm" onClick={()=>sell(rate)}><CreditCard className="h-5 w-5"/>Sell {rate.card} Card</button>
 </section><div className="grid grid-cols-3 gap-x-2 gap-y-3 min-[420px]:grid-cols-5">{actions.map(a=><button key={a.name} onClick={a.run} className="flex min-h-[88px] min-w-0 flex-col items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-accent/15 bg-card text-accent"><a.icon className="h-7 w-7"/></span><span className="text-[14px] font-semibold leading-5 tracking-tight">{a.name}</span></button>)}</div><section data-v2-tour="rates">
-  <div className="mb-2 flex items-center gap-2">
-    <h2 className="text-base font-bold">Live Card Rates</h2>
+  <div className="mb-2 flex flex-wrap items-center gap-2">
+    <h2 className="mr-auto text-base font-bold">Live Card Rates</h2>
+    {!linked && <Select value={listCurrency} onValueChange={value=>setListFilter("ratesCurrency",value)}>
+      <SelectTrigger aria-label="Filter rates by currency" className="h-8 w-auto min-w-[82px] gap-1 rounded-lg px-2 text-[11px]"><SelectValue /></SelectTrigger>
+      <SelectContent><SelectItem value="all">All currencies</SelectItem>{listCurrencies.map(c=><SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+    </Select>}
+    <Select value={sort} onValueChange={value=>setListFilter("sort",value)}>
+      <SelectTrigger aria-label="Sort rates by price" className="h-8 w-auto min-w-[90px] gap-1 rounded-lg px-2 text-[11px]"><SelectValue placeholder="Sort price" /></SelectTrigger>
+      <SelectContent><SelectItem value="default" className="hidden">Sort price</SelectItem><SelectItem value="high">High to low</SelectItem><SelectItem value="low">Low to high</SelectItem></SelectContent>
+    </Select>
   </div>
   <div className="mb-3 flex items-center gap-2">
     {linked && <span className="shrink-0 text-[11px] font-medium text-accent">Linked Mode</span>}
