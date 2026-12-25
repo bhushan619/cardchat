@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Pin, PinOff, SlidersHorizontal, ChevronDown, CreditCard, Calculator, Trophy, Wallet, Badge, HelpCircle } from "lucide-react";
+import { Pin, PinOff, ChevronDown, CreditCard, Calculator, Trophy, Wallet, Badge, HelpCircle } from "lucide-react";
 import NotificationInbox from "@/components/customer/NotificationInbox";
 import CustomerLayout from "@/components/customer/CustomerLayout";
 import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
@@ -81,16 +81,14 @@ export default function CustomerHomeV2() {
     </Collapsible>
   <button data-v2-tour="sell" className="v2-home-primary mt-2 !min-h-11 !rounded-xl !py-2.5 !text-sm" onClick={()=>sell(rate)}><CreditCard className="h-5 w-5"/>Sell {rate.card} Card</button>
 </section><div className="grid grid-cols-3 gap-x-2 gap-y-3 min-[420px]:grid-cols-5">{actions.map(a=><button key={a.name} onClick={a.run} className="flex min-h-[88px] min-w-0 flex-col items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-accent/15 bg-card text-accent"><a.icon className="h-7 w-7"/></span><span className="text-[14px] font-semibold leading-5 tracking-tight">{a.name}</span></button>)}</div><section data-v2-tour="rates">
-  <div className="mb-2 flex items-center justify-between gap-2">
+  <div className="mb-2 flex items-center gap-2">
     <h2 className="text-base font-bold">Live Card Rates</h2>
-    <div className="flex items-center gap-1">
-      <button aria-label="Rate filters" onClick={()=>setFiltersOpen(true)} className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${sort!=="default" || (!linked && listCurrency) ? "bg-accent/10 text-accent" : "text-muted-foreground"}`}><SlidersHorizontal className="h-4 w-4"/></button>
-      <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}><DialogContent className="v2-home-sheet gap-3"><DialogTitle>Rate filters</DialogTitle><DialogDescription>{linked ? "Sort offers linked to the chart." : "Filter and sort all gift card offers."}</DialogDescription>
+    <button type="button" onClick={()=>setFiltersOpen(true)} className={`min-h-8 shrink-0 rounded-lg border px-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${sort!=="default" || (!linked && listCurrency) ? "border-accent/30 bg-accent/10 text-accent" : "bg-card text-muted-foreground"}`}>Filters</button>
+    <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}><DialogContent className="v2-home-sheet gap-3"><DialogTitle>Rate filters</DialogTitle><DialogDescription>{linked ? "Sort offers linked to the chart." : "Filter and sort all gift card offers."}</DialogDescription>
         <button role="menuitem" className="min-h-12 rounded-xl border p-3 text-left text-sm font-semibold" onClick={()=>{setFiltersOpen(false);setFilterSheet("sort");}}>Sort by price</button>
         {!linked && <button role="menuitem" className="min-h-12 rounded-xl border p-3 text-left text-sm font-semibold" onClick={()=>{setFiltersOpen(false);setFilterSheet("currency");}}>Filter by currency</button>}
         {(sort!=="default" || (!linked && listCurrency)) && <button role="menuitem" className="min-h-12 rounded-xl border p-3 text-left text-sm" onClick={()=>{setFiltersOpen(false);setParams(prev=>{const next=new URLSearchParams(prev);next.delete("sort");if(!linked) next.delete("ratesCurrency");return next;});}}>Clear rate filters</button>}
       </DialogContent></Dialog>
-    </div>
   </div>
   <div className="mb-3 flex items-center gap-2">
     {linked && <span className="shrink-0 text-[11px] font-medium text-accent">Linked Mode</span>}
