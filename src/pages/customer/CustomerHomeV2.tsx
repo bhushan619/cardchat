@@ -9,11 +9,9 @@ import { faceValueLabel } from "@/lib/cardCurrency";
 import { cardImageFor } from "@/lib/cardRateImages";
 import { CardImage } from "@/components/customer/CardImage";
 import { cardPalette, CardIcon, RateChart, RateRow, type HomeRate } from "@/components/customer/home/HomeRateParts";
-import { cardValues, customerRates, findCustomerRate, filterCustomerRates, type RateSort } from "@/lib/customerRateCatalog";
+import { cardValues, customerRates, findCustomerRate, filterCustomerRates } from "@/lib/customerRateCatalog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import HomeSheets, { type HomeSheet } from "@/components/customer/home/HomeSheets";
-import RateFilterSheets from "@/components/customer/home/RateFilterSheets";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import HomeTour from "@/components/customer/home/HomeTour";
 import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
 
@@ -30,14 +28,9 @@ export default function CustomerHomeV2() {
  const requestedAmount=Number(params.get("amount") || 100);
  const amount=amounts.includes(requestedAmount) ? requestedAmount : amounts.includes(100) ? 100 : amounts[0] ?? 100;
  const homeRates=customerRates();
- const sort:RateSort=["high","low"].includes(params.get("sort") || "") ? params.get("sort") as RateSort : "default";
  const linked=params.get("ratesMode") === "linked";
- const listCurrency=params.get("ratesCurrency") || "";
- const visibleRates=filterCustomerRates(homeRates,linked ? {card:rate.card,currency,format:rate.format,faceValue:amount,sort} : {currency:listCurrency || undefined,sort});
- const [filtersOpen,setFiltersOpen]=useState(false);
- const [filterSheet,setFilterSheet]=useState<"sort" | "currency" | null>(null);
- const applyFilter=(key:string,value:string)=>{setParams(prev=>{const next=new URLSearchParams(prev);if(value) next.set(key,value);else next.delete(key);return next;});setFilterSheet(null);};
- const toggleLinked=()=>{setFilterSheet(null);setParams(prev=>{const next=new URLSearchParams(prev);if(linked) next.delete("ratesMode");else next.set("ratesMode","linked");return next;});};
+ const visibleRates=linked ? filterCustomerRates(homeRates,{card:rate.card,currency,format:rate.format,faceValue:amount}) : homeRates;
+ const toggleLinked=()=>{setParams(prev=>{const next=new URLSearchParams(prev);if(linked) next.delete("ratesMode");else next.set("ratesMode","linked");return next;});};
  const [sheet,setSheet]=useState<HomeSheet | null>(null);
  const [sale,setSale]=useState<HomeRate>(rate);
  const [trendOpen,setTrendOpen]=useState(true);
@@ -83,19 +76,12 @@ export default function CustomerHomeV2() {
 </section><div className="grid grid-cols-3 gap-x-2 gap-y-3 min-[420px]:grid-cols-5">{actions.map(a=><button key={a.name} onClick={a.run} className="flex min-h-[88px] min-w-0 flex-col items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-accent/15 bg-card text-accent"><a.icon className="h-7 w-7"/></span><span className="text-[14px] font-semibold leading-5 tracking-tight">{a.name}</span></button>)}</div><section data-v2-tour="rates">
   <div className="mb-2 flex items-center gap-2">
     <h2 className="text-base font-bold">Live Card Rates</h2>
-    <button type="button" onClick={()=>setFiltersOpen(true)} className={`min-h-8 shrink-0 rounded-lg border px-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${sort!=="default" || (!linked && listCurrency) ? "border-accent/30 bg-accent/10 text-accent" : "bg-card text-muted-foreground"}`}>Filters</button>
-    <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}><DialogContent className="v2-home-sheet gap-3"><DialogTitle>Rate filters</DialogTitle><DialogDescription>{linked ? "Sort offers linked to the chart." : "Filter and sort all gift card offers."}</DialogDescription>
-        <button role="menuitem" className="min-h-12 rounded-xl border p-3 text-left text-sm font-semibold" onClick={()=>{setFiltersOpen(false);setFilterSheet("sort");}}>Sort by price</button>
-        {!linked && <button role="menuitem" className="min-h-12 rounded-xl border p-3 text-left text-sm font-semibold" onClick={()=>{setFiltersOpen(false);setFilterSheet("currency");}}>Filter by currency</button>}
-        {(sort!=="default" || (!linked && listCurrency)) && <button role="menuitem" className="min-h-12 rounded-xl border p-3 text-left text-sm" onClick={()=>{setFiltersOpen(false);setParams(prev=>{const next=new URLSearchParams(prev);next.delete("sort");if(!linked) next.delete("ratesCurrency");return next;});}}>Clear rate filters</button>}
-      </DialogContent></Dialog>
   </div>
   <div className="mb-3 flex items-center gap-2">
     {linked && <span className="shrink-0 text-[11px] font-medium text-accent">Linked Mode</span>}
     <p className="text-[11px] text-muted-foreground">Rates are refreshed every minute.</p>
   </div>
   {linked && <p className="mb-3 text-xs text-muted-foreground">Following {rate.card} · {currency} · {rate.format} · {faceValueLabel(currency,amount)}</p>}
-  {!linked && listCurrency && <p className="mb-3 text-xs text-muted-foreground">Currency: {listCurrency}</p>}
   <div className="space-y-3" role="region" aria-label="Live card offers">{visibleRates.map(r=><RateRow key={r.id} rate={r} onClick={()=>sell(r)}/>)}{!visibleRates.length && <p className="rounded-xl border p-4 text-sm text-muted-foreground">No rates match this selection.</p>}</div>
-</section><button onClick={()=>setTour(-1)} className="flex items-center gap-1.5 text-xs text-muted-foreground"><HelpCircle className="h-3.5 w-3.5"/>Take a quick tour</button></main>{sheet && <HomeSheets key={sheet} selectedCard={rate.card} amount={amount} sheet={sheet} rate={sheet === "agent" ? sale : rate} currency={sheet === "agent" ? sale.currency : currency} onClose={()=>setSheet(null)} onApply={apply} onChat={agent=>{setSheet(null);navigate("/customer/chat",{state:{v2Rate:sale,v2Agent:agent}});}}/>}{filterSheet && <RateFilterSheets key={filterSheet} sheet={filterSheet} sort={sort} currency={listCurrency} currencies={[...new Set(homeRates.map(r=>r.currency))]} directionsOnly onClose={()=>setFilterSheet(null)} onApply={value=>applyFilter(filterSheet === "sort" ? "sort" : "ratesCurrency",value)}/>} {tour!==null && <HomeTour step={tour} onSkip={finishTour} onNext={()=>tour===4 ? finishTour() : setTour(tour+1)}/>}</CustomerLayout>;
+</section><button onClick={()=>setTour(-1)} className="flex items-center gap-1.5 text-xs text-muted-foreground"><HelpCircle className="h-3.5 w-3.5"/>Take a quick tour</button></main>{sheet && <HomeSheets key={sheet} selectedCard={rate.card} amount={amount} sheet={sheet} rate={sheet === "agent" ? sale : rate} currency={sheet === "agent" ? sale.currency : currency} onClose={()=>setSheet(null)} onApply={apply} onChat={agent=>{setSheet(null);navigate("/customer/chat",{state:{v2Rate:sale,v2Agent:agent}});}}/>}{tour!==null && <HomeTour step={tour} onSkip={finishTour} onNext={()=>tour===4 ? finishTour() : setTour(tour+1)}/>}</CustomerLayout>;
 }
