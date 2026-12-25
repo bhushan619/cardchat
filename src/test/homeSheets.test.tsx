@@ -23,7 +23,7 @@ describe("V2 rate selection", () => {
     expect(selector).toHaveTextContent("Amazon US");
     expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.length);
     fireEvent.click(screen.getByRole("button", {name: "Pin rates to chart"}));
-    expect(screen.getByText("Linked Mode")).toBeInTheDocument();
+    expect(screen.getByText("Pinned Card")).toBeInTheDocument();
     expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.card === "Amazon US" && r.currency === "USD" && r.format === "Physical").length);
     fireEvent.click(selector);
     fireEvent.click(screen.getByRole("radio", {name: /^iTunes US /}));

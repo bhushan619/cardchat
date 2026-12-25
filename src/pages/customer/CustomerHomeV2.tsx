@@ -85,16 +85,15 @@ export default function CustomerHomeV2() {
       <SelectTrigger aria-label="Filter rates by currency" className="h-8 w-auto min-w-[82px] gap-1 rounded-lg px-2 text-[11px]"><SelectValue /></SelectTrigger>
       <SelectContent><SelectItem value="all">All currencies</SelectItem>{listCurrencies.map(c=><SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
     </Select>}
+    {linked && <span className="shrink-0 text-[11px] font-medium text-accent">Pinned Card</span>}
     <Select value={sort} onValueChange={value=>setListFilter("sort",value)}>
       <SelectTrigger aria-label="Sort rates by price" className="h-8 w-auto min-w-[90px] gap-1 rounded-lg px-2 text-[11px]"><SelectValue placeholder="Sort price" /></SelectTrigger>
       <SelectContent><SelectItem value="default" className="hidden">Sort price</SelectItem><SelectItem value="high">High to low</SelectItem><SelectItem value="low">Low to high</SelectItem></SelectContent>
     </Select>
   </div>
   <div className="mb-3 flex items-center gap-2">
-    {linked && <span className="shrink-0 text-[11px] font-medium text-accent">Linked Mode</span>}
     <p className="text-[11px] text-muted-foreground">Rates are refreshed every minute.</p>
   </div>
-  {linked && <p className="mb-3 text-xs text-muted-foreground">Following {rate.card} · {currency} · {rate.format} · {faceValueLabel(currency,amount)}</p>}
   <div className="space-y-3" role="region" aria-label="Live card offers">{visibleRates.map(r=><RateRow key={r.id} rate={r} onClick={()=>sell(r)}/>)}{!visibleRates.length && <p className="rounded-xl border p-4 text-sm text-muted-foreground">No rates match this selection.</p>}</div>
 </section><button onClick={()=>setTour(-1)} className="flex items-center gap-1.5 text-xs text-muted-foreground"><HelpCircle className="h-3.5 w-3.5"/>Take a quick tour</button></main>{sheet && <HomeSheets key={sheet} selectedCard={rate.card} amount={amount} sheet={sheet} rate={sheet === "agent" ? sale : rate} currency={sheet === "agent" ? sale.currency : currency} onClose={()=>setSheet(null)} onApply={apply} onChat={agent=>{setSheet(null);navigate("/customer/chat",{state:{v2Rate:sale,v2Agent:agent}});}}/>}{tour!==null && <HomeTour step={tour} onSkip={finishTour} onNext={()=>tour===4 ? finishTour() : setTour(tour+1)}/>}</CustomerLayout>;
 }
