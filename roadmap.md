@@ -151,3 +151,9 @@
 - [x] Connect Home, Calculator and agent picker to shared, pre-filled prototype forms.
 - [x] Support prototype creation, editing and cancellation without real alerts, trading or wallet effects.
 - [x] Test quote/agent carryover and validation; verify desktop and phone.
+
+## New customer outreach (prototype)
+- [x] Contact status rules, filters and summary figures with tests.
+- [x] New Customers tab in App Messages with Start/Open/View chat, outreach side panel and the two notices.
+- [x] Contact History for Super Admin and Team Lead with Review.
+- [x] Agent's first message in the customer's Chats (both versions); guides updated.

@@ -101,6 +101,7 @@ export const customerGuideV2: GuideTopic[] = [
       { text: "Type your message and tap Send." },
       { text: "Orders from that conversation are pinned at the top under 'Chat orders', each with its progress." },
       { text: "Tap a pinned order to see its details without leaving the chat." },
+      { text: "After you register, a CardChat agent may send you a welcome message. It appears at the top of your Chats with the agent's name — reply there whenever you're ready." },
       { text: "The gift icon opens your Rewards. Tapping Back returns you to the same conversation.", tip: "Keep everything about a trade in one conversation so the agent can follow it." },
     ],
   },

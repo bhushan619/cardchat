@@ -33,3 +33,4 @@
 - Source V2 Home and Calculator quotes from customerRateCatalog using V1 cardRates and VIP eligibility; keep legacy sale indexes stable and snapshot cardId on new quotes so saved receipts do not change identity.
 - Resolve every V2 gift card image and its trend/estimate shades through src/lib/cardRateImages (CardImage component), edited on the admin Card Rates Images page, so no screen keeps its own card artwork or palette.
 - Keep V2 Alerts & Sales in one shared prototype sheet with pure validation in alertsSales; session-only plans must never trigger real notifications, agent delivery, trading, or wallet changes.
+- Keep new-customer outreach rules (who is new, contact status, first-contact blocking, summary figures) and its session store in src/lib/newCustomerOutreach, shared by the App Messages outreach tabs and the customer chat list, so both sides agree; simulated races and failures never stand in for server-side duplicate protection.

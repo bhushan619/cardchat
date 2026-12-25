@@ -86,6 +86,7 @@ import TransferReceiptImage from "@/components/admin/TransferReceiptImage";
 import CustomerAliasSelector from "@/components/admin/CustomerAliasSelector";
 import { pickBusinessNumberFor } from "@/lib/waBusinessNumbers";
 import { useAdminRole } from "@/contexts/AdminRoleContext";
+import NewCustomerOutreach, { OutreachTabs, useOutreachView } from "@/components/admin/NewCustomerOutreach";
 import { useOrderStatus } from "@/hooks/useOrderStatus";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import {
@@ -263,6 +264,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
   const guestThreads = useGuestThreads();
   const appConversations = useMemo(() => [...rawConversations, ...guestConversations(guestThreads)], [guestThreads]);
   const { role } = useAdminRole();
+  const outreachView = useOutreachView();
   const [tagDefs, setTagDefs] = useState<CustomerTagDef[]>(() => getActiveCustomerTags());
   useEffect(() => {
     const refresh = () => setTagDefs(getActiveCustomerTags());
@@ -1583,7 +1585,8 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
   return (
     <AdminLayout>
       <div className="flex flex-col h-full">
-      {/* Below: customer list | chat | orders */}
+      {channelFilter === "trtc" && <OutreachTabs />}
+      {channelFilter === "trtc" && outreachView ? <NewCustomerOutreach view={outreachView} /> : (
         <div aria-label="Messages and orders panels" className="flex flex-1 min-h-0 overflow-x-auto overscroll-x-contain">
           <ResizablePanelGroup direction="horizontal" className="min-w-[1100px]" >
           {/* Left panel: customer list */}
@@ -2837,6 +2840,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
           </ResizablePanel>
           </ResizablePanelGroup>
         </div>
+      )}
       </div>
 
       {/* Order Details Modal */}

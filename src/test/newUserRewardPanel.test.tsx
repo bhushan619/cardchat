@@ -25,11 +25,13 @@ describe("welcome bonus primary action", () => {
   });
   it("claims the next ready tier even when the first tier was rejected", () => {
     const me = participant({ first: { status: "rejected", amount: 1000, at: now } });
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now); // claims are judged at the moment of the click
     render(<MemoryRouter><NewUserPanel me={me} config={DEFAULT_REWARD_CONFIG} now={now} /></MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: "Claim 1,500" }));
     expect(update).toHaveBeenCalledWith(ME_REWARD_ALIAS, expect.any(Function));
     expect(update.mock.calls[0][1](me).claims.t50k.status).toBe("claimed");
     expect(update.mock.calls[0][1](me).claims.first.status).toBe("rejected");
+    clock.mockRestore();
   });
   it("does not offer a second claim for a reward under review", () => {
     render(<MemoryRouter><NewUserPanel me={participant({ first: { status: "claimed", amount: 1000, at: now }, t50k: { status: "in_review", amount: 1500, at: now } })} config={DEFAULT_REWARD_CONFIG} now={now} /></MemoryRouter>);

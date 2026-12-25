@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { ChatsV2 } from "@/components/customer/v2/ChatsAgentsV2";
 import { customerContacts } from "@/data/mock";
 import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
+import OutreachChatView, { OUTREACH_CHAT_ID, useOutreachChatRow } from "@/components/customer/OutreachChatView";
 
 const chatList = [
   { id: "1", name: "CardChat Support", lastMsg: "Cards verified ✅ Order created.", time: "10:38 AM", unread: 1, hasOrder: true },
@@ -19,6 +20,8 @@ const chatList = [
 export default function CustomerChat() {
   const location = useLocation();
   const { navigate } = useCustomerNavigation();
+  const outreachRow = useOutreachChatRow();
+  const chats = outreachRow ? [outreachRow, ...chatList] : chatList;
   const agentChatId = (location.state as any)?.chatId ?? null;
   const [params, setParams] = useSearchParams();
   const v2 = customerVersion(location.pathname, location.search) === "v2";
@@ -47,6 +50,10 @@ export default function CustomerChat() {
     return <RateAgentChat rate={rateState.v2Rate} agent={rateState.v2Agent} />;
   }
 
+  if (selectedChat === OUTREACH_CHAT_ID) {
+    return <OutreachChatView onBack={() => setSelectedChat(null)} />;
+  }
+
   if (selectedChat) {
     return <CustomerChatView onBack={() => {
       if (v2 && agentChatId) navigate("/customer/chat", { replace: true, state: null });
@@ -58,7 +65,7 @@ export default function CustomerChat() {
     return (
       <CustomerLayout>
         <ChatsV2
-          chats={chatList}
+          chats={chats}
           active={customerContacts.filter(c => c.status === "online").map(c => ({ id: c.id, name: c.name, tier: "online" as const, blocked: false }))}
           onOpen={setSelectedChat}
           onAgent={(agent) => navigate(`/customer/agent/${agent.id}`)}
@@ -79,7 +86,7 @@ export default function CustomerChat() {
           <Input placeholder="Search messages..." className="pl-10 bg-muted border-0" />
         </div>
         <div className="space-y-1">
-          {chatList.map(chat => (
+          {chats.map(chat => (
             <button
               key={chat.id}
               onClick={() => setSelectedChat(chat.id)}
