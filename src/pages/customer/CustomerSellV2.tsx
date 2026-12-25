@@ -125,7 +125,7 @@ export default function CustomerSellV2() {
           })()}
         </div>
       ))}
-      {preparedSale && <HomeSheets sheet="agent" rate={saleRate(preparedSale)} currency={currencyName(preparedSale.quote)} onClose={() => setPreparedSale(null)} onApply={() => undefined} onChat={agent => { push({ page: "agent-chat", agent, sale: preparedSale }); setPreparedSale(null); }} />}
+      {preparedSale && <HomeSheets sheet="agent" amount={preparedSale.quote.value} rate={saleRate(preparedSale)} currency={currencyName(preparedSale.quote)} onClose={() => setPreparedSale(null)} onApply={() => undefined} onChat={agent => { push({ page: "agent-chat", agent, sale: preparedSale }); setPreparedSale(null); }} />}
       {alertOrder && (
         <SaleBanner order={alertOrder} onOpen={() => openDetail(alertOrder.id)} onDismiss={() => setAlerts((prev) => prev.filter((id) => id !== alertOrder.id))} />
       )}

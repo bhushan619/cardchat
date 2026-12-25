@@ -1,10 +1,11 @@
 import { useState } from "react";
+import AlertsSalesSheet from "@/components/customer/AlertsSalesSheet";
 import { ArrowRight, Check, ChevronDown, CodeXml, CreditCard, Globe, Info, MessageCircleMore } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
-  buildQuote, brandName, currencyName, isValidAmountText,
+  buildQuote, brandName, currencyName, formatName, isValidAmountText,
   sellCardName, SELL_BRANDS, SELL_CURRENCIES, SELL_FORMATS, type SellQuote,
 } from "@/lib/sellFlow";
 import { rateCurrencies, rateFormats } from "@/lib/customerRateCatalog";
@@ -23,6 +24,7 @@ type Props = {
 const AMOUNT_PRESETS = [25, 50, 100, 300, 500, 1000];
 
 export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAgent, onSell, busy }: Props) {
+  const [planning, setPlanning] = useState(false);
   const [sheet, setSheet] = useState<"brand" | "currency" | null>(null);
   const [amountText, setAmountText] = useState(() => quote.value ? String(quote.value) : "");
   const field = "flex h-[3.25rem] w-full items-center gap-2.5 rounded-xl border bg-secondary px-3 font-bold";
@@ -105,11 +107,15 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
       {quote.value > 0 && (
         <div className="shrink-0 space-y-2.5 border-t bg-background px-5 pb-6 pt-3">
           <Button className="h-[3.25rem] w-full rounded-2xl text-base" onClick={onAgent}><MessageCircleMore className="!size-5" />Chat with an Agent</Button>
+          <div className="grid grid-cols-2 gap-2">
           <Button variant="outline" className="h-[3.25rem] w-full rounded-2xl border-primary/40 bg-primary/10 text-[15px] text-primary hover:bg-primary/20 hover:text-primary" onClick={onSell}>
             Sell Now<ArrowRight className="!size-5" />
           </Button>
+          <Button variant="outline" className="h-[3.25rem] rounded-2xl text-[15px]" onClick={()=>setPlanning(true)}>Sell later</Button>
+          </div>
         </div>
       )}
+      {planning && <AlertsSalesSheet rate={{id: "calculator-plan", card: brandName(quote), currency: currencyName(quote), format: formatName(quote), rate: quote.rate, range: String(quote.value), change: 0, note: "From Rate Calculator"}} amount={quote.value} onClose={()=>setPlanning(false)} />}
 
       {sheet === "brand" && (
         <BottomSheet label="Choose a gift card" onClose={() => setSheet(null)}>

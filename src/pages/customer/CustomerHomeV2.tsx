@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import HomeSheets, { type HomeSheet } from "@/components/customer/home/HomeSheets";
 import HomeTour from "@/components/customer/home/HomeTour";
 import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
+import AlertsSalesSheet from "@/components/customer/AlertsSalesSheet";
 
 export default function CustomerHomeV2() {
  const { navigate } = useCustomerNavigation();
@@ -39,6 +40,7 @@ export default function CustomerHomeV2() {
  const [sheet,setSheet]=useState<HomeSheet | null>(null);
  const [sale,setSale]=useState<HomeRate>(rate);
  const [trendOpen,setTrendOpen]=useState(true);
+ const [planning,setPlanning]=useState(false);
  const [tour,setTour]=useState<number | null>(()=>readLocalValue("v2_home_tour_done") ? null : -1);
  const finishTour=()=>{setTour(null);writeLocalValue("v2_home_tour_done","1");};
  const apply=(value:string)=>{setParams(prev=>{const p=new URLSearchParams(prev);p.set(sheet === "amount" ? "amount" : sheet === "card" ? "card" : sheet === "currency" ? "currency" : "type",value);return p;});setSheet(null);};
@@ -78,6 +80,7 @@ export default function CustomerHomeV2() {
       </CollapsibleContent>
     </Collapsible>
   <button data-v2-tour="sell" className="v2-home-primary mt-2 !min-h-11 !rounded-xl !py-2.5 !text-sm" onClick={()=>sell(rate)}><CreditCard className="h-5 w-5"/>Sell {rate.card} Card</button>
+  <button type="button" onClick={()=>setPlanning(true)} className="mt-1 flex min-h-11 w-full items-center justify-center gap-2 text-sm font-semibold text-accent">Alerts & scheduled sales</button>
 </section><div className="grid grid-cols-3 gap-x-2 gap-y-3 min-[420px]:grid-cols-5">{actions.map(a=><button key={a.name} onClick={a.run} className="flex min-h-[88px] min-w-0 flex-col items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-accent/15 bg-card text-accent"><a.icon className="h-7 w-7"/></span><span className="text-[14px] font-semibold leading-5 tracking-tight">{a.name}</span></button>)}</div><section data-v2-tour="rates">
   <div className="mb-2 flex flex-wrap items-center gap-2">
     <h2 className="mr-auto text-base font-bold">Live Card Rates</h2>
@@ -92,5 +95,5 @@ export default function CustomerHomeV2() {
     </Select>
   </div>
   <div className="space-y-3" role="region" aria-label="Live card offers">{visibleRates.map(r=><RateRow key={r.id} rate={r} onClick={()=>sell(r)}/>)}{!visibleRates.length && <p className="rounded-xl border p-4 text-sm text-muted-foreground">No rates match this selection.</p>}</div>
-</section><button onClick={()=>setTour(-1)} className="flex items-center gap-1.5 text-xs text-muted-foreground"><HelpCircle className="h-3.5 w-3.5"/>Take a quick tour</button></main>{sheet && <HomeSheets key={sheet} selectedCard={rate.card} amount={amount} sheet={sheet} rate={sheet === "agent" ? sale : rate} currency={sheet === "agent" ? sale.currency : currency} onClose={()=>setSheet(null)} onApply={apply} onChat={agent=>{setSheet(null);navigate("/customer/chat",{state:{v2Rate:sale,v2Agent:agent}});}}/>}{tour!==null && <HomeTour step={tour} onSkip={finishTour} onNext={()=>tour===4 ? finishTour() : setTour(tour+1)}/>}</CustomerLayout>;
+</section><button onClick={()=>setTour(-1)} className="flex items-center gap-1.5 text-xs text-muted-foreground"><HelpCircle className="h-3.5 w-3.5"/>Take a quick tour</button></main>{planning && <AlertsSalesSheet rate={rate} amount={amount} onClose={()=>setPlanning(false)} />}{sheet && <HomeSheets key={sheet} selectedCard={rate.card} amount={amount} sheet={sheet} rate={sheet === "agent" ? sale : rate} currency={sheet === "agent" ? sale.currency : currency} onClose={()=>setSheet(null)} onApply={apply} onChat={agent=>{setSheet(null);navigate("/customer/chat",{state:{v2Rate:sale,v2Agent:agent}});}}/>}{tour!==null && <HomeTour step={tour} onSkip={finishTour} onNext={()=>tour===4 ? finishTour() : setTour(tour+1)}/>}</CustomerLayout>;
 }

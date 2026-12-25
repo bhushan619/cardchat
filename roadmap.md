@@ -146,3 +146,8 @@
 ## V2 independent and linked rates
 - [x] Restore the upper selectors and add lower-list currency filtering and Pin linking.
 - [x] Test mode isolation, linked updates, sorting and mobile layout.
+
+## Price alerts and scheduled sales entry points
+- [x] Connect Home, Calculator and agent picker to shared, pre-filled prototype forms.
+- [x] Support prototype creation, editing and cancellation without real alerts, trading or wallet effects.
+- [x] Test quote/agent carryover and validation; verify desktop and phone.
