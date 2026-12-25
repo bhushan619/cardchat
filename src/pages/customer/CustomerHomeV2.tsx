@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Pin, PinOff, ChevronDown, CreditCard, Calculator, Trophy, Wallet, Badge, HelpCircle } from "lucide-react";
 import NotificationInbox from "@/components/customer/NotificationInbox";
@@ -15,6 +15,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import HomeSheets, { type HomeSheet } from "@/components/customer/home/HomeSheets";
 import HomeTour from "@/components/customer/home/HomeTour";
 import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
+
+function RefreshCountdown() {
+ const [seconds,setSeconds]=useState(60);
+ useEffect(()=>{
+  const startedAt=Date.now();
+  const timer=window.setInterval(()=>setSeconds(60-Math.floor((Date.now()-startedAt)/1000)%60),1000);
+  return ()=>window.clearInterval(timer);
+ },[]);
+ return <p role="timer" aria-label="Rate refresh countdown" className="text-right text-[11px] text-muted-foreground">Refresh in {seconds}s</p>;
+}
 
 export default function CustomerHomeV2() {
  const { navigate } = useCustomerNavigation();
@@ -91,8 +101,8 @@ export default function CustomerHomeV2() {
       <SelectContent><SelectItem value="default" className="hidden">Sort price</SelectItem><SelectItem value="high">High to low</SelectItem><SelectItem value="low">Low to high</SelectItem></SelectContent>
     </Select>
   </div>
-  <div className="mb-3 flex items-center gap-2">
-    <p className="text-[11px] text-muted-foreground">Rates are refreshed every minute.</p>
+  <div className="mb-3 flex items-center justify-end gap-2">
+    <RefreshCountdown />
   </div>
   <div className="space-y-3" role="region" aria-label="Live card offers">{visibleRates.map(r=><RateRow key={r.id} rate={r} onClick={()=>sell(r)}/>)}{!visibleRates.length && <p className="rounded-xl border p-4 text-sm text-muted-foreground">No rates match this selection.</p>}</div>
 </section><button onClick={()=>setTour(-1)} className="flex items-center gap-1.5 text-xs text-muted-foreground"><HelpCircle className="h-3.5 w-3.5"/>Take a quick tour</button></main>{sheet && <HomeSheets key={sheet} selectedCard={rate.card} amount={amount} sheet={sheet} rate={sheet === "agent" ? sale : rate} currency={sheet === "agent" ? sale.currency : currency} onClose={()=>setSheet(null)} onApply={apply} onChat={agent=>{setSheet(null);navigate("/customer/chat",{state:{v2Rate:sale,v2Agent:agent}});}}/>}{tour!==null && <HomeTour step={tour} onSkip={finishTour} onNext={()=>tour===4 ? finishTour() : setTour(tour+1)}/>}</CustomerLayout>;

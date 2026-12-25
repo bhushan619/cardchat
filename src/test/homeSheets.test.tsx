@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import CustomerHomeV2 from "@/pages/customer/CustomerHomeV2";
@@ -10,6 +10,22 @@ vi.mock("@/components/customer/home/HomeTour", () => ({ default: () => null }));
 
 afterEach(cleanup);
 describe("V2 rate selection", () => {
+  it("counts down from 60 seconds and restarts each minute", () => {
+    vi.useFakeTimers();
+    try {
+      render(<MemoryRouter><CustomerHomeV2 /></MemoryRouter>);
+      const timer=screen.getByRole("timer", {name:"Rate refresh countdown"});
+      expect(timer).toHaveTextContent("Refresh in 60s");
+      act(()=>vi.advanceTimersByTime(1000));
+      expect(timer).toHaveTextContent("Refresh in 59s");
+      act(()=>vi.advanceTimersByTime(58000));
+      expect(timer).toHaveTextContent("Refresh in 1s");
+      act(()=>vi.advanceTimersByTime(1000));
+      expect(timer).toHaveTextContent("Refresh in 60s");
+      cleanup();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
   it("restores the upper card selector and keeps independent offers unchanged", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2?card=all"]}><CustomerHomeV2 /></MemoryRouter>);
     const selector = screen.getByRole("button", {name: "Select Gift card"});
