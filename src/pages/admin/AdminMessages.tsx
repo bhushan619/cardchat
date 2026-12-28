@@ -1585,8 +1585,8 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
   return (
     <AdminLayout>
       <div className="flex flex-col h-full">
-      {channelFilter === "trtc" && <OutreachTabs />}
-      {channelFilter === "trtc" && outreachView ? <NewCustomerOutreach view={outreachView} /> : (
+      <OutreachTabs channel={channelFilter === "trtc" ? "app" : "whatsapp"} />
+      {outreachView && (channelFilter === "trtc" || outreachView === "response-times") ? <NewCustomerOutreach view={outreachView} channel={channelFilter === "trtc" ? "app" : "whatsapp"} /> : (
         <div aria-label="Messages and orders panels" className="flex flex-1 min-h-0 overflow-x-auto overscroll-x-contain">
           <ResizablePanelGroup direction="horizontal" className="min-w-[1100px]" >
           {/* Left panel: customer list */}

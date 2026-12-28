@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowUpRight, Check, ChevronRight, Clock3, Copy, Headset, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronRight, Clock3, Copy, Headset, Timer, X } from "lucide-react";
 import { toast } from "sonner";
 import { formatCompactPoints } from "@/components/PointsAmount";
 import { Points } from "@/components/customer/sell/SellParts";
@@ -11,6 +11,7 @@ import {
   isActiveOrder, matchesOrderFilter, ORDER_FILTERS, orderProgress, ordersSummary, STATUS_LABEL, STATUS_ORDER, TIMELINE_STEPS,
   type CustomerVisibleStatus, type OrderFilter, type OrderView,
 } from "@/lib/customerOrders";
+import { formatClock, formatDuration, orderTiming } from "@/lib/orderTiming";
 import { cn } from "@/lib/utils";
 import { Chip, V2TopBar, v2Primary } from "./V2Kit";
 
@@ -43,7 +44,55 @@ function FormatTag({ format }: { format?: string }) {
   return <span className="rounded-md bg-secondary px-2 py-0.5 text-[12px] font-bold text-muted-foreground">{format}</span>;
 }
 
-function OrderCard({ order, onOpen }: { order: OrderView; onOpen: () => void }) {
+/** Live processing clock for an order that is still being processed. */
+function TimerChip({ order, now }: { order: OrderView; now: number }) {
+  if (!order.timing || !isActiveOrder(order)) return null;
+  const t = orderTiming(order.timing, now);
+  return (
+    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-[12px] font-bold tabular-nums", t.overdue ? "bg-destructive/10 text-destructive" : "bg-secondary text-foreground")}>
+      <Timer className="h-3.5 w-3.5" aria-hidden="true" />
+      {t.overdue ? `Overdue ${formatClock(t.overdueMs)}` : `${formatClock(t.remainingMs)} left`}
+    </span>
+  );
+}
+
+function ProcessingTimePanel({ order, now }: { order: OrderView; now: number }) {
+  if (!order.timing) return null;
+  const t = orderTiming(order.timing, now);
+  const target = `${order.timing.targetMinutes} minutes`;
+  if (!t.ended) {
+    return (
+      <section aria-label="Processing time" className={cn("rounded-3xl border px-5 py-[18px]", t.overdue ? "border-destructive/30 bg-destructive/5" : "bg-card")}>
+        <div className="flex items-center gap-4">
+          <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-full", t.overdue ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary")}><Timer className="h-5 w-5" aria-hidden="true" /></span>
+          <div className="min-w-0 flex-1">
+            <p role="timer" aria-live="off" className={cn("font-heading text-[28px] font-bold leading-8 tabular-nums", t.overdue && "text-destructive")}>{formatClock(t.overdue ? t.overdueMs : t.remainingMs)}</p>
+            <p className="text-[13px] font-semibold text-muted-foreground">{t.overdue ? "Overdue" : "Time left"}</p>
+          </div>
+        </div>
+        <p className="mt-3 text-[12.5px] text-muted-foreground">Processing target: {target} · due {formatDateTime(t.dueAt)}</p>
+        {t.overdue && (
+          <p className="mt-2 text-[12.5px]">
+            Your sale is still processing and has not been cancelled.
+            {t.accruing > 0
+              ? <> If it succeeds, you also get delay compensation — <b><Points value={t.accruing} /></b> so far.</>
+              : " Delay compensation starts once it is far enough past the target, and is paid only if the sale succeeds."}
+          </p>
+        )}
+      </section>
+    );
+  }
+  return (
+    <Panel title="Processing time">
+      <DetailRow label="Processing target">{target}</DetailRow>
+      <DetailRow label="Processing time">{formatDuration(t.durationMs)}</DetailRow>
+      <DetailRow label="Time overdue">{t.overdue ? <span className="text-destructive">{formatDuration(t.overdueMs)}</span> : "On time"}</DetailRow>
+      {t.overdue && order.status !== "success" && <p className="text-[12.5px] text-muted-foreground">Delay compensation applies to successful orders only.</p>}
+    </Panel>
+  );
+}
+
+function OrderCard({ order, now, onOpen }: { order: OrderView; now: number; onOpen: () => void }) {
   const active = isActiveOrder(order);
   const failed = order.status === "failed";
   const progress = orderProgress(order.status);
@@ -67,7 +116,10 @@ function OrderCard({ order, onOpen }: { order: OrderView; onOpen: () => void }) 
               <span key={status} className={cn("h-1 flex-1 rounded-full", i + 1 < progress.step ? "bg-success" : i + 1 === progress.step ? "bg-warning" : "bg-border")} />
             ))}
           </span>
-          <span className="mt-2 block text-[12.5px] text-muted-foreground">{progress.label} · step {progress.step} of {progress.total}</span>
+          <span className="mt-2 flex items-center justify-between gap-2 text-[12.5px] text-muted-foreground">
+            <span>{progress.label} · step {progress.step} of {progress.total}</span>
+            <TimerChip order={order} now={now} />
+          </span>
         </span>
       )}
       <span className="mt-3.5 flex items-center gap-2 border-t pt-3.5">
@@ -100,8 +152,9 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
   );
 }
 
-export function OrderDetail({ order, onBack, onSupport }: { order: OrderView; onBack: () => void; onSupport: () => void }) {
+export function OrderDetail({ order, now = Date.now(), onBack, onSupport }: { order: OrderView; now?: number; onBack: () => void; onSupport: () => void }) {
   const failed = order.status === "failed";
+  const compensation = order.timing ? orderTiming(order.timing, now).compensation : 0;
   const reached = failed ? 1 : STATUS_ORDER.indexOf(order.status);
   const steps = failed
     ? [
@@ -135,6 +188,8 @@ export function OrderDetail({ order, onBack, onSupport }: { order: OrderView; on
           <p className="text-[14.5px] text-muted-foreground">{[order.title, order.faceValue, order.format].filter(Boolean).join(" · ")}</p>
         </section>
 
+        <ProcessingTimePanel order={order} now={now} />
+
         <Panel title="Progress">
           <ol>
             {steps.map((step, i) => (
@@ -166,10 +221,18 @@ export function OrderDetail({ order, onBack, onSupport }: { order: OrderView; on
           <DetailRow label="Card value">{order.faceValue}</DetailRow>
           <DetailRow label="Card rate"><Points value={order.rate} /> <span className="font-normal text-muted-foreground">{order.rateUnit}</span></DetailRow>
           <div className="border-t pt-3">
-            <DetailRow label={failed ? "Payout" : "You get"}>
+            <DetailRow label={failed ? "Payout" : compensation > 0 ? "Sale credit" : "You get"}>
               <span className={cn("text-[16px]", failed ? "text-muted-foreground" : "text-success")}><Points value={order.payout} /></span>
             </DetailRow>
           </div>
+          {compensation > 0 && (
+            <>
+              <DetailRow label="Delay compensation"><span className="text-success"><Points value={compensation} plus /></span></DetailRow>
+              <div className="border-t pt-3">
+                <DetailRow label="Total credited"><span className="text-[16px] text-success"><Points value={order.payout + compensation} /></span></DetailRow>
+              </div>
+            </>
+          )}
         </Panel>
 
         <Panel title="Order info">
@@ -179,6 +242,7 @@ export function OrderDetail({ order, onBack, onSupport }: { order: OrderView; on
           </DetailRow>
           <DetailRow label="Date placed">{formatDateTime(order.placedAt)}</DetailRow>
           {order.method && <DetailRow label="Sale method">{order.method}</DetailRow>}
+          {order.agentName && <DetailRow label="Agent">{order.agentName}</DetailRow>}
         </Panel>
 
         {failed && (
@@ -205,7 +269,7 @@ export default function OrdersV2({ orders, now, onBack, onSupport, onSell }: {
   }, { replace: true });
 
   const open = orders.find((o) => o.id === params.get("order"));
-  if (open) return <OrderDetail order={open} onBack={() => setParam("order", null)} onSupport={onSupport} />;
+  if (open) return <OrderDetail order={open} now={now} onBack={() => setParam("order", null)} onSupport={onSupport} />;
 
   const summary = ordersSummary(orders, now);
   const shown = orders.filter((o) => matchesOrderFilter(o, filter));
@@ -256,7 +320,7 @@ export default function OrdersV2({ orders, now, onBack, onSupport, onSell }: {
             <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{group.title}</h2>
             <ul className="space-y-3">
               {group.items.map((order) => (
-                <li key={order.id}><OrderCard order={order} onOpen={() => setParam("order", order.id)} /></li>
+                <li key={order.id}><OrderCard order={order} now={now} onOpen={() => setParam("order", order.id)} /></li>
               ))}
             </ul>
           </section>

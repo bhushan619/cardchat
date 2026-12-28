@@ -124,6 +124,7 @@ export const customerGuideV2: GuideTopic[] = [
     steps: [
       { text: "Tap an agent's name or picture to open their profile." },
       { text: "The profile shows their level badge, their activity and their review points out of 5." },
+      { text: "'Average processing time' shows how long the agent's orders took over the last 30 days. 'No data' means there are not enough orders yet." },
       { text: "'Specialties' lists the cards the agent handles best." },
       { text: "'Customer reviews' below shows what other customers said.", tip: "Pick an agent whose specialties match your card." },
       { text: "The icon at the top right blocks the agent, or unblocks them if you change your mind." },
@@ -138,6 +139,9 @@ export const customerGuideV2: GuideTopic[] = [
       { text: "Open 'My orders' from the Me page." },
       { text: "Each order shows its card, amount, points and status." },
       { text: "Tap an order to see its full details and progress." },
+      { text: "While an order is processing you'll see a timer with the time left. The target is 10 minutes from when the order is created." },
+      { text: "If the time runs out the timer shows 'Overdue'. Your sale is still processing — it is not cancelled.", tip: "If an overdue sale succeeds, delay compensation is added automatically: 200, 400, 600 or 1,000 points after 5, 10, 15 or 20 minutes overdue. It is paid once, for successful sales only." },
+      { text: "A finished order shows its processing time, and any delay compensation is listed separately from the sale credit." },
       { text: "Orders linked to a conversation also appear at the top of that chat.", tip: "Contact your agent in the same chat if an order looks wrong." },
     ],
   },

@@ -3,6 +3,7 @@ import { Lock, MessageCircle, Save } from "lucide-react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import MaintenanceBannerSettings from "@/components/admin/MaintenanceBannerSettings";
 import WelcomeMessageSettings from "@/components/admin/WelcomeMessageSettings";
+import TimingSettingsCard from "@/components/admin/TimingSettingsCard";
 import { useAdminRole } from "@/contexts/AdminRoleContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getUnregisteredUserAgent, saveUnregisteredUserAgent, unregisteredUserAgents } from "@/lib/unregisteredUserAgent";
@@ -48,6 +49,8 @@ export default function AdminApiConfig() {
           <MaintenanceBannerSettings />
 
           <WelcomeMessageSettings />
+
+          <TimingSettingsCard />
 
           <Card className="overflow-hidden rounded-xl shadow-none">
             <CardHeader className="space-y-2 p-5 pb-4">

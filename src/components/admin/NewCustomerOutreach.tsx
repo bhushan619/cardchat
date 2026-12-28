@@ -14,6 +14,8 @@ import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/dateTime";
 import { useAdminRole } from "@/contexts/AdminRoleContext";
+import ResponseTimes, { RESPONSE_PARAMS } from "@/components/admin/ResponseTimes";
+import type { ReplyChannel } from "@/lib/responseTimes";
 import { loadTemplates, resolveTemplateVariables } from "@/lib/quickReplies";
 import {
   CONTACT_STATUS_LABEL, MAX_MESSAGE_LENGTH, NEW_CUSTOMER_DAYS, ROLE_AGENT_NAME, addCustomerReply, canReviewOutreach, chatAccess, contactStatus,
@@ -21,13 +23,13 @@ import {
   type ContactStatus, type NewCustomer, type OutreachRole, type OutreachThread,
 } from "@/lib/newCustomerOutreach";
 
-export type OutreachView = "new-customers" | "contact-history";
+export type OutreachView = "new-customers" | "contact-history" | "response-times";
 
 /** Reads the Messages section from the URL; null means the regular conversations. */
 export function useOutreachView(): OutreachView | null {
   const [params] = useSearchParams();
   const view = params.get("view");
-  return view === "new-customers" || view === "contact-history" ? view : null;
+  return view === "new-customers" || view === "contact-history" || view === "response-times" ? view : null;
 }
 
 function useUrlState() {
@@ -40,17 +42,20 @@ function useUrlState() {
   return [params, set] as const;
 }
 
-const OUTREACH_PARAMS = ["customer", "review", "profile", "q", "regFrom", "regTo", "contact", "never"];
+const OUTREACH_PARAMS = ["customer", "review", "profile", "q", "regFrom", "regTo", "contact", "never", ...RESPONSE_PARAMS];
 
-export function OutreachTabs() {
+/** Section tabs of a Messages screen. The WhatsApp screen has no new-customer outreach. */
+export function OutreachTabs({ channel = "app" }: { channel?: ReplyChannel } = {}) {
   const { role } = useAdminRole();
   const [params, set] = useUrlState();
   const view = params.get("view");
-  const tabs: { id: string | null; label: string }[] = [{ id: null, label: "Conversations" }, { id: "new-customers", label: "New Customers" }];
-  if (canReviewOutreach(role as OutreachRole)) tabs.push({ id: "contact-history", label: "Contact History" });
+  const tabs: { id: string | null; label: string }[] = [{ id: null, label: "Conversations" }];
+  if (channel === "app") tabs.push({ id: "new-customers", label: "New Customers" });
+  if (channel === "app" && canReviewOutreach(role as OutreachRole)) tabs.push({ id: "contact-history", label: "Contact History" });
+  if (role !== "finance") tabs.push({ id: "response-times", label: "Response Times" });
   const active = tabs.some((t) => t.id === view) ? view : null;
   return (
-    <div role="tablist" aria-label="App Messages sections" className="flex h-12 shrink-0 items-center gap-1 overflow-x-auto border-b px-3">
+    <div role="tablist" aria-label="Messages sections" className="flex h-12 shrink-0 items-center gap-1 overflow-x-auto border-b px-3">
       {tabs.map((t) => (
         <button
           key={t.label} type="button" role="tab" aria-selected={active === t.id}
@@ -368,11 +373,12 @@ function ContactHistory() {
   );
 }
 
-export default function NewCustomerOutreach({ view }: { view: OutreachView }) {
+export default function NewCustomerOutreach({ view, channel = "app" }: { view: OutreachView; channel?: ReplyChannel }) {
   const { role } = useAdminRole();
   const state = useOutreachState();
   const [params, set] = useUrlState();
   const agent = ROLE_AGENT_NAME[role as OutreachRole] ?? ROLE_AGENT_NAME.agent;
+  if (view === "response-times") return <ResponseTimes defaultChannel={channel} />;
   if (view === "contact-history") {
     return canReviewOutreach(role as OutreachRole)
       ? <ContactHistory />

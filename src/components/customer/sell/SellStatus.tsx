@@ -2,6 +2,7 @@ import { ArrowRight, Check, Clock3, Loader, Plus, Wallet, X } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/dateTime";
 import { cn } from "@/lib/utils";
+import { formatClock, formatDuration, getTimingSettings, orderTiming } from "@/lib/orderTiming";
 import { brandName, currencyName, faceLabel, isOrderCompleted, type SellOrder } from "@/lib/sellFlow";
 import { InfoRow, LineItem, Points, StatusTag, TopBar } from "./SellParts";
 
@@ -10,6 +11,8 @@ type DetailProps = { order: SellOrder; now: number; onClose: () => void; onOrder
 /** Order progress while processing; the receipt once the points are credited. */
 export function SellOrderDetail({ order, now, onClose, onOrders, onAgain, onBrowse }: DetailProps) {
   const done = isOrderCompleted(order, now);
+  const rules = getTimingSettings().rules;
+  const timing = orderTiming({ createdAt: order.submittedAt, endedAt: done ? order.completesAt : undefined, status: done ? "success" : "processing", targetMinutes: rules.targetMinutes, tiers: rules.tiers }, now);
   if (done) {
     return (
       <>
@@ -18,7 +21,7 @@ export function SellOrderDetail({ order, now, onClose, onOrders, onAgain, onBrow
           <div className="pt-6 text-center">
             <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground ring-[10px] ring-primary/15"><Check className="h-9 w-9" strokeWidth={2.9} /></div>
             <h2 className="font-heading text-2xl font-bold">Points credited</h2>
-            <p className="mt-1 font-heading text-3xl font-bold text-primary"><Points value={order.total} plus /></p>
+            <p className="mt-1 font-heading text-3xl font-bold text-primary"><Points value={order.total + timing.compensation} plus /></p>
             <p className="mt-1 text-sm text-muted-foreground">Added to your CardChat Wallet</p>
           </div>
           <div className="mt-7 rounded-2xl border bg-card p-4">
@@ -27,6 +30,14 @@ export function SellOrderDetail({ order, now, onClose, onOrders, onAgain, onBrow
             <InfoRow label="Sale method">{order.agent ? "With an agent" : "Self-service"}</InfoRow>
             <InfoRow label="Exchange rate">1 {currencyName(order)} = <Points value={order.rate} /></InfoRow>
             <InfoRow label="Credited on">{formatDateTime(order.completesAt)}</InfoRow>
+            <InfoRow label="Processing time">{formatDuration(timing.durationMs)}</InfoRow>
+            <InfoRow label="Time overdue">{timing.overdue ? formatDuration(timing.overdueMs) : "On time"}</InfoRow>
+            {timing.compensation > 0 && (
+              <>
+                <InfoRow label="Sale credit"><Points value={order.total} plus /></InfoRow>
+                <InfoRow label="Delay compensation"><Points value={timing.compensation} plus /></InfoRow>
+              </>
+            )}
           </div>
         </div>
         <div className="shrink-0 space-y-1.5 px-5 pb-6 pt-3">
@@ -54,6 +65,8 @@ export function SellOrderDetail({ order, now, onClose, onOrders, onAgain, onBrow
           <div className="mb-1.5 border-b pb-3"><LineItem quote={order} tag={<StatusTag done={false} />} /></div>
           <InfoRow label="Order number">{order.id}</InfoRow>
           <InfoRow label="Estimated Points"><Points value={order.total} /></InfoRow>
+          <InfoRow label={timing.overdue ? "Overdue" : "Time left"}><span role="timer" aria-live="off" className={cn("tabular-nums", timing.overdue && "text-destructive")}>{formatClock(timing.overdue ? timing.overdueMs : timing.remainingMs)}</span></InfoRow>
+          <InfoRow label="Processing target">{rules.targetMinutes} minutes</InfoRow>
         </div>
         <ol className="mt-6 space-y-4">
           {steps.map((s) => (

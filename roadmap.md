@@ -157,3 +157,9 @@
 - [x] New Customers tab in App Messages with Start/Open/View chat, outreach side panel and the two notices.
 - [x] Contact History for Super Admin and Team Lead with Review.
 - [x] Agent's first message in the customer's Chats (both versions); guides updated.
+
+## Order and agent response times (prototype)
+- [x] Timing, compensation-level, rule-version and response-round rules with boundary tests.
+- [x] Settings section with change history.
+- [x] V2 order timers, overdue view, compensation lines and agent-profile average.
+- [x] Processing Times tab in Orders and Response Times tab in App and WhatsApp Messages; guides updated.

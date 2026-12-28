@@ -1,5 +1,8 @@
 import { formatDateTime } from "@/lib/dateTime";
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { cn } from "@/lib/utils";
+import ProcessingTimes from "@/components/admin/ProcessingTimes";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { useHorizontalDragScroll } from "@/hooks/useHorizontalDragScroll";
 import { useIndependentOrders } from "@/hooks/useIndependentOrders";
@@ -155,6 +158,7 @@ function CopyableValue({ value }: { value: string }) {
 
 export default function AdminOrders() {
   const independentOrders = useIndependentOrders();
+  const [viewParams, setViewParams] = useSearchParams();
   const [createdOrders] = useState(() => {
     try {
       const stored: (CompletedOrder & { customer?: string })[] = JSON.parse(sessionStorage.getItem("cardchat_completed_orders") ?? "[]");
@@ -234,6 +238,33 @@ export default function AdminOrders() {
     URL.revokeObjectURL(url);
   };
 
+  const processingView = viewParams.get("view") === "processing";
+  const sectionTabs = (
+    <div role="tablist" aria-label="Orders sections" className="mb-4 flex gap-1 overflow-x-auto border-b pb-2">
+      {[{ id: null, label: "Orders" }, { id: "processing", label: "Processing Times" }].map((t) => {
+        const active = processingView === (t.id === "processing");
+        return (
+          <button key={t.label} type="button" role="tab" aria-selected={active} onClick={() => setViewParams(t.id ? { view: t.id } : {})}
+            className={cn("h-8 shrink-0 whitespace-nowrap rounded-md px-3 text-xs font-semibold transition-colors", active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>{t.label}</button>
+        );
+      })}
+    </div>
+  );
+  if (processingView) {
+    return (
+      <AdminLayout>
+        <div className="p-6">
+          <div className="mb-6">
+            <h1 className="font-heading text-xl font-bold">Orders</h1>
+            <p className="text-sm text-muted-foreground">Order processing times and delay compensation</p>
+          </div>
+          {sectionTabs}
+          <ProcessingTimes />
+        </div>
+      </AdminLayout>
+    );
+  }
+
   return (
     <AdminLayout>
       <div className="p-6">
@@ -246,6 +277,7 @@ export default function AdminOrders() {
             <Download className="w-3.5 h-3.5" /> Export CSV
           </Button>
         </div>
+        {sectionTabs}
 
         <div className="flex items-center gap-3 mb-4 flex-wrap">
           <div className="relative max-w-sm flex-1 min-w-[220px]">

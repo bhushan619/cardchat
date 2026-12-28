@@ -51,6 +51,21 @@ const guides: GuideSection[] = [
     ],
   },
   {
+    id: "order-response-times",
+    title: "Order & Response Times",
+    icon: MessageSquare,
+    description: "Processing targets, delay compensation and first-reply times.",
+    roles: ["Super Admin", "Team Lead", "Agent", "Finance"],
+    steps: [
+      { text: "Super Admin: open 'Settings' and find 'Order & response times'. Set the processing target (10 minutes by default), the delay compensation levels and the first human reply targets for App and WhatsApp, then click 'Save changes'.", tip: "Each save creates a new rule version, listed under 'Change history'. Orders keep the version they were created under." },
+      { text: "The order clock starts when the trade order is created — agent-assisted or self-service — and stops when the order succeeds, fails or is cancelled. Reassigning an order never restarts it." },
+      { text: "Delay compensation pays only the highest level reached, once, and only for successful orders. By default 5, 10, 15 and 20 minutes overdue pay 200, 400, 600 and 1,000 points; under 5 minutes pays nothing." },
+      { text: "Open 'Orders' and choose the 'Processing Times' tab to see each order's duration, overdue time, rule, final status and compensation. Filter by agent, method, status, created date or 'Overdue only', and click 'Review' for the full breakdown.", tip: "Agents see their own orders. Finance uses this tab to reconcile compensation." },
+      { text: "Open 'App Messages' or 'WhatsApp Messages' and choose the 'Response Times' tab. A round starts with the customer's first unanswered message and ends with the first human reply; automatic greetings do not count." },
+      { text: "The cards show the target, the average reply for answered rounds, breaches and rounds that are past target and still unanswered. Click 'Review' to read the conversation for a round.", tip: "Unanswered rounds are never counted in the average. Agents see their own conversations; Finance does not see this tab." },
+    ],
+  },
+  {
     id: "escalate",
     title: "Escalating a Chat to a Group",
     icon: Shield,

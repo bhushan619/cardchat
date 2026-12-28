@@ -2,6 +2,7 @@
 // Prototype data only: account orders are samples and V2 sales are session simulations.
 import { parseDateTime } from "@/lib/dateTime";
 import { perUnitLabel } from "@/lib/cardCurrency";
+import { getTimingSettings, MINUTE_MS, type TimedOrder } from "@/lib/orderTiming";
 import { brandName, currencyName, faceLabel, formatName, isOrderCompleted, SELL_BRANDS, type SellOrder } from "@/lib/sellFlow";
 
 export type CustomerVisibleStatus = "order_created" | "order_processing" | "success" | "failed";
@@ -50,6 +51,9 @@ export type OrderView = {
   placedAt: number;
   creditedAt?: number;
   method?: string;
+  /** Processing clock, for orders that recorded when they were created and ended. */
+  timing?: TimedOrder;
+  agentName?: string;
 };
 
 const toNumber = (text: string) => Number(text.replace(/,/g, "")) || 0;
@@ -70,7 +74,7 @@ export function accountOrderView(order: CustomerOrder): OrderView {
   };
 }
 
-export function sellOrderView(order: SellOrder, now: number): OrderView {
+export function sellOrderView(order: SellOrder, now: number, rules = getTimingSettings().rules): OrderView {
   const done = isOrderCompleted(order, now);
   return {
     id: order.id,
@@ -85,12 +89,41 @@ export function sellOrderView(order: SellOrder, now: number): OrderView {
     placedAt: order.submittedAt,
     creditedAt: done ? order.completesAt : undefined,
     method: order.agent ? "With an agent" : "Self-service",
+    timing: { createdAt: order.submittedAt, endedAt: done ? order.completesAt : undefined, status: done ? "success" : "processing", targetMinutes: rules.targetMinutes, tiers: rules.tiers },
   };
 }
 
+/**
+ * Sample V2 orders that show the processing timer: on time, overdue, compensated and failed.
+ * `anchor` is when the visit started, so the live examples keep counting.
+ */
+let visitStart: number | null = null;
+/** When this visit first needed the sample orders, shared by Me and My orders so both agree. */
+export const sampleAnchor = () => (visitStart ??= Date.now());
+
+export function timedSampleOrders(anchor: number, rules = getTimingSettings().rules): OrderView[] {
+  const day = 24 * 60 * MINUTE_MS;
+  const o = (id: string, title: string, brand: number, face: number, rate: number, status: CustomerVisibleStatus, createdAt: number, tookMin: number | null, agentName?: string): OrderView => ({
+    id, title, brand, faceValue: `$${face}`, format: "Physical", rate, rateUnit: "per $1", payout: face * rate, status, placedAt: createdAt,
+    creditedAt: status === "success" && tookMin != null ? createdAt + tookMin * MINUTE_MS : undefined,
+    method: agentName ? "With an agent" : "Self-service", agentName,
+    timing: {
+      createdAt, endedAt: tookMin == null ? undefined : createdAt + tookMin * MINUTE_MS,
+      status: status === "success" ? "success" : status === "failed" ? "failed" : "processing",
+      targetMinutes: rules.targetMinutes, tiers: rules.tiers,
+    },
+  });
+  return [
+    o("ORD-PT-1012", "iTunes US", 1, 100, 1610, "order_processing", anchor - 3.5 * MINUTE_MS + 2000, null, "Maya"),
+    o("ORD-PT-1011", "Steam US", 2, 50, 1200, "order_processing", anchor - 22 * MINUTE_MS, null),
+    o("ORD-PT-1009", "iTunes US", 1, 100, 1610, "success", anchor - day - 2 * 60 * MINUTE_MS, 22, "Maya"),
+    o("ORD-PT-1006", "Amazon US", 3, 100, 1240, "failed", anchor - 2 * day - 4 * 60 * MINUTE_MS, 27, "Maya"),
+  ];
+}
+
 /** Every order of the customer, newest first. */
-export function orderViews(account: CustomerOrder[], sales: SellOrder[], now: number): OrderView[] {
-  return [...sales.map((o) => sellOrderView(o, now)), ...account.map(accountOrderView)].sort((a, b) => b.placedAt - a.placedAt);
+export function orderViews(account: CustomerOrder[], sales: SellOrder[], now: number, extra: OrderView[] = []): OrderView[] {
+  return [...sales.map((o) => sellOrderView(o, now)), ...extra, ...account.map(accountOrderView)].sort((a, b) => b.placedAt - a.placedAt);
 }
 
 export const ORDER_FILTERS = ["all", "active", "success", "failed"] as const;

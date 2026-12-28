@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import CustomerLayout from "@/components/customer/CustomerLayout";
 import { Points } from "@/components/customer/sell/SellParts";
 import { OrderStatusBadge, OrderTile } from "@/components/customer/v2/OrdersV2";
-import { ACCOUNT_ORDERS, orderViews } from "@/lib/customerOrders";
+import { ACCOUNT_ORDERS, orderViews, sampleAnchor, timedSampleOrders } from "@/lib/customerOrders";
 import { loadSellOrders } from "@/lib/sellFlow";
 import { primaryPill, RankBadge, TierCard } from "@/components/customer/ranking/RankingParts";
 import { walletBalance } from "@/data/mock";
@@ -30,7 +30,7 @@ export default function CustomerMeV2() {
   const rewardMe = useRewardState().participants.find((p) => p.alias === ME_REWARD_ALIAS);
   const rewardCredit = rewardMe ? creditedTotal(rewardMe) : 0;
   const openSection = (section: string) => navigate(CURRENT_ME, { state: { openSection: section } });
-  const [recentOrders] = useState(() => orderViews(ACCOUNT_ORDERS, loadSellOrders(), Date.now()).slice(0, 3));
+  const [recentOrders] = useState(() => orderViews(ACCOUNT_ORDERS, loadSellOrders(), Date.now(), timedSampleOrders(sampleAnchor())).slice(0, 3));
   const topAward = highestAward(MY_HISTORY);
   const topFinish = bestFinish(MY_HISTORY);
 

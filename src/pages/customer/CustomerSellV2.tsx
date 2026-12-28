@@ -11,7 +11,7 @@ import OrdersV2 from "@/components/customer/v2/OrdersV2";
 import HomeSheets from "@/components/customer/home/HomeSheets";
 import RateAgentChat from "@/components/customer/home/RateAgentChat";
 import type { HomeRate } from "@/components/customer/home/HomeRateParts";
-import { ACCOUNT_ORDERS, orderViews } from "@/lib/customerOrders";
+import { ACCOUNT_ORDERS, orderViews, sampleAnchor, timedSampleOrders } from "@/lib/customerOrders";
 import {
   defaultSellQuote, createSellOrder, isOrderCompleted, loadSellOrders, saveSellOrders,
   brandName, currencyName, formatName, type SellPhoto, type SellOrder as Order, type SellQuote,
@@ -112,7 +112,7 @@ export default function CustomerSellV2() {
           {screen.page === "agent-chat" && <RateAgentChat rate={saleRate(screen.sale)} agent={screen.agent} sale={screen.sale} onBack={back} />}
           {screen.page === "orders" && (
             <OrdersV2
-              orders={orderViews(ACCOUNT_ORDERS, orders, now)} now={now}
+              orders={orderViews(ACCOUNT_ORDERS, orders, now, timedSampleOrders(sampleAnchor()))} now={now}
               onBack={() => params.get("view") === "orders" && stack.length === 2 ? navigate("/customer/me-v2") : back()}
               onSupport={() => navigate("/customer/chat")} onSell={toCalculator}
             />

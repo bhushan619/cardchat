@@ -2,6 +2,7 @@ import { BadgeCheck, Bell, Clock, MessageSquareText, Search, ShieldBan, ShieldCh
 import { useSearchParams } from "react-router-dom";
 import { formatDateTime } from "@/lib/dateTime";
 import { cn } from "@/lib/utils";
+import { formatDuration, MINUTE_MS } from "@/lib/orderTiming";
 import { Avatar, Chip, V2TopBar, v2Page, v2Primary } from "./V2Kit";
 
 export type AgentTier = "online" | "busy" | "saturated";
@@ -187,6 +188,13 @@ const SAMPLE_LEVEL: Record<number, { level: number; rank: string; rewards: numbe
   4: { level: 4, rank: "Silver agent", rewards: 26, progress: 0.2 },
 };
 
+/** Sample 30-day processing averages until real order timing records exist; agents without one show "No data". */
+const SAMPLE_PROCESSING: Record<number, { averageMs: number; orders: number }> = {
+  1: { averageMs: 7.4 * MINUTE_MS, orders: 64 },
+  2: { averageMs: 9.2 * MINUTE_MS, orders: 41 },
+  3: { averageMs: 12.6 * MINUTE_MS, orders: 18 },
+};
+
 const SAMPLE_REVIEWS = [
   { alias: "K7M2Q9", rating: 5, text: "Clear communication and a smooth trade from start to finish." },
   { alias: "B4N8X2", rating: 4, text: "Helpful with my card questions. The process was easy to follow." },
@@ -225,6 +233,14 @@ export function AgentProfileV2({ agent, official, blocked, onBack, onMessage, on
               </div>
             ))}
           </dl>
+          <section aria-label="Average processing time" className="flex items-center gap-3 rounded-[20px] border bg-card px-4 py-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Clock className="h-5 w-5" aria-hidden="true" /></span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[13px] font-semibold">Average processing time</h2>
+              <p className="text-[12px] text-muted-foreground">{SAMPLE_PROCESSING[agent.id] ? `Last 30 days · ${SAMPLE_PROCESSING[agent.id].orders} orders` : "Last 30 days"}</p>
+            </div>
+            <p className="text-[18px] font-semibold">{SAMPLE_PROCESSING[agent.id] ? formatDuration(SAMPLE_PROCESSING[agent.id].averageMs) : "No data"}</p>
+          </section>
           <section aria-label="Agent level">
             <h2 className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Agent level</h2>
             <p className="mt-2.5 text-[14px] font-semibold">Level {stats.level} · {stats.rank}</p>
