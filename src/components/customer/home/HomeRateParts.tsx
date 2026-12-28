@@ -40,7 +40,7 @@ export function RateChart({ card, period, rate, currency, compact = false }: { c
   const axisTop = Math.round(rate * 100 / 1000) * 1000;
   return (
     <div className={compact ? "relative mt-1" : "relative mt-3"} aria-label={`${card} ${period} sample price trend`}>
-      <svg viewBox="0 0 348 138" className={compact ? "h-28 w-full sm:h-32" : "w-full"} preserveAspectRatio={compact ? "none" : "xMidYMid meet"} role="group" aria-label={`${card} points trend; activate a diamond to view a sale`}>
+      <svg viewBox={compact ? "0 0 305 118" : "0 0 348 138"} className={compact ? "h-28 w-full sm:h-32" : "w-full"} preserveAspectRatio={compact ? "none" : "xMidYMid meet"} role="group" aria-label={`${card} points trend; activate a diamond to view a sale`}>
         <defs>
           <linearGradient id="home-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="hsl(var(--rate-trend-start))" stopOpacity=".14"/><stop offset="100%" stopColor="transparent"/></linearGradient>
           <linearGradient id="home-trend-line"><stop stopColor="hsl(var(--rate-trend-start))"/><stop offset="100%" stopColor="hsl(var(--rate-trend-end))"/></linearGradient>
@@ -61,13 +61,15 @@ export function RateChart({ card, period, rate, currency, compact = false }: { c
           </g>
         ))}
         <circle cx="294" cy="19" r="4" fill="hsl(var(--rate-trend-end))" stroke="hsl(var(--card))" strokeWidth="2"/>
-        {[0,1,2].map((i) => (
-          <g key={i} opacity=".6" aria-label={`${formatCompactPoints(axisTop - i * 1000)} points`}>
-            <path d={POINT_GLYPH} transform={`translate(303 ${17 + i * 29}) scale(0.085)`} fill="currentColor" />
-            <text x="315" y={25 + i * 29} fontSize="11" fill="currentColor">{formatCompactPoints(axisTop - i * 1000)}</text>
-          </g>
-        ))}
-        <text x="5" y="133" fontSize="11" fill="currentColor" opacity=".6">17-Nov-2026</text><text x="124" y="133" fontSize="11" fill="currentColor" opacity=".6">25-Nov-2026</text><text x="237" y="133" fontSize="11" fill="currentColor" opacity=".6">17-Dec-2026</text>
+        {!compact && <>
+          {[0,1,2].map((i) => (
+            <g key={i} opacity=".6" aria-label={`${formatCompactPoints(axisTop - i * 1000)} points`}>
+              <path d={POINT_GLYPH} transform={`translate(303 ${17 + i * 29}) scale(0.085)`} fill="currentColor" />
+              <text x="315" y={25 + i * 29} fontSize="11" fill="currentColor">{formatCompactPoints(axisTop - i * 1000)}</text>
+            </g>
+          ))}
+          <text x="5" y="133" fontSize="11" fill="currentColor" opacity=".6">17-Nov-2026</text><text x="124" y="133" fontSize="11" fill="currentColor" opacity=".6">25-Nov-2026</text><text x="237" y="133" fontSize="11" fill="currentColor" opacity=".6">17-Dec-2026</text>
+        </>}
       </svg>
       {trade && (
         <div

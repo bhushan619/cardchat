@@ -14,7 +14,7 @@ import { formatDateTime } from "@/lib/dateTime";
 import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
 import { rateCards, rateCurrencies, rateFormats } from "@/lib/customerRateCatalog";
 import {
-  estimateShadeVars, getCardRateImages, isFallback, isHexColor, saveCardRateImages, trendShadeVars, validateCardRateImage,
+  getCardRateImages, isFallback, isHexColor, saveCardRateImages, trendShadeVars, validateCardRateImage,
   type CardRateImage,
 } from "@/lib/cardRateImages";
 
@@ -279,13 +279,19 @@ export default function AdminCardRateImages() {
               <ShadeField id="estimate-shade" label="Estimate section shade" hint="Rate Calculator Estimated Points section." value={draft.estimateShade} onChange={v => set({ estimateShade: v })} />
             </div>
             <div className="mx-auto w-full max-w-[320px]" aria-label="Mobile shade preview">
-              <div className="v2-price-card !p-3 !pb-8" data-card-palette={draft.trendShade} style={trendShadeVars(draft.trendShade)}>
-                <p className="text-[11px] text-muted-foreground">Trend section</p>
-                <svg viewBox="0 0 120 36" className="mt-1 w-full"><path d="M2 30 L24 22 L44 26 L66 12 L88 16 L116 4" fill="none" stroke="hsl(var(--rate-trend-start))" strokeWidth="2.2" /><rect x="62" y="8" width="8" height="8" fill="hsl(var(--rate-marker))" transform="rotate(45 66 12)" /></svg>
-              </div>
-              <div className="sell-hero relative z-10 -mt-6 mx-4 rounded-[1.25rem] p-3 shadow-lg" style={estimateShadeVars(draft.estimateShade)}>
-                <p className="text-[11px] text-white/90">Estimated Points</p>
-                <p className="font-heading text-xl font-bold">70,100</p>
+              <div className="v2-price-card !p-3" data-card-palette={draft.trendShade} style={trendShadeVars(draft.trendShade)}>
+                <div className="flex items-center gap-2.5">
+                  {draft.image && <img src={draft.image} alt="" className="h-10 w-10 shrink-0 rounded-xl border border-border object-cover" />}
+                  <p className="text-[11px] text-muted-foreground">Estimated Points</p>
+                </div>
+                <div className="mt-2 border-t border-border/50 pt-2" aria-label="Trend section">
+                  <svg viewBox="0 0 120 48" className="w-full" role="img" aria-label="Trend graph without numbers or filters">
+                    <path d="M2 40 L20 34 L38 38 L58 22 L78 30 L98 14 L116 6 L116 44 L2 44 Z" fill="hsl(var(--rate-trend-start))" opacity=".08" />
+                    <path d="M2 40 L20 34 L38 38 L58 22 L78 30 L98 14 L116 6" fill="none" stroke="hsl(var(--rate-trend-start))" strokeWidth="2.2" strokeLinejoin="round" />
+                    <rect x="54" y="18" width="8" height="8" fill="hsl(var(--rate-marker))" transform="rotate(45 58 22)" />
+                    <circle cx="116" cy="6" r="3" fill="hsl(var(--rate-trend-end))" />
+                  </svg>
+                </div>
               </div>
             </div>
             <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5">
