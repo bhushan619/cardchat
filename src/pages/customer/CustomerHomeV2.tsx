@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CalendarClock, Pin, PinOff, ChevronDown, CreditCard, Calculator, Trophy, Wallet, Badge, HelpCircle } from "lucide-react";
+import { CalendarClock, Info, Pin, PinOff, ChevronDown, CreditCard, Calculator, Trophy, Wallet, Badge, HelpCircle } from "lucide-react";
 import NotificationInbox from "@/components/customer/NotificationInbox";
 import CustomerLayout from "@/components/customer/CustomerLayout";
 import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
@@ -16,6 +16,7 @@ import HomeSheets, { type HomeSheet } from "@/components/customer/home/HomeSheet
 import HomeTour from "@/components/customer/home/HomeTour";
 import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
 import AlertsSalesSheet from "@/components/customer/AlertsSalesSheet";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from "@/components/ui/dialog";
 
 export default function CustomerHomeV2() {
  const { navigate } = useCustomerNavigation();
@@ -64,6 +65,25 @@ export default function CustomerHomeV2() {
       <button type="button" aria-label="Pin rates to chart" aria-pressed={linked} onClick={toggleLinked} className={`flex h-8 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${linked ? "border-accent/30 bg-accent/10 text-accent" : "bg-card text-muted-foreground"}`}>
         {linked ? <PinOff className="h-3.5 w-3.5"/> : <Pin className="h-3.5 w-3.5"/>}{linked ? "Unpin" : "Pin"}
       </button>
+      <Dialog>
+        <DialogTrigger asChild>
+          <button type="button" aria-label="About pinning rates" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Info className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </DialogTrigger>
+        <DialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-2xl">
+          <DialogHeader className="text-left">
+            <DialogTitle>What does Pin do?</DialogTitle>
+            <DialogDescription>Pin links Live Card Rates to the card selected in the trends section.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm text-muted-foreground">
+            <p><strong className="text-foreground">When pinned:</strong> the list only shows offers matching your selected card, currency, card type and amount. Changing these selections updates the list automatically.</p>
+            <p>You can still sort by price. The independent currency filter is hidden while pinned.</p>
+            <p><strong className="text-foreground">Tap Unpin</strong> to browse all cards again with your previous currency filter restored.</p>
+          </div>
+          <DialogClose className="v2-home-primary !min-h-11 !rounded-xl !text-sm">Got it</DialogClose>
+        </DialogContent>
+      </Dialog>
       </div>
       <CollapsibleTrigger className="mt-0.5 flex min-h-8 items-center justify-end gap-1 rounded-lg px-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <span>{trendOpen ? "Hide chart" : "Show chart"}</span>
