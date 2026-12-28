@@ -3,6 +3,7 @@ import { ArrowRightLeft, CheckCheck, CheckCircle2, Clock3, Loader2, Lock, Send, 
 import AdminLayout from "@/components/admin/AdminLayout";
 import CustomerAliasSelector from "@/components/admin/CustomerAliasSelector";
 import PointsAmount from "@/components/admin/PointsAmount";
+import PointsAdjustmentDialog from "@/components/admin/PointsAdjustmentDialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -31,6 +32,12 @@ import {
   type DirectTransfer,
   type DirectTransferDraft,
 } from "@/lib/directTransfers";
+import {
+  pointsAdjustmentDelta,
+  readPointsAdjustments,
+  writePointsAdjustments,
+  type PointsAdjustmentRecord,
+} from "@/lib/pointsAdjustments";
 
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
@@ -48,6 +55,8 @@ export default function AdminDirectTransfers() {
   const { role } = useAdminRole();
   const { label: activeChannelLabel } = usePaymentChannel();
   const [transfers, setTransfers] = useState<DirectTransfer[]>(readDirectTransfers);
+  const [adjustments, setAdjustments] = useState<PointsAdjustmentRecord[]>(readPointsAdjustments);
+  const [adjustmentOpen, setAdjustmentOpen] = useState(false);
   const [alias, setAlias] = useState<string | null>(null);
   const [selectedAccount, setSelectedAccount] = useState("none");
   const [bankName, setBankName] = useState("");
@@ -66,10 +75,13 @@ export default function AdminDirectTransfers() {
   const [authorizing, setAuthorizing] = useState(false);
 
   useEffect(() => writeDirectTransfers(transfers), [transfers]);
+  useEffect(() => writePointsAdjustments(adjustments), [adjustments]);
 
   const wallet = customerWallets.find((item) => item.alias === alias);
-  const availableBalance = availableDirectTransferBalance(wallet?.balance ?? 0, transfers, alias);
+  const adjustedWalletBalance = (wallet?.balance ?? 0) + pointsAdjustmentDelta(adjustments, alias);
+  const availableBalance = availableDirectTransferBalance(adjustedWalletBalance, transfers, alias);
   const eligibleOrders = useMemo(() => successfulOrdersForCustomer(orders, alias), [alias]);
+  const adjustmentOrders = useMemo(() => (alias ? orders.filter((order) => order.customer === alias) : []), [alias]);
   const savedAccounts = useMemo(() => (alias ? listBankAccounts(alias) : []), [alias]);
   const selectedOrder = eligibleOrders.find((order) => order.id === orderId);
   const totalSent = transfers.reduce((sum, record) => sum + record.amount, 0);
@@ -90,10 +102,12 @@ export default function AdminDirectTransfers() {
     setOrderId("none");
     setReason("");
     setFormError(null);
+    setAdjustmentOpen(false);
   };
 
   const handleAliasChange = (nextAlias: string | null) => {
     setAlias(nextAlias);
+    setAdjustmentOpen(false);
     resetBankDetails();
     setOrderId("none");
     setAmount("");
@@ -227,8 +241,8 @@ export default function AdminDirectTransfers() {
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
           <form className="space-y-4" onSubmit={handleReview}>
             <Section title="1. Customer" description="Choose the customer whose verified bank account will receive the money.">
-              <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-                <CustomerAliasSelector value={alias} onChange={handleAliasChange} label="Customer" inlineLabel />
+              <div className="grid gap-4 min-[1400px]:grid-cols-[minmax(0,1fr)_auto_auto] min-[1400px]:items-center">
+                <CustomerAliasSelector value={alias} onChange={handleAliasChange} label="Customer" inlineLabel className="min-w-0" />
                 <div className="rounded-lg border bg-muted/30 px-3 py-2.5 lg:min-w-[360px]">
                   <div className="flex items-center justify-between gap-5">
                     <div className="min-w-0">
@@ -238,6 +252,15 @@ export default function AdminDirectTransfers() {
                     <p className="shrink-0 font-heading text-xl font-bold"><PointsAmount value={availableBalance} /></p>
                   </div>
                 </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!alias}
+                  onClick={() => setAdjustmentOpen(true)}
+                  className="h-9 gap-1.5 border-warning/30 text-warning hover:bg-warning/10 hover:text-warning disabled:cursor-not-allowed disabled:opacity-50 min-[1400px]:self-center"
+                >
+                  <Wallet className="h-3.5 w-3.5" /> Points -/+
+                </Button>
               </div>
             </Section>
 
@@ -402,6 +425,16 @@ export default function AdminDirectTransfers() {
           </aside>
         </div>
       </div>
+
+      <PointsAdjustmentDialog
+        open={adjustmentOpen && Boolean(alias)}
+        onOpenChange={setAdjustmentOpen}
+        alias={alias}
+        availableBalance={availableBalance}
+        orders={adjustmentOrders}
+        adjustments={adjustments}
+        onSaved={(record) => setAdjustments((previous) => [record, ...previous])}
+      />
 
       <Dialog open={reviewOpen} onOpenChange={(open) => { setReviewOpen(open); if (!open) { setPin(""); setPinError(""); } }}>
         <DialogContent className="sm:max-w-md">
