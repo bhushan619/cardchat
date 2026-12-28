@@ -163,3 +163,9 @@
 - [x] Settings section with change history.
 - [x] V2 order timers, overdue view, compensation lines and agent-profile average.
 - [x] Processing Times tab in Orders and Response Times tab in App and WhatsApp Messages; guides updated.
+
+## Card Favorites (V2 prototype)
+- [x] Shared card-only favorites, limit, matching and export rules with tests.
+- [x] Home card star and Favorite Cards page with add, remove, Undo and editing.
+- [x] Conversation favorites snapshot, Customers filter/list/export and guide updates.
+- [x] Verify customer/admin flows, exports, role restrictions and phone layout.

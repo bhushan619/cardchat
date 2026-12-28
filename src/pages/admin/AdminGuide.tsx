@@ -1,6 +1,6 @@
 import AdminLayout from "@/components/admin/AdminLayout";
 import { useState } from "react";
-import { ChevronDown, ChevronRight, Bell, Image, Tags, MessageSquare, CreditCard, FileText, DollarSign, Users, BarChart3, Globe, Send, Shield, Search, BookOpen, CheckCircle2, KeyRound, MessagesSquare } from "lucide-react";
+import { ChevronDown, ChevronRight, Bell, Image, Tags, MessageSquare, CreditCard, FileText, DollarSign, Users, BarChart3, Globe, Send, Shield, Search, BookOpen, CheckCircle2, KeyRound, Star, MessagesSquare } from "lucide-react";
 
 interface GuideStep {
   text: string;
@@ -17,6 +17,14 @@ interface GuideSection {
 }
 
 const guides: GuideSection[] = [
+  { id: "favorite-cards", title: "Customer Favorite Cards", icon: Star, description: "Review card interests and export matching favorites.", roles: ["Super Admin", "Team Lead", "Agent"], steps: [
+    { text: "Open an App conversation. Favorite Cards under Customer Info shows that customer's complete list and count, or 'No favorite cards yet'. WhatsApp and sign-in-help guests do not show this block." },
+    { text: "Reopen the conversation after a customer changes favorites; the list does not update while the conversation stays open." },
+    { text: "Customers save up to 10 separate cards, without currency, type or value. These are not Customer Tags or starred conversation Favorites." },
+    { text: "On Customers, use the Favorite card filter. Each row keeps the full list; Date added is the newest matching favorite." },
+    { text: "Super Admin and Team Lead can click Export favorites: one row per matching App favorite with Customer ID, Favorite card and Date added. Existing filters also apply. Currency filters are not used because currency is not saved." },
+    { text: "The J4D9KP conversation is the V2 account demo. All favorites are session-only sample data; export permissions are prototype UI rules, not production security." },
+  ] },
   {
     id: "messages",
     title: "Managing Customer Conversations",

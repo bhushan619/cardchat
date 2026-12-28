@@ -35,3 +35,5 @@
 - Keep V2 Alerts & Sales in one shared prototype sheet with pure validation in alertsSales; session-only plans must never trigger real notifications, agent delivery, trading, or wallet changes.
 - Keep new-customer outreach rules (who is new, contact status, first-contact blocking, summary figures) and its session store in src/lib/newCustomerOutreach, shared by the App Messages outreach tabs and the customer chat list, so both sides agree; simulated races and failures never stand in for server-side duplicate protection.
 - Keep order processing targets, delay-compensation levels, rule versions and their session store in src/lib/orderTiming, and first-reply rounds in src/lib/responseTimes, shared by the V2 order screens, Settings, Orders Processing Times and Messages Response Times so every screen agrees; compensation is simulated and must never credit a wallet.
+
+- Keep card-only favorites and their session store in src/lib/cardFavorites across V2, Customers and App Messages; conversation panels snapshot on open, and export permissions are prototype-only until server authorization exists.

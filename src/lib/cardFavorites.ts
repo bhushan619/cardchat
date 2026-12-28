@@ -1,0 +1,98 @@
+import { useEffect, useState } from "react";
+import { conversations } from "@/data/mock";
+import { rateCards, customerRates, findCustomerRate } from "@/lib/customerRateCatalog";
+import { CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
+import { formatDateTime } from "@/lib/dateTime";
+
+export const FAVORITES_LIMIT = 10;
+export const FAVORITES_KEY = "cardchat_card_favorites";
+export type CardFavorite = { card: string; addedAt: string };
+export type FavoriteState = Record<string, CardFavorite[]>;
+const listeners = new Set<() => void>();
+let fallback: FavoriteState | undefined;
+let storageUnavailable = false;
+
+/** An explicit sample conversation for the same account used by V2 Home. No financial effects. */
+export const favoriteDemoConversation = {
+  ...conversations[0], id: "favorite-demo", alias: CURRENT_CUSTOMER_ALIAS,
+  alias2: CURRENT_CUSTOMER_ALIAS, waNickname: "", whatsappNumber: "",
+  lastMessage: "Favorite Cards demo · V2 account", time: "28-Dec-2026 09:00",
+  unread: 0, goodRate: 0, totalValue: "0", tags: [] as string[],
+};
+
+export function addCardFavorite(list: CardFavorite[], card: string, now = Date.now()): { list: CardFavorite[]; error?: string } {
+  if (list.some(item => item.card === card)) return { list };
+  if (list.length >= FAVORITES_LIMIT) return { list, error: "You can save up to 10 favorite cards. Remove one before adding another." };
+  if (!rateCards.includes(card)) return { list, error: "This card is not available to add." };
+  return { list: [...list, { card, addedAt: new Date(now).toISOString() }] };
+}
+export function removeCardFavorites(list: CardFavorite[], cards: string[]) {
+  return list.filter(item => !cards.includes(item.card));
+}
+export function restoreCardFavorites(list: CardFavorite[], removed: CardFavorite[]) {
+  return [...list, ...removed.filter(item => !list.some(saved => saved.card === item.card))].slice(0, FAVORITES_LIMIT);
+}
+export function matchingFavorites(list: CardFavorite[], card = "all") {
+  return list.filter(item => card === "all" || item.card === card);
+}
+export function canExportFavorites(role: string) { return role === "super_admin" || role === "team_lead"; }
+export function favoriteRateDestination(card: string): string | null {
+  if (!customerRates().some(rate => rate.card === card)) return null;
+  const rate = findCustomerRate(card, "USD", "Physical");
+  const params = new URLSearchParams({ card, currency: rate.currency, type: rate.format, ratesCard: card });
+  return `/customer/home-v2?${params}`;
+}
+export function favoritesCsv(role: string, customers: { alias: string; channel: string }[], state: FavoriteState, card = "all") {
+  if (!canExportFavorites(role)) throw new Error("Only Super Admin and Team Lead may export favorites.");
+  const rows = customers.filter(customer => customer.channel === "trtc").flatMap(customer =>
+    matchingFavorites(state[customer.alias] ?? [], card).map(item => [customer.alias, item.card, formatDateTime(item.addedAt)]));
+  return [["Customer ID", "Favorite card", "Date added"], ...rows].map(row => row.map(value => {
+    const text = /^[=+@-]/.test(value) ? `'${value}` : value;
+    return `"${text.replace(/"/g, '""')}"`;
+  }).join(",")).join("\r\n");
+}
+function seed(): FavoriteState {
+  const date = "2026-12-23T09:00:00.000Z";
+  const saved = (...cards: string[]) => cards.map(card => ({ card, addedAt: date }));
+  return {
+    [CURRENT_CUSTOMER_ALIAS]: saved("iTunes US", "Amazon US", "Steam US"),
+    A7X3KP: saved("iTunes US", "Steam US"), R4P8TN: saved("Amazon US"), H2L6YD: saved("Steam US"),
+  };
+}
+export function getFavoriteState(): FavoriteState {
+  if (storageUnavailable && fallback) return fallback;
+  try {
+    const raw = sessionStorage.getItem(FAVORITES_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const state: FavoriteState = {};
+        for (const [alias, list] of Object.entries(parsed)) {
+          if (!Array.isArray(list)) continue;
+          state[alias] = list.filter(item => item && typeof item.card === "string" && typeof item.addedAt === "string" && Number.isFinite(Date.parse(item.addedAt)))
+            .filter((item, index, all) => all.findIndex(other => other.card === item.card) === index).slice(0, FAVORITES_LIMIT);
+        }
+        fallback = state; return state;
+      }
+    }
+  } catch { /* Session storage may be unavailable. */ }
+  return fallback ??= seed();
+}
+export function setCustomerFavorites(alias: string, list: CardFavorite[]) {
+  const state = { ...getFavoriteState(), [alias]: list.slice(0, FAVORITES_LIMIT) };
+  fallback = state;
+  try { sessionStorage.setItem(FAVORITES_KEY, JSON.stringify(state)); storageUnavailable = false; } catch { storageUnavailable = true; }
+  listeners.forEach(listener => listener());
+}
+export function useFavoriteState() {
+  const [state, setState] = useState(getFavoriteState);
+  useEffect(() => { const refresh = () => setState(getFavoriteState()); listeners.add(refresh); refresh(); return () => { listeners.delete(refresh); }; }, []);
+  return state;
+}
+/** Browser-generated export; keep the URL alive long enough for the download to start. */
+export function downloadFavorites(csv: string) {
+  const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a"); link.href = url; link.download = "card-favorites.csv";
+  document.body.appendChild(link); link.click(); link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}

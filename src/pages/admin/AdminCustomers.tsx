@@ -1,3 +1,7 @@
+import { useSearchParams } from "react-router-dom";
+import { useAdminRole } from "@/contexts/AdminRoleContext";
+import { canExportFavorites, downloadFavorites, favoriteDemoConversation, favoritesCsv, matchingFavorites, useFavoriteState } from "@/lib/cardFavorites";
+import { rateCards } from "@/lib/customerRateCatalog";
 import { useState, useEffect } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { adminUsers, conversations, customerWallets, walletTransactions } from "@/data/mock";
@@ -52,7 +56,7 @@ function loadCustomerNoteTags(): Record<string, string[]> {
   }
 }
 
-const customers = conversations.map((c, index) => {
+const customers = [...conversations, favoriteDemoConversation].map((c, index) => {
   const wallet = customerWallets.find((w) => w.alias === c.alias);
   const inboundLine = c.channel === "whatsapp" ? pickBusinessNumberFor(c.id) : null;
   return {
@@ -96,6 +100,11 @@ const statusLabels: Record<string, string> = {
 };
 
 export default function AdminCustomers() {
+  const { role } = useAdminRole();
+  const favorites = useFavoriteState();
+  const [params, setParams] = useSearchParams();
+  const favoriteFilter = params.get("favoriteCard") || "all";
+  const setFavoriteFilter = (card: string) => setParams(prev => { const next = new URLSearchParams(prev); if (card === "all") next.delete("favoriteCard"); else next.set("favoriteCard", card); return next; });
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [channelFilter, setChannelFilter] = useState<string>("all");
@@ -150,7 +159,8 @@ export default function AdminCustomers() {
     const matchesLine = lineFilter === "all" || c.inboundLineId === lineFilter;
     const vip = vipAliases.includes(c.alias);
     const matchesVip = vipFilter === "all" || (vipFilter === "vip" ? vip : !vip);
-    return matchesSearch && matchesStatus && matchesChannel && matchesLine && matchesVip && customerMatchesDates(c, dateFilters) && customerMatchesAgentAndTags(c, agentFilter, tagFilter);
+    const matchesFavorite = favoriteFilter === "all" || (c.channel === "trtc" && matchingFavorites(favorites[c.alias] ?? [], favoriteFilter).length > 0);
+    return matchesFavorite && matchesSearch && matchesStatus && matchesChannel && matchesLine && matchesVip && customerMatchesDates(c, dateFilters) && customerMatchesAgentAndTags(c, agentFilter, tagFilter);
   });
 
   // Bulk VIP selection — VIP applies to in-app (TRTC) customers only.
@@ -194,6 +204,7 @@ export default function AdminCustomers() {
           </div>
           <div className="flex items-center gap-3">
             <Badge variant="secondary" className="text-xs">{filtered.length} / {customers.length}</Badge>
+            <>{canExportFavorites(role) && <Button variant="outline" size="sm" onClick={() => { if (!canExportFavorites(role)) return; downloadFavorites(favoritesCsv(role, filtered, favorites, favoriteFilter)); toast.success("Favorite cards exported"); }}><Download className="w-4 h-4 mr-2" />Export favorites</Button>}</>
             <Button variant="outline" size="sm" onClick={exportCsv}><Download className="w-4 h-4 mr-2" />Export CSV</Button>
           </div>
         </div>
@@ -271,6 +282,11 @@ export default function AdminCustomers() {
           </Select>
         </div>
 
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <Select value={favoriteFilter} onValueChange={setFavoriteFilter}><SelectTrigger aria-label="Filter customers by favorite card" className="w-52"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All favorite cards</SelectItem>{Array.from(new Set([...rateCards, ...Object.values(favorites).flat().map(item => item.card)])).map(card => <SelectItem key={card} value={card}>{card}</SelectItem>)}</SelectContent></Select>
+          <p className="text-xs text-muted-foreground">Favorites are card-only · currency is not saved · App customers only</p>
+        </div>
+
         <div className="flex items-end gap-3 flex-wrap mb-4">
           {([
             ["Last Active — From", "lastActiveFrom"], ["Last Active — To", "lastActiveTo"],
@@ -281,7 +297,7 @@ export default function AdminCustomers() {
               <DateTimePicker value={dateFilters[key]} onChange={value => setDateFilters(prev => ({ ...prev, [key]: value }))} placeholder={label} />
             </div>
           ))}
-          <Button variant="outline" size="sm" onClick={() => { setSearch(""); setStatusFilter("all"); setChannelFilter("all"); setLineFilter("all"); setAgentFilter("all"); setTagFilter("all"); setVipFilter("all"); setDateFilters({}); }}><Eraser className="w-3.5 h-3.5 mr-1.5" />Clear</Button>
+          <Button variant="outline" size="sm" onClick={() => { setSearch(""); setStatusFilter("all"); setChannelFilter("all"); setLineFilter("all"); setAgentFilter("all"); setTagFilter("all"); setVipFilter("all"); setDateFilters({}); setFavoriteFilter("all"); }}><Eraser className="w-3.5 h-3.5 mr-1.5" />Clear</Button>
         </div>
 
         {selectedIds.length > 0 && (
@@ -334,6 +350,8 @@ export default function AdminCustomers() {
                 <TableHead className="text-xs font-semibold text-center">Total Orders</TableHead>
                 <TableHead className="text-xs font-semibold text-right">Total points</TableHead>
                 <TableHead className="text-xs font-semibold text-right">Points account</TableHead>
+                <TableHead className="text-xs font-semibold">All favorite cards</TableHead>
+                <TableHead className="text-xs font-semibold">Date added</TableHead>
                 <TableHead className="text-xs font-semibold">Agent Name</TableHead>
                 <TableHead className="text-xs font-semibold text-right">Last Active</TableHead>
                 <TableHead className="text-xs font-semibold text-right">Joined</TableHead>
@@ -399,6 +417,8 @@ export default function AdminCustomers() {
                       <Coins className="w-3 h-3 text-accent" />{c.walletBalance.toLocaleString()}
                     </span>
                   </TableCell>
+                  <TableCell className="min-w-48"><div className="flex flex-wrap gap-1">{c.channel === "trtc" ? (favorites[c.alias] ?? []).map(item => <Badge key={item.card} variant="secondary" className={item.card === favoriteFilter ? "border-accent text-accent" : ""}>{item.card}</Badge>) : "—"}{c.channel === "trtc" && !(favorites[c.alias]?.length) && <span className="text-xs text-muted-foreground">No favorite cards yet</span>}</div></TableCell>
+                  <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{c.channel === "trtc" ? formatDateTime(matchingFavorites(favorites[c.alias] ?? [], favoriteFilter).map(item => item.addedAt).sort().at(-1)) : "—"}</TableCell>
                   <TableCell className="text-sm">{c.agentName}</TableCell>
                   <TableCell className="text-right text-xs text-muted-foreground whitespace-nowrap">{formatDateTime(c.lastActive)}</TableCell>
                   <TableCell className="text-right text-xs text-muted-foreground whitespace-nowrap">{formatDateTime(c.joinedDate)}</TableCell>
@@ -415,7 +435,7 @@ export default function AdminCustomers() {
 
               {filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={12} className="text-center py-8 text-muted-foreground text-sm">
+                  <TableCell colSpan={14} className="text-center py-8 text-muted-foreground text-sm">
                     No customers found
                   </TableCell>
                 </TableRow>

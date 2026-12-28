@@ -1,4 +1,5 @@
 import { useState } from "react";
+import FavoriteCardsPanel from "@/components/admin/FavoriteCardsPanel";
 import { useSearchParams } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, Ban, Eraser, MessageSquarePlus, RotateCcw, Search, Send, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -185,6 +186,7 @@ function OutreachChat({ customer, thread, agent, onBack }: { customer: NewCustom
             <InfoRow label="Conversation">{thread?.conversationId ?? "—"}</InfoRow>
           </dl>
         </div>
+        <FavoriteCardsPanel key={customer.alias} alias={customer.alias} />
         {thread && (
           <Button variant="outline" size="sm" className="w-full text-xs" onClick={() => saveOutreachState(addCustomerReply(getOutreachState(), customer.alias, "Hi, thanks for reaching out! What is today's rate?", Date.now()))}>
             Simulate customer reply

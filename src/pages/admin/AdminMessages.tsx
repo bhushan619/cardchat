@@ -1,3 +1,5 @@
+import FavoriteCardsPanel from "@/components/admin/FavoriteCardsPanel";
+import { favoriteDemoConversation } from "@/lib/cardFavorites";
 import { formatDateTime } from "@/lib/dateTime";
 import PointsAmount from "@/components/admin/PointsAmount";
 import { appendGuestMessage, guestConversations, isGuestConversation, useGuestThreads } from "@/lib/guestSupport";
@@ -262,7 +264,7 @@ type CustomerNotes = Record<string, { remark: string; tags: string[] }>;
 
 export default function AdminMessages({ channelFilter = "trtc" }: { channelFilter?: "trtc" | "whatsapp" } = {}) {
   const guestThreads = useGuestThreads();
-  const appConversations = useMemo(() => [...rawConversations, ...guestConversations(guestThreads)], [guestThreads]);
+  const appConversations = useMemo(() => [...rawConversations, favoriteDemoConversation, ...guestConversations(guestThreads)], [guestThreads]);
   const { role } = useAdminRole();
   const outreachView = useOutreachView();
   const [tagDefs, setTagDefs] = useState<CustomerTagDef[]>(() => getActiveCustomerTags());
@@ -299,6 +301,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
   }, [readConversations]);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [favoriteVisit, setFavoriteVisit] = useState(0);
   const [customerNotes, setCustomerNotes] = useState<CustomerNotes>(() => {
     try {
       const saved = localStorage.getItem("cardchat_customer_notes");
@@ -526,7 +529,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
         text: msg.text, time: msg.time,
       })));
     } else {
-      setLocalMessages(chatMessages.map((msg) => ({ ...msg, senderName: msg.sender === "customer" ? selectedConvo?.alias ?? "Customer" : msg.sender === "agent" ? "You" : "System" })));
+      setLocalMessages((selectedId === "favorite-demo" ? [] : chatMessages).map((msg) => ({ ...msg, senderName: msg.sender === "customer" ? selectedConvo?.alias ?? "Customer" : msg.sender === "agent" ? "You" : "System" })));
     }
   }, [selectedId, selectedGuestThread]);
   // WhatsApp GROUP conversations (multi-participant, read-only right panel)
@@ -1701,11 +1704,12 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
                     role="button"
                     tabIndex={0}
                     data-order-attention={customerAttention.length > 0 ? c.alias : undefined}
-                    onClick={() => setSelectedId(c.id)}
+                    onClick={() => { setSelectedId(c.id); setFavoriteVisit(value => value + 1); }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
                         setSelectedId(c.id);
+                        setFavoriteVisit(value => value + 1);
                       }
                     }}
                     onMouseEnter={() => setHoveredId(c.id)}
@@ -2769,6 +2773,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
                           <span className="font-medium">{panelConvo.tags.join(", ") || "None"}</span>
                         </div>
                       </div>
+                      {channelFilter === "trtc" && !selectedGuestThread && <FavoriteCardsPanel key={`${selectedId}-${favoriteVisit}`} alias={panelConvo.alias} />}
                     </div>
                   </>
                 ) : selectedGroup ? (
