@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, ImagePlus, Lock, Plus, RotateCcw, Save, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronUp, ImagePlus, Info, Lock, Pin, Plus, RotateCcw, Save, Search, Star } from "lucide-react";
 import { toast } from "sonner";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { useAdminRole } from "@/contexts/AdminRoleContext";
@@ -13,8 +13,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { formatDateTime } from "@/lib/dateTime";
 import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
 import { rateCards, rateCurrencies, rateFormats } from "@/lib/customerRateCatalog";
+import { RateChart } from "@/components/customer/home/HomeRateParts";
 import {
-  estimateShadeVars, getCardRateImages, isFallback, isHexColor, saveCardRateImages, trendShadeVars, validateCardRateImage,
+  getCardRateImages, isFallback, isHexColor, saveCardRateImages, trendShadeVars, validateCardRateImage,
   type CardRateImage,
 } from "@/lib/cardRateImages";
 
@@ -279,18 +280,22 @@ export default function AdminCardRateImages() {
               <ShadeField id="estimate-shade" label="Estimate section shade" hint="Rate Calculator Estimated Points section." value={draft.estimateShade} onChange={v => set({ estimateShade: v })} />
             </div>
             <div className="mx-auto w-full max-w-[320px]" aria-label="Mobile shade preview">
-              <div className="v2-price-card !p-3" data-card-palette={draft.trendShade} style={trendShadeVars(draft.trendShade)}>
-                <div aria-label="Estimated Points shade preview" className="sell-hero flex items-center gap-2.5 rounded-xl p-3" style={estimateShadeVars(draft.estimateShade)}>
-                  {draft.image && <img src={draft.image} alt="" className="h-10 w-10 shrink-0 rounded-xl border border-border object-cover" />}
-                  <p className="text-[11px] text-white">Estimated Points</p>
+              <div className="v2-price-card !rounded-[20px] !p-3" data-card-palette={draft.trendShade} style={{ ...trendShadeVars(draft.trendShade), background: `linear-gradient(180deg, color-mix(in srgb, ${isHexColor(draft.estimateShade) ? draft.estimateShade : "#367d62"} 5%, hsl(var(--card))), color-mix(in srgb, ${isHexColor(draft.trendShade) ? draft.trendShade : "#367d62"} 5%, hsl(var(--card))) 65%, hsl(var(--card)))` }}>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    {draft.image && <img src={draft.image} alt="" className="h-10 w-10 shrink-0 rounded-xl border border-border object-cover shadow-sm" />}
+                    <p className="text-[10px] text-muted-foreground">Estimated points</p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1 text-muted-foreground" aria-label="Home card control preview">
+                    <div className="flex items-center gap-1">
+                      <span className="flex h-8 items-center gap-1 rounded-lg border bg-card px-2 text-[11px] font-semibold"><Pin className="h-3.5 w-3.5" />Pin</span>
+                      <Info className="mx-1 h-4 w-4" />
+                    </div>
+                    <span className="flex min-h-8 items-center gap-1 text-[11px] font-medium"><Star className="mr-1 h-4 w-4" />Hide chart<ChevronUp className="h-3.5 w-3.5" /></span>
+                  </div>
                 </div>
-                <div className="mt-2 border-t border-border/50 pt-2" aria-label="Trend section">
-                  <svg viewBox="0 0 120 48" className="w-full" role="img" aria-label="Trend graph without numbers or filters">
-                    <path d="M2 40 L20 34 L38 38 L58 22 L78 30 L98 14 L116 6 L116 44 L2 44 Z" fill="hsl(var(--rate-trend-start))" opacity=".08" />
-                    <path d="M2 40 L20 34 L38 38 L58 22 L78 30 L98 14 L116 6" fill="none" stroke="hsl(var(--rate-trend-start))" strokeWidth="2.2" strokeLinejoin="round" />
-                    <rect x="54" y="18" width="8" height="8" fill="hsl(var(--rate-marker))" transform="rotate(45 58 22)" />
-                    <circle cx="116" cy="6" r="3" fill="hsl(var(--rate-trend-end))" />
-                  </svg>
+                <div className="mt-1 border-t border-border/50 pt-1" aria-label="Trend section">
+                  <RateChart compact preview card={draft.cardType || "Card"} period="30D" rate={701} currency="USD" />
                 </div>
               </div>
             </div>

@@ -23,7 +23,7 @@ export function RateRow({ rate, onClick, compact = false }: { rate: HomeRate; on
   </article>;
 }
 
-export function RateChart({ card, period, rate, currency, compact = false }: { card: string; period: string; rate: number; currency: string; compact?: boolean }) {
+export function RateChart({ card, period, rate, currency, compact = false, preview = false }: { card: string; period: string; rate: number; currency: string; compact?: boolean; preview?: boolean }) {
   const [activeTrade, setActiveTrade] = useState<number | null>(null);
   const paths: Record<string, string> = {
     "1D": "M8 92 L40 80 L70 86 L103 64 L135 74 L169 49 L202 55 L235 31 L265 40 L294 19",
@@ -40,7 +40,7 @@ export function RateChart({ card, period, rate, currency, compact = false }: { c
   const axisTop = Math.round(rate * 100 / 1000) * 1000;
   return (
     <div className={compact ? "relative mt-1" : "relative mt-3"} aria-label={`${card} ${period} sample price trend`}>
-      <svg viewBox={compact ? "0 0 305 118" : "0 0 348 138"} className={compact ? "h-28 w-full sm:h-32" : "w-full"} preserveAspectRatio={compact ? "none" : "xMidYMid meet"} role="group" aria-label={`${card} points trend; activate a diamond to view a sale`}>
+      <svg viewBox={preview ? "0 0 305 118" : "0 0 348 138"} className={compact ? "h-28 w-full sm:h-32" : "w-full"} preserveAspectRatio={compact ? "none" : "xMidYMid meet"} role="group" aria-label={`${card} points trend; activate a diamond to view a sale`}>
         <defs>
           <linearGradient id="home-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="hsl(var(--rate-trend-start))" stopOpacity=".14"/><stop offset="100%" stopColor="transparent"/></linearGradient>
           <linearGradient id="home-trend-line"><stop stopColor="hsl(var(--rate-trend-start))"/><stop offset="100%" stopColor="hsl(var(--rate-trend-end))"/></linearGradient>
@@ -51,9 +51,9 @@ export function RateChart({ card, period, rate, currency, compact = false }: { c
         <path d={paths[period]} fill="none" stroke="url(#home-trend-line)" strokeWidth="2.2" strokeLinejoin="round"/>
         {trades.map((point, i) => (
           <g
-            key={point.x} role="button" tabIndex={0} aria-label={`Sold for ${faceValueLabel(currency, point.face)} at ${point.total.toLocaleString()} points`}
-            className="cursor-pointer outline-none" onMouseEnter={() => setActiveTrade(i)} onMouseLeave={() => setActiveTrade(null)}
-            onFocus={() => setActiveTrade(i)} onBlur={() => setActiveTrade(null)} onClick={() => setActiveTrade(i)}
+            key={point.x} role={preview ? undefined : "button"} tabIndex={preview ? undefined : 0} aria-label={preview ? undefined : `Sold for ${faceValueLabel(currency, point.face)} at ${point.total.toLocaleString()} points`}
+            className="cursor-pointer outline-none" onMouseEnter={() => !preview && setActiveTrade(i)} onMouseLeave={() => setActiveTrade(null)}
+            onFocus={() => !preview && setActiveTrade(i)} onBlur={() => setActiveTrade(null)} onClick={() => !preview && setActiveTrade(i)}
             onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActiveTrade(i); } if (event.key === "Escape") setActiveTrade(null); }}
           >
             <rect x={point.x - 9} y={point.y - 9} width="18" height="18" fill="transparent" />
@@ -61,7 +61,7 @@ export function RateChart({ card, period, rate, currency, compact = false }: { c
           </g>
         ))}
         <circle cx="294" cy="19" r="4" fill="hsl(var(--rate-trend-end))" stroke="hsl(var(--card))" strokeWidth="2"/>
-        {!compact && <>
+        {!preview && <>
           {[0,1,2].map((i) => (
             <g key={i} opacity=".6" aria-label={`${formatCompactPoints(axisTop - i * 1000)} points`}>
               <path d={POINT_GLYPH} transform={`translate(303 ${17 + i * 29}) scale(0.085)`} fill="currentColor" />

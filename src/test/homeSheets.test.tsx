@@ -104,6 +104,7 @@ describe("V2 rate selection", () => {
     expect(selector).toHaveTextContent("$50");
     const rate = homeRates.find(r => r.card === "iTunes US" && r.currency === "USD" && r.format === "Physical")!;
     expect(screen.getByLabelText(`${(rate.rate * 50).toLocaleString("en-US")} points`)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "90D" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(selector);
     fireEvent.click(screen.getByRole("radio", { name: "$200" }));
     fireEvent.click(screen.getByRole("button", { name: "Close selection" }));

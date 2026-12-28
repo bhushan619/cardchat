@@ -173,3 +173,7 @@
 ## Admin direct customer transfers (prototype)
 - [x] Build a Super Admin-only page for sending money to a customer's verified bank account without opening chat.
 - [x] Reuse withdrawal/transfer validation, support an optional order link or reason, and add tests plus desktop/mobile checks.
+
+## Correct card shade preview and restore Home
+- [x] Match the admin preview to the Home card, without preview numbers or filters and with both subtle shades.
+- [x] Restore Home graph labels, percentage badge and period controls; verify both screens.

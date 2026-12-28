@@ -106,6 +106,10 @@ export default function CustomerHomeV2() {
       </div>
     </div>
       <CollapsibleContent className="mt-1 border-t border-border/50 pt-1">
+    <div className="mt-1 flex items-center justify-between gap-2">
+      <span className="inline-flex items-center flex-wrap gap-1 rounded-full bg-accent/10 px-2 py-1 text-[10px] text-accent"><span className="font-semibold">↗ {rate.card.startsWith("Amazon") ? "1.8" : "2.4"}%</span> past {period === "1D" ? "day" : `${period.slice(0, -1)} days`}</span>
+      <div className="flex rounded-xl border bg-card p-1" aria-label="Price trend period">{["1D","7D","30D","90D"].map(p=><button key={p} aria-pressed={period===p} onClick={()=>setParams(prev=>{const next=new URLSearchParams(prev);next.set("period",p);return next;})} className={`min-h-9 min-w-9 rounded-lg px-2 py-1.5 text-xs ${period===p ? "bg-accent font-semibold text-primary-foreground" : "text-muted-foreground"}`}>{p}</button>)}</div>
+    </div>
     <RateChart compact card={rate.card} period={period} rate={rate.rate} currency={currency}/>
       </CollapsibleContent>
     </Collapsible>
