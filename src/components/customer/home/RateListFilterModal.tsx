@@ -21,7 +21,7 @@ export default function RateListFilterModal({ filter, card, sort, amount, onClos
   const title = filter === "card" ? "Filter by gift card" : filter === "price" ? "Sort by price" : "Filter by face value";
   const checked = (selected: boolean) => <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-accent bg-accent text-primary-foreground" : "border-muted-foreground/40"}`}>{selected && <Check className="h-3.5 w-3.5" />}</span>;
   return <Dialog open onOpenChange={open => !open && onClose()}>
-    <DialogContent hideClose className="v2-home-sheet flex !max-h-[85dvh] flex-col gap-3 sm:!bottom-auto sm:!top-1/2 sm:!-translate-y-1/2 sm:!rounded-3xl">
+    <DialogContent hideClose className="v2-home-sheet flex !max-h-[85dvh] flex-col gap-3">
       <div className="mx-auto -mt-2 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/40" />
       <div className="flex items-center justify-between gap-2"><DialogTitle className="text-xl">{title}</DialogTitle><button type="button" aria-label="Close filter" onClick={onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted"><X className="h-4 w-4" /></button></div>
       <DialogDescription className={filter === "card" ? "sr-only" : "text-xs"}>{filter === "card" ? "Choose a gift card for Live Card Rates without changing the trends selection." : filter === "price" ? "Sort by the quoted points per unit of face value." : "Show offers that accept this value in their listed currency."}</DialogDescription>
