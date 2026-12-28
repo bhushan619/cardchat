@@ -278,12 +278,12 @@ export default function AdminCardRateImages() {
               <ShadeField id="trend-shade" label="Trend section shade" hint="Home rate section, graph line and trade markers." value={draft.trendShade} onChange={v => set({ trendShade: v })} />
               <ShadeField id="estimate-shade" label="Estimate section shade" hint="Rate Calculator Estimated Points section." value={draft.estimateShade} onChange={v => set({ estimateShade: v })} />
             </div>
-            <div className="grid grid-cols-2 gap-3" aria-label="Shade preview">
-              <div className="v2-price-card !p-3" data-card-palette={draft.trendShade} style={trendShadeVars(draft.trendShade)}>
+            <div className="mx-auto w-full max-w-[320px]" aria-label="Mobile shade preview">
+              <div className="v2-price-card !p-3 !pb-8" data-card-palette={draft.trendShade} style={trendShadeVars(draft.trendShade)}>
                 <p className="text-[11px] text-muted-foreground">Trend section</p>
                 <svg viewBox="0 0 120 36" className="mt-1 w-full"><path d="M2 30 L24 22 L44 26 L66 12 L88 16 L116 4" fill="none" stroke="hsl(var(--rate-trend-start))" strokeWidth="2.2" /><rect x="62" y="8" width="8" height="8" fill="hsl(var(--rate-marker))" transform="rotate(45 66 12)" /></svg>
               </div>
-              <div className="sell-hero rounded-[1.25rem] p-3" style={estimateShadeVars(draft.estimateShade)}>
+              <div className="sell-hero relative z-10 -mt-6 mx-4 rounded-[1.25rem] p-3 shadow-lg" style={estimateShadeVars(draft.estimateShade)}>
                 <p className="text-[11px] text-white/90">Estimated Points</p>
                 <p className="font-heading text-xl font-bold">70,100</p>
               </div>
