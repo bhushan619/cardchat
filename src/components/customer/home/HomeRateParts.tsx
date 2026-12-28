@@ -23,7 +23,7 @@ export function RateRow({ rate, onClick, compact = false }: { rate: HomeRate; on
   </article>;
 }
 
-export function RateChart({ card, period, rate, currency }: { card: string; period: string; rate: number; currency: string }) {
+export function RateChart({ card, period, rate, currency, compact = false }: { card: string; period: string; rate: number; currency: string; compact?: boolean }) {
   const [activeTrade, setActiveTrade] = useState<number | null>(null);
   const paths: Record<string, string> = {
     "1D": "M8 92 L40 80 L70 86 L103 64 L135 74 L169 49 L202 55 L235 31 L265 40 L294 19",
@@ -39,8 +39,8 @@ export function RateChart({ card, period, rate, currency }: { card: string; peri
   const trade = activeTrade === null ? null : trades[activeTrade];
   const axisTop = Math.round(rate * 100 / 1000) * 1000;
   return (
-    <div className="relative mt-3" aria-label={`${card} ${period} sample price trend`}>
-      <svg viewBox="0 0 348 138" className="w-full" role="group" aria-label={`${card} points trend; activate a diamond to view a sale`}>
+    <div className={compact ? "relative mt-1" : "relative mt-3"} aria-label={`${card} ${period} sample price trend`}>
+      <svg viewBox="0 0 348 138" className={compact ? "h-28 w-full sm:h-32" : "w-full"} preserveAspectRatio={compact ? "none" : "xMidYMid meet"} role="group" aria-label={`${card} points trend; activate a diamond to view a sale`}>
         <defs>
           <linearGradient id="home-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="hsl(var(--rate-trend-start))" stopOpacity=".14"/><stop offset="100%" stopColor="transparent"/></linearGradient>
           <linearGradient id="home-trend-line"><stop stopColor="hsl(var(--rate-trend-start))"/><stop offset="100%" stopColor="hsl(var(--rate-trend-end))"/></linearGradient>
