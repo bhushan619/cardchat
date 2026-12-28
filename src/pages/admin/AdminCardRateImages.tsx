@@ -14,7 +14,7 @@ import { formatDateTime } from "@/lib/dateTime";
 import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
 import { rateCards, rateCurrencies, rateFormats } from "@/lib/customerRateCatalog";
 import {
-  getCardRateImages, isFallback, isHexColor, saveCardRateImages, trendShadeVars, validateCardRateImage,
+  estimateShadeVars, getCardRateImages, isFallback, isHexColor, saveCardRateImages, trendShadeVars, validateCardRateImage,
   type CardRateImage,
 } from "@/lib/cardRateImages";
 
@@ -280,9 +280,9 @@ export default function AdminCardRateImages() {
             </div>
             <div className="mx-auto w-full max-w-[320px]" aria-label="Mobile shade preview">
               <div className="v2-price-card !p-3" data-card-palette={draft.trendShade} style={trendShadeVars(draft.trendShade)}>
-                <div className="flex items-center gap-2.5">
+                <div aria-label="Estimated Points shade preview" className="sell-hero flex items-center gap-2.5 rounded-xl p-3" style={estimateShadeVars(draft.estimateShade)}>
                   {draft.image && <img src={draft.image} alt="" className="h-10 w-10 shrink-0 rounded-xl border border-border object-cover" />}
-                  <p className="text-[11px] text-muted-foreground">Estimated Points</p>
+                  <p className="text-[11px] text-white">Estimated Points</p>
                 </div>
                 <div className="mt-2 border-t border-border/50 pt-2" aria-label="Trend section">
                   <svg viewBox="0 0 120 48" className="w-full" role="img" aria-label="Trend graph without numbers or filters">
