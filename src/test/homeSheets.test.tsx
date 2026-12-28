@@ -57,53 +57,41 @@ describe("V2 rate selection", () => {
     fireEvent.click(screen.getByRole("button", {name: "Pin rates to chart"}));
     expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.length);
   });
-  it("keeps list card and face-value filters separate from the chart and restores them after unpinning", () => {
-    render(<MemoryRouter initialEntries={["/customer/home-v2?ratesCard=Amazon%20US&ratesAmount=25&sort=low"]}><CustomerHomeV2 /></MemoryRouter>);
+  it("keeps list card and currency filters separate from the chart and restores them after unpinning", () => {
+    render(<MemoryRouter initialEntries={["/customer/home-v2?ratesCard=Amazon%20US&ratesCurrency=USD&sort=low&ratesAmount=1000"]}><CustomerHomeV2 /></MemoryRouter>);
     const offers=screen.getByRole("region", {name:"Live card offers"});
     const listCard=screen.getByRole("button", {name:"Filter rates by gift card"});
-    const listAmount=screen.getByRole("button", {name:"Filter rates by face value"});
-    expect(screen.getByRole("button", {name:"Select Gift card"})).toHaveTextContent("iTunes US");
+    const listCurrency=screen.getByRole("button", {name:"Filter rates by currency"});
+    expect(screen.getByRole("button", {name:"Select Currency"})).toHaveTextContent("USD");
     expect(listCard).toHaveTextContent("Amazon US");
-    expect(listAmount).toHaveTextContent("25");
-    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.card === "Amazon US").length);
+    expect(listCurrency).toHaveTextContent("USD");
+    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.card === "Amazon US" && r.currency === "USD").length);
     fireEvent.click(screen.getByRole("button", {name:"Pin rates to chart"}));
     expect(listCard).toBeDisabled();
-    expect(listAmount).toBeDisabled();
+    expect(listCurrency).toBeDisabled();
     expect(offers).toHaveTextContent("iTunes US");
     fireEvent.click(screen.getByRole("button", {name:"Pin rates to chart"}));
     expect(listCard).toHaveTextContent("Amazon US");
-    expect(listAmount).toHaveTextContent("25");
-    expect(listCard).not.toBeDisabled();
+    expect(listCurrency).toHaveTextContent("USD");
+    expect(listCurrency).not.toBeDisabled();
   });
-  it("hides the currency control without changing existing filtering or pinning", () => {
-    render(<MemoryRouter initialEntries={["/customer/home-v2?ratesCurrency=GBP&sort=high"]}><CustomerHomeV2 /></MemoryRouter>);
+  it("applies list currency only on confirmation without changing the top currency", () => {
+    render(<MemoryRouter initialEntries={["/customer/home-v2?ratesAmount=1000"]}><CustomerHomeV2 /></MemoryRouter>);
+    const filter=screen.getByRole("button", {name:"Filter rates by currency"});
     const offers=screen.getByRole("region", {name:"Live card offers"});
-    expect(screen.queryByRole("combobox", {name:"Filter rates by currency"})).not.toBeInTheDocument();
-    expect(screen.getByRole("timer")).toBeInTheDocument();
-    expect(screen.getByRole("button", {name:"Sort rates by price"})).toHaveTextContent("High to low");
-    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.currency === "GBP").length);
-    fireEvent.click(screen.getByRole("button", {name:"Pin rates to chart"}));
-    expect(screen.queryByRole("combobox", {name:"Filter rates by currency"})).not.toBeInTheDocument();
-    expect(screen.getByRole("button", {name:"Sort rates by price"})).toBeInTheDocument();
-    expect(offers).toHaveTextContent("iTunes US");
-    fireEvent.click(screen.getByRole("button", {name:"Pin rates to chart"}));
-    expect(screen.queryByRole("combobox", {name:"Filter rates by currency"})).not.toBeInTheDocument();
-    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.currency === "GBP").length);
-  });
-  it("applies a custom face value only on confirmation and rejects nonpositive values", () => {
-    render(<MemoryRouter initialEntries={["/customer/home-v2"]}><CustomerHomeV2 /></MemoryRouter>);
-    const filter=screen.getByRole("button", {name:"Filter rates by face value"});
+    expect(screen.queryByRole("button", {name:"Filter rates by face value"})).not.toBeInTheDocument();
     fireEvent.click(filter);
-    fireEvent.change(screen.getByRole("spinbutton", {name:"Custom value"}), {target:{value:"0"}});
-    expect(screen.getByRole("button", {name:"Apply filter"})).toBeDisabled();
-    fireEvent.change(screen.getByRole("spinbutton", {name:"Custom value"}), {target:{value:"75"}});
-    expect(filter).toHaveTextContent("Face value");
-    fireEvent.click(screen.getByRole("button", {name:"Apply filter"}));
-    expect(filter).toHaveTextContent("75");
+    fireEvent.click(screen.getByRole("radio", {name:"GBP British Pound"}));
+    expect(filter).toHaveTextContent("Currency");
+    fireEvent.click(screen.getByRole("button", {name:"Apply"}));
+    expect(filter).toHaveTextContent("GBP");
+    expect(screen.getByRole("button", {name:"Select Currency"})).toHaveTextContent("USD");
+    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.currency === "GBP").length);
     fireEvent.click(filter);
-    fireEvent.click(screen.getByRole("radio", {name:"Any value"}));
-    fireEvent.click(screen.getByRole("button", {name:"Apply filter"}));
-    expect(filter).toHaveTextContent("Face value");
+    fireEvent.click(screen.getByRole("radio", {name:"All currencies Show offers in every currency"}));
+    fireEvent.click(screen.getByRole("button", {name:"Apply"}));
+    expect(filter).toHaveTextContent("Currency");
+    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.length);
   });
   it("applies a supported amount only after confirmation in the amount sheet", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2?amount=100&period=90D"]}><CustomerHomeV2 /></MemoryRouter>);
