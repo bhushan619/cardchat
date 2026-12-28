@@ -62,7 +62,7 @@ export default function CustomerHomeV2() {
   <Collapsible open={trendOpen} onOpenChange={setTrendOpen} data-v2-tour="trend">
     <div className="flex items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-2.5">
-        <div className="flex shrink-0 flex-col items-center"><CardImage card={rate.card} size={40} className="shadow-sm" /><CardFavoriteStar card={rate.card} /></div>
+        <CardImage card={rate.card} size={40} className="shrink-0 shadow-sm" />
         <div className="min-w-0">
           <p className="text-[10px] text-muted-foreground">Estimated points</p>
           <PointsAmount value={rate.rate * amount} className="font-heading text-[24px] font-bold tracking-tight min-[420px]:text-[28px]" iconClassName="h-5 w-5 text-accent" />
@@ -96,10 +96,13 @@ export default function CustomerHomeV2() {
         </DialogContent>
       </Dialog>
       </div>
-      <CollapsibleTrigger className="mt-0.5 flex min-h-8 items-center justify-end gap-1 rounded-lg px-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <div className="mt-0.5 flex items-center justify-end gap-1">
+      <CardFavoriteStar card={rate.card} compact />
+      <CollapsibleTrigger className="flex min-h-8 items-center justify-end gap-1 rounded-lg px-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <span>{trendOpen ? "Hide chart" : "Show chart"}</span>
         <ChevronDown className={`h-3.5 w-3.5 transition-transform ${trendOpen ? "rotate-180" : ""}`} />
       </CollapsibleTrigger>
+      </div>
       </div>
     </div>
       <CollapsibleContent className="mt-1 border-t border-border/50 pt-1">

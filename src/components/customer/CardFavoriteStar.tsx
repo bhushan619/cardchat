@@ -16,7 +16,7 @@ export function removeFavoritesWithUndo(cards: string[]) {
     } },
   });
 }
-export default function CardFavoriteStar({ card }: { card: string }) {
+export default function CardFavoriteStar({ card, compact = false }: { card: string; compact?: boolean }) {
   const state = useFavoriteState();
   const list = state[CURRENT_CUSTOMER_ALIAS] ?? [];
   const saved = list.some(item => item.card === card);
@@ -24,5 +24,5 @@ export default function CardFavoriteStar({ card }: { card: string }) {
     if (saved) { removeFavoritesWithUndo([card]); return; }
     const result = addCardFavorite(getFavoriteState()[CURRENT_CUSTOMER_ALIAS] ?? [], card);
     if (result.error) toast.error(result.error); else { setCustomerFavorites(CURRENT_CUSTOMER_ALIAS, result.list); toast.success(`${card} added to Favorite Cards`); }
-  }} className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${saved ? "text-warning" : "text-muted-foreground"}`}><Star className="h-5 w-5" fill={saved ? "currentColor" : "none"} /></button>;
+  }} className={`flex shrink-0 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${compact ? "h-8 w-8 rounded-lg" : "h-11 w-11 rounded-xl"} ${saved ? "text-warning" : "text-muted-foreground"}`}><Star className={compact ? "h-4 w-4" : "h-5 w-5"} fill={saved ? "currentColor" : "none"} /></button>;
 }
