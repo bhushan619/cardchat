@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/select";
 import TrtcGroupsModal from "@/components/admin/TrtcGroupsModal";
 import { useAdminRole } from "@/contexts/AdminRoleContext";
+import { hashPin } from "@/lib/securePin";
+import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
 
 
 type User = {
@@ -236,7 +238,7 @@ export default function AdminUsers() {
     setShowPinConfirm(false);
   };
 
-  const handleSavePin = () => {
+  const handleSavePin = async () => {
     if (!pinUser) return;
     if (pinNew.length !== 6 || !/^\d{6}$/.test(pinNew)) {
       toast.error("PIN must be exactly 6 digits");
@@ -246,12 +248,13 @@ export default function AdminUsers() {
       toast.error("PINs do not match");
       return;
     }
-    localStorage.setItem(`adminPin_${pinUser.role}`, pinNew);
-    toast.success(`Transaction PIN ${localStorage.getItem(`adminPin_${pinUser.role}`) ? "updated" : "created"} for ${pinUser.name}`);
+    const existed = !!readLocalValue(`adminPin_${pinUser.role}`);
+    writeLocalValue(`adminPin_${pinUser.role}`, await hashPin(pinNew));
+    toast.success(`Transaction PIN ${existed ? "updated" : "created"} for ${pinUser.name}`);
     setPinUser(null);
   };
 
-  const getUserPinStatus = (u: User | null) => !!u && !!localStorage.getItem(`adminPin_${u.role}`);
+  const getUserPinStatus = (u: User | null) => !!u && !!readLocalValue(`adminPin_${u.role}`);
 
 
   return (

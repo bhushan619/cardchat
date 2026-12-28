@@ -17,7 +17,7 @@ import { toast } from "sonner";
 import { formatDateTime } from "@/lib/dateTime";
 import { listBankAccounts, mockVerifyAccount, NIGERIAN_BANKS } from "@/lib/customerBankAccounts";
 import { readLocalValue } from "@/lib/browserStorage";
-import { verifyPin } from "@/lib/securePin";
+import { verifyAdminPin } from "@/lib/securePin";
 import { maskName } from "@/lib/utils";
 import { usePaymentChannel } from "@/lib/paymentChannel";
 import {
@@ -183,7 +183,7 @@ export default function AdminDirectTransfers() {
     setAuthorizing(true);
     setPinError("");
     try {
-      const ok = await verifyPin(pin, readLocalValue(`adminPin_${role}`));
+      const ok = await verifyAdminPin(pin, role);
       if (!ok) {
         setPinError("Incorrect Transaction PIN. Try again.");
         setPin("");

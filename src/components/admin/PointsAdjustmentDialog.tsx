@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useAdminRole } from "@/contexts/AdminRoleContext";
 import { readLocalValue } from "@/lib/browserStorage";
 import { makePointsAdjustment, validatePointsAdjustment, type PointsAdjustmentRecord } from "@/lib/pointsAdjustments";
-import { verifyPin } from "@/lib/securePin";
+import { verifyAdminPin } from "@/lib/securePin";
 
 export type PointsAdjustmentOrder = {
   id: string;
@@ -95,7 +95,7 @@ export default function PointsAdjustmentDialog({
     setAuthorizing(true);
     setPinError("");
     try {
-      const ok = await verifyPin(pin, readLocalValue(`adminPin_${role}`));
+      const ok = await verifyAdminPin(pin, role);
       if (!ok) {
         setPinError("Incorrect Transaction PIN. Try again.");
         setPin("");

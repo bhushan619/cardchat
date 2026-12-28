@@ -98,7 +98,8 @@ import {
   toCustomerStatus,
   customerStatusLabels,
 } from "@/lib/orderStateMachine";
-import { verifyPin } from "@/lib/securePin";
+import { verifyAdminPin } from "@/lib/securePin";
+import { readLocalValue } from "@/lib/browserStorage";
 import { CustomerTagDef, getActiveCustomerTags, tagPillStyle } from "@/lib/customerTags";
 import {
   loadTemplates,
@@ -3623,7 +3624,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
                 className="flex-1"
                 disabled={!txConvo || !fundAdjustAmount || Number(fundAdjustAmount) <= 0 || !fundAdjustReason}
                 onClick={() => {
-                  const storedPin = localStorage.getItem(`adminPin_${role}`);
+                  const storedPin = readLocalValue(`adminPin_${role}`);
                   if (!storedPin) {
                     toast.error("Please create a transaction PIN in your Profile first");
                     return;
@@ -3684,8 +3685,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
                   className="flex-1"
                   disabled={fundPin.length !== 6}
                   onClick={async () => {
-                    const storedHash = localStorage.getItem(`adminPin_${role}`);
-                    const ok = await verifyPin(fundPin, storedHash);
+                    const ok = await verifyAdminPin(fundPin, role);
                     if (!ok) {
                       toast.error("Incorrect PIN");
                       setFundPin("");

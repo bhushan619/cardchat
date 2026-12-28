@@ -7,7 +7,8 @@ import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { useAdminRole } from "@/contexts/AdminRoleContext";
-import { hashPin, verifyPin } from "@/lib/securePin";
+import { hashPin, verifyAdminPin } from "@/lib/securePin";
+import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
 
 const roleProfiles: Record<string, { name: string; label: string; email: string; phone: string; defaultPassword: string }> = {
   super_admin: { name: "Admin One", label: "Super Admin", email: "admin@cardchat.com", phone: "+234 801 234 5678", defaultPassword: "admin123" },
@@ -44,7 +45,7 @@ export default function AdminProfile() {
   };
 
   // PIN management
-  const [hasPin, setHasPin] = useState(() => !!localStorage.getItem(`adminPin_${role}`));
+  const [hasPin, setHasPin] = useState(() => !!readLocalValue(`adminPin_${role}`));
   const [pinMode, setPinMode] = useState<"idle" | "create" | "update">("idle");
   const [currentPin, setCurrentPin] = useState("");
   const [newPin, setNewPin] = useState("");
@@ -101,8 +102,7 @@ export default function AdminProfile() {
 
   const handleSavePin = async () => {
     if (pinMode === "update") {
-      const storedHash = localStorage.getItem(`adminPin_${role}`);
-      const ok = await verifyPin(currentPin, storedHash);
+      const ok = await verifyAdminPin(currentPin, role);
       if (!ok) {
         toast.error("Current PIN is incorrect");
         return;
@@ -117,7 +117,7 @@ export default function AdminProfile() {
       return;
     }
     const hashed = await hashPin(newPin);
-    localStorage.setItem(`adminPin_${role}`, hashed);
+    writeLocalValue(`adminPin_${role}`, hashed);
     setHasPin(true);
     setPinMode("idle");
     setCurrentPin("");

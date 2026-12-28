@@ -1,3 +1,5 @@
+import { readLocalValue, writeLocalValue } from "@/lib/browserStorage";
+
 // Client-side PIN hashing helper.
 // NOTE: Hashing on the client is a hardening step only — it prevents casual
 // inspection of stored values via DevTools/XSS dumps. For real authorization
@@ -27,4 +29,16 @@ export async function verifyPin(pin: string, storedHash: string | null): Promise
     mismatch |= computed.charCodeAt(i) ^ storedHash.charCodeAt(i);
   }
   return mismatch === 0;
+}
+
+/** Admin prototype compatibility: upgrade old User Management PINs only after verification. */
+export async function verifyAdminPin(pin: string, role: string): Promise<boolean> {
+  if (!/^\d{6}$/.test(pin)) return false;
+  const key = `adminPin_${role}`;
+  const stored = readLocalValue(key);
+  if (!stored) return false;
+  const legacy = /^\d{6}$/.test(stored);
+  const ok = await verifyPin(pin, legacy ? await hashPin(stored) : stored);
+  if (ok && legacy) writeLocalValue(key, await hashPin(pin));
+  return ok;
 }
