@@ -16,12 +16,14 @@ export default function CustomerAliasSelector({
   label = "Customer",
   required = true,
   className = "",
+  inlineLabel = false,
 }: {
   value: string | null;
   onChange: (alias: string | null) => void;
   label?: string;
   required?: boolean;
   className?: string;
+  inlineLabel?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -32,8 +34,8 @@ export default function CustomerAliasSelector({
 
 
   return (
-    <div className={`space-y-1 ${className}`}>
-      <Label className="text-[11px]">
+    <div className={`${inlineLabel ? "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3" : "space-y-1"} ${className}`}>
+      <Label className={`text-[11px] ${inlineLabel ? "whitespace-nowrap" : ""}`}>
         {required && <span className="text-destructive">*</span>} {label}
       </Label>
       {selected ? (

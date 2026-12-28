@@ -227,12 +227,16 @@ export default function AdminDirectTransfers() {
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
           <form className="space-y-4" onSubmit={handleReview}>
             <Section title="1. Customer" description="Choose the customer whose verified bank account will receive the money.">
-              <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_220px] md:items-end">
-                <CustomerAliasSelector value={alias} onChange={handleAliasChange} label="Customer" />
-                <div className="rounded-lg border bg-muted/30 px-3 py-2.5">
-                  <p className="text-[11px] text-muted-foreground">Available for transfer</p>
-                  <p className="mt-1 font-heading text-xl font-bold"><PointsAmount value={availableBalance} /></p>
-                  {wallet && <p className="mt-0.5 text-[10px] text-muted-foreground">Wallet balance after recorded direct transfers</p>}
+              <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+                <CustomerAliasSelector value={alias} onChange={handleAliasChange} label="Customer" inlineLabel />
+                <div className="rounded-lg border bg-muted/30 px-3 py-2.5 lg:min-w-[360px]">
+                  <div className="flex items-center justify-between gap-5">
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-muted-foreground">Available for transfer</p>
+                      {wallet && <p className="mt-0.5 text-[10px] text-muted-foreground">Wallet balance after recorded direct transfers</p>}
+                    </div>
+                    <p className="shrink-0 font-heading text-xl font-bold"><PointsAmount value={availableBalance} /></p>
+                  </div>
                 </div>
               </div>
             </Section>
