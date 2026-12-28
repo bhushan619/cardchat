@@ -19,6 +19,7 @@ import {
   Moon,
   Wallet,
   ArrowDownToLine,
+  ArrowRightLeft,
   Coins,
   Phone,
   Flag,
@@ -113,6 +114,13 @@ const navItems = [
     icon: Send,
     path: "/admin/transfers",
     roles: ["super_admin", "team_lead", "finance"],
+  },
+  {
+    id: "direct-transfer",
+    label: "Send Money",
+    icon: ArrowRightLeft,
+    path: "/admin/direct-transfer",
+    roles: ["super_admin"],
   },
   {
     id: "naira-rate",

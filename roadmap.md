@@ -169,3 +169,7 @@
 - [x] Home card star and Favorite Cards page with add, remove, Undo and editing.
 - [x] Conversation favorites snapshot, Customers filter/list/export and guide updates.
 - [x] Verify customer/admin flows, exports, role restrictions and phone layout.
+
+## Admin direct customer transfers (prototype)
+- [x] Build a Super Admin-only page for sending money to a customer's verified bank account without opening chat.
+- [x] Reuse withdrawal/transfer validation, support an optional order link or reason, and add tests plus desktop/mobile checks.

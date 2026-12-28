@@ -60,6 +60,7 @@ import NewUserRewardFloat from "./components/customer/NewUserRewardFloat";
 import CustomerRewardV2 from "./pages/customer/CustomerRewardV2";
 import AdminWithdrawals from "./pages/admin/AdminWithdrawals";
 import AdminTransfers from "./pages/admin/AdminTransfers";
+import AdminDirectTransfers from "./pages/admin/AdminDirectTransfers";
 import AdminTeamChat from "./pages/admin/AdminTeamChat";
 import AdminProfile from "./pages/admin/AdminProfile";
 import AdminRewards from "./pages/admin/AdminRewards";
@@ -141,6 +142,7 @@ const App = () => (
               <Route path="/admin/wallets" element={<AdminRoleProvider><AdminWallets /></AdminRoleProvider>} />
               <Route path="/admin/withdrawals" element={<AdminRoleProvider><AdminWithdrawals /></AdminRoleProvider>} />
               <Route path="/admin/transfers" element={<AdminRoleProvider><AdminTransfers /></AdminRoleProvider>} />
+              <Route path="/admin/direct-transfer" element={<AdminRoleProvider><AdminDirectTransfers /></AdminRoleProvider>} />
               <Route path="/admin/team-chat" element={<AdminRoleProvider><AdminTeamChat /></AdminRoleProvider>} />
               <Route path="/admin/profile" element={<AdminRoleProvider><AdminProfile /></AdminRoleProvider>} />
               <Route path="/admin/ranking" element={<Navigate to="/admin/rewards" replace />} />
