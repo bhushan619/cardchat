@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CalendarClock, Info, Pin, PinOff, ChevronDown, CreditCard, Calculator, Trophy, Wallet, Badge, HelpCircle } from "lucide-react";
+import { CalendarClock, Info, Pin, PinOff, ChevronDown, CreditCard, Calculator, Trophy, Wallet, Badge, HelpCircle, LayoutGrid, ListFilter } from "lucide-react";
 import NotificationInbox from "@/components/customer/NotificationInbox";
 import CustomerLayout from "@/components/customer/CustomerLayout";
 import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
@@ -9,7 +9,7 @@ import { faceValueLabel } from "@/lib/cardCurrency";
 import { cardImageFor } from "@/lib/cardRateImages";
 import { CardImage } from "@/components/customer/CardImage";
 import { cardPalette, CardIcon, RateChart, RateRow, type HomeRate } from "@/components/customer/home/HomeRateParts";
-import { cardValues, customerRates, findCustomerRate, filterCustomerRates } from "@/lib/customerRateCatalog";
+import { cardValues, customerRates, findCustomerRate, filterCustomerRates, rateCards } from "@/lib/customerRateCatalog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import HomeSheets, { type HomeSheet } from "@/components/customer/home/HomeSheets";
@@ -42,9 +42,12 @@ export default function CustomerHomeV2() {
  const homeRates=customerRates();
  const linked=params.get("ratesMode") === "linked";
  const listCurrency=params.get("ratesCurrency") || "all";
+ const listCard=params.get("ratesCard") || "all";
+ const listAmount=Number(params.get("ratesAmount")) || undefined;
+ const listAmounts=[...new Set(homeRates.filter(r=>listCard === "all" || r.card === listCard).flatMap(r=>cardValues(r.card,r.currency,r.format)))].sort((a,b)=>a-b);
  const sort=params.get("sort") === "low" ? "low" : params.get("sort") === "high" ? "high" : "default";
  const setListFilter=(key:string,value:string)=>setParams(prev=>{const next=new URLSearchParams(prev);if(value === "all" || value === "default") next.delete(key);else next.set(key,value);return next;});
- const visibleRates=filterCustomerRates(homeRates,linked ? {card:rate.card,currency,format:rate.format,faceValue:amount,sort} : {currency:listCurrency === "all" ? undefined : listCurrency,sort});
+ const visibleRates=filterCustomerRates(homeRates,linked ? {card:rate.card,currency,format:rate.format,faceValue:amount,sort} : {card:listCard,currency:listCurrency === "all" ? undefined : listCurrency,faceValue:listAmount,sort});
  const toggleLinked=()=>{setParams(prev=>{const next=new URLSearchParams(prev);if(linked) next.delete("ratesMode");else next.set("ratesMode","linked");return next;});};
  const [sheet,setSheet]=useState<HomeSheet | null>(null);
  const [sale,setSale]=useState<HomeRate>(rate);
@@ -87,7 +90,7 @@ export default function CustomerHomeV2() {
           <div className="space-y-3 text-sm text-muted-foreground">
             <p><strong className="text-foreground">When pinned:</strong> the list only shows offers matching your selected card, currency, card type and amount. Changing these selections updates the list automatically.</p>
             <p>You can still sort by price.</p>
-            <p><strong className="text-foreground">Tap Unpin</strong> to return to your previous view of all cards.</p>
+            <p><strong className="text-foreground">Tap Unpin</strong> to restore your separate card and face-value filters below Live Card Rates.</p>
           </div>
           <DialogClose className="v2-home-primary !min-h-11 !rounded-xl !text-sm">Got it</DialogClose>
         </DialogContent>
@@ -112,12 +115,22 @@ export default function CustomerHomeV2() {
   <div className="mb-2 flex flex-wrap items-center gap-2">
     <h2 className="mr-auto text-base font-bold">Live Card Rates</h2>
     <RefreshCountdown />
-    {linked && <span className="shrink-0 text-[11px] font-medium text-accent">Pinned Card</span>}
+  </div>
+  <div className="mb-3 grid grid-cols-[1.15fr_1fr_1fr] gap-2">
+    <Select value={linked ? rate.card : listCard} disabled={linked} onValueChange={value=>setParams(prev=>{const next=new URLSearchParams(prev);if(value === "all") next.delete("ratesCard");else next.set("ratesCard",value);next.delete("ratesAmount");return next;})}>
+      <SelectTrigger aria-label="Filter rates by gift card" className="h-11 min-w-0 gap-1 rounded-xl border-accent/30 bg-accent/10 px-2 text-xs font-semibold text-accent [&>span]:truncate"><LayoutGrid className="h-4 w-4 shrink-0"/><SelectValue placeholder="All cards" /></SelectTrigger>
+      <SelectContent><SelectItem value="all">All cards</SelectItem>{rateCards.map(c=><SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+    </Select>
     <Select value={sort} onValueChange={value=>setListFilter("sort",value)}>
-      <SelectTrigger aria-label="Sort rates by price" className="h-8 w-auto min-w-[90px] gap-1 rounded-lg px-2 text-[11px]"><SelectValue placeholder="Sort price" /></SelectTrigger>
-      <SelectContent><SelectItem value="default" className="hidden">Sort price</SelectItem><SelectItem value="high">High to low</SelectItem><SelectItem value="low">Low to high</SelectItem></SelectContent>
+      <SelectTrigger aria-label="Sort rates by price" className="h-11 min-w-0 gap-1 rounded-xl bg-card px-2 text-xs font-semibold [&>span]:truncate"><ListFilter className="h-4 w-4 shrink-0"/><SelectValue placeholder="Price" /></SelectTrigger>
+      <SelectContent><SelectItem value="default">Price</SelectItem><SelectItem value="high">High to low</SelectItem><SelectItem value="low">Low to high</SelectItem></SelectContent>
+    </Select>
+    <Select value={linked ? String(amount) : listAmount ? String(listAmount) : "all"} disabled={linked} onValueChange={value=>setListFilter("ratesAmount",value)}>
+      <SelectTrigger aria-label="Filter rates by face value" className="h-11 min-w-0 gap-1 rounded-xl bg-card px-2 text-xs font-semibold [&>span]:truncate"><SelectValue placeholder="Face value" /></SelectTrigger>
+      <SelectContent><SelectItem value="all">Face value</SelectItem>{[...new Set([...listAmounts,...(linked ? [amount] : [])])].sort((a,b)=>a-b).map(value=><SelectItem key={value} value={String(value)}>{value.toLocaleString("en-US")}</SelectItem>)}</SelectContent>
     </Select>
   </div>
+  {linked && <p className="mb-2 text-[11px] font-medium text-accent">Pinned Card</p>}
   <div className="space-y-3" role="region" aria-label="Live card offers">{visibleRates.map(r=><RateRow key={r.id} rate={r} onClick={()=>sell(r)}/>)}{!visibleRates.length && <p className="rounded-xl border p-4 text-sm text-muted-foreground">No rates match this selection.</p>}</div>
 </section><button onClick={()=>setTour(-1)} className="flex items-center gap-1.5 text-xs text-muted-foreground"><HelpCircle className="h-3.5 w-3.5"/>Take a quick tour</button></main>{planning && <AlertsSalesSheet rate={rate} amount={amount} onClose={()=>setPlanning(false)} />}{sheet && <HomeSheets key={sheet} selectedCard={rate.card} amount={amount} sheet={sheet} rate={sheet === "agent" ? sale : rate} currency={sheet === "agent" ? sale.currency : currency} onClose={()=>setSheet(null)} onApply={apply} onChat={agent=>{setSheet(null);navigate("/customer/chat",{state:{v2Rate:sale,v2Agent:agent}});}}/>}{tour!==null && <HomeTour step={tour} onSkip={finishTour} onNext={()=>tour===4 ? finishTour() : setTour(tour+1)}/>}</CustomerLayout>;
 }

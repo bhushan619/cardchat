@@ -57,6 +57,24 @@ describe("V2 rate selection", () => {
     fireEvent.click(screen.getByRole("button", {name: "Pin rates to chart"}));
     expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.length);
   });
+  it("keeps list card and face-value filters separate from the chart and restores them after unpinning", () => {
+    render(<MemoryRouter initialEntries={["/customer/home-v2?ratesCard=Amazon%20US&ratesAmount=25&sort=low"]}><CustomerHomeV2 /></MemoryRouter>);
+    const offers=screen.getByRole("region", {name:"Live card offers"});
+    const listCard=screen.getByRole("combobox", {name:"Filter rates by gift card"});
+    const listAmount=screen.getByRole("combobox", {name:"Filter rates by face value"});
+    expect(screen.getByRole("button", {name:"Select Gift card"})).toHaveTextContent("iTunes US");
+    expect(listCard).toHaveTextContent("Amazon US");
+    expect(listAmount).toHaveTextContent("25");
+    expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.card === "Amazon US").length);
+    fireEvent.click(screen.getByRole("button", {name:"Pin rates to chart"}));
+    expect(listCard).toBeDisabled();
+    expect(listAmount).toBeDisabled();
+    expect(offers).toHaveTextContent("iTunes US");
+    fireEvent.click(screen.getByRole("button", {name:"Pin rates to chart"}));
+    expect(listCard).toHaveTextContent("Amazon US");
+    expect(listAmount).toHaveTextContent("25");
+    expect(listCard).not.toBeDisabled();
+  });
   it("hides the currency control without changing existing filtering or pinning", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2?ratesCurrency=GBP&sort=high"]}><CustomerHomeV2 /></MemoryRouter>);
     const offers=screen.getByRole("region", {name:"Live card offers"});
