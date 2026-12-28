@@ -1,15 +1,28 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
-import CustomerHomeV2 from "@/pages/customer/CustomerHomeV2";
+import CustomerHomeV2, { RefreshCountdown } from "@/pages/customer/CustomerHomeV2";
 import HomeSheets from "@/components/customer/home/HomeSheets";
 import { homeRates } from "@/components/customer/home/HomeRateParts";
 
 vi.mock("@/components/customer/CustomerLayout", () => ({ default: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock("@/components/customer/home/HomeTour", () => ({ default: () => null }));
 
-afterEach(cleanup);
+afterEach(()=>{cleanup();vi.useRealTimers();});
 describe("V2 rate selection", () => {
+  it("counts down every second and restarts after one minute", () => {
+    vi.useFakeTimers();
+    const { unmount }=render(<RefreshCountdown />);
+    expect(screen.getByRole("timer")).toHaveTextContent("Refresh in 60s");
+    act(()=>vi.advanceTimersByTime(1000));
+    expect(screen.getByRole("timer")).toHaveTextContent("Refresh in 59s");
+    act(()=>vi.advanceTimersByTime(58_000));
+    expect(screen.getByRole("timer")).toHaveTextContent("Refresh in 1s");
+    act(()=>vi.advanceTimersByTime(1000));
+    expect(screen.getByRole("timer")).toHaveTextContent("Refresh in 60s");
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
   it("restores the upper card selector and keeps independent offers unchanged", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2?card=all"]}><CustomerHomeV2 /></MemoryRouter>);
     const selector = screen.getByRole("button", {name: "Select Gift card"});
@@ -44,10 +57,11 @@ describe("V2 rate selection", () => {
     fireEvent.click(screen.getByRole("button", {name: "Pin rates to chart"}));
     expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.length);
   });
-  it("keeps inline currency filtering independent and restores it after unpinning", () => {
+  it("hides the currency control without changing existing filtering or pinning", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2?ratesCurrency=GBP&sort=high"]}><CustomerHomeV2 /></MemoryRouter>);
     const offers=screen.getByRole("region", {name:"Live card offers"});
-    expect(screen.getByRole("combobox", {name:"Filter rates by currency"})).toHaveTextContent("GBP");
+    expect(screen.queryByRole("combobox", {name:"Filter rates by currency"})).not.toBeInTheDocument();
+    expect(screen.getByRole("timer")).toBeInTheDocument();
     expect(screen.getByRole("combobox", {name:"Sort rates by price"})).toHaveTextContent("High to low");
     expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.currency === "GBP").length);
     fireEvent.click(screen.getByRole("button", {name:"Pin rates to chart"}));
@@ -55,7 +69,7 @@ describe("V2 rate selection", () => {
     expect(screen.getByRole("combobox", {name:"Sort rates by price"})).toBeInTheDocument();
     expect(offers).toHaveTextContent("iTunes US");
     fireEvent.click(screen.getByRole("button", {name:"Pin rates to chart"}));
-    expect(screen.getByRole("combobox", {name:"Filter rates by currency"})).toHaveTextContent("GBP");
+    expect(screen.queryByRole("combobox", {name:"Filter rates by currency"})).not.toBeInTheDocument();
     expect(within(offers).getAllByRole("article")).toHaveLength(homeRates.filter(r=>r.currency === "GBP").length);
   });
   it("applies a supported amount only after confirmation in the amount sheet", () => {
