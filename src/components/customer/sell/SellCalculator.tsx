@@ -1,5 +1,7 @@
 import { useState } from "react";
 import AlertsSalesSheet from "@/components/customer/AlertsSalesSheet";
+import HomeSheets from "@/components/customer/home/HomeSheets";
+import { faceValueLabel } from "@/lib/cardCurrency";
 import { ArrowRight, Check, ChevronDown, CodeXml, CreditCard, Globe, Info, MessageCircleMore } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +27,7 @@ const AMOUNT_PRESETS = [25, 50, 100, 300, 500, 1000];
 
 export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAgent, onSell, busy }: Props) {
   const [planning, setPlanning] = useState(false);
-  const [sheet, setSheet] = useState<"brand" | "currency" | null>(null);
+  const [sheet, setSheet] = useState<"brand" | "currency" | "amount" | null>(null);
   const [amountText, setAmountText] = useState(() => quote.value ? String(quote.value) : "");
   const field = "flex h-[3.25rem] w-full items-center gap-2.5 rounded-xl border bg-secondary px-3 font-bold";
 
@@ -68,6 +70,14 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
           {rateFormats(brandName(quote), currencyName(quote)).length === 1 && (
             <p className="mt-2 text-xs text-muted-foreground">Only {SELL_FORMATS[quote.format]} is available for this card and currency.</p>
           )}
+        </div>
+        <div className="mt-5">
+          <p className="mb-2 text-sm font-medium text-muted-foreground">Choose amount range</p>
+          <button type="button" aria-label="Choose amount range" aria-haspopup="dialog" aria-expanded={sheet === "amount"}
+            onClick={() => setSheet("amount")} className={field}>
+            {quote.value > 0 ? faceValueLabel(currencyName(quote), quote.value) : "Choose amount range"}
+            <ChevronDown className="ml-auto h-4 w-4" />
+          </button>
         </div>
         <div className="mt-5">
           <label htmlFor="total-card-value" className="mb-2 block text-sm font-medium text-muted-foreground">Total card value</label>
@@ -116,6 +126,14 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
         </div>
       )}
       {planning && <AlertsSalesSheet rate={{id: "calculator-plan", card: brandName(quote), currency: currencyName(quote), format: formatName(quote), rate: quote.rate, range: String(quote.value), change: 0, note: "From Rate Calculator"}} amount={quote.value} onClose={()=>setPlanning(false)} />}
+      {sheet === "amount" && <HomeSheets sheet="amount"
+        rate={{id: "calculator-amount", card: brandName(quote), currency: currencyName(quote), format: formatName(quote), rate: quote.rate, range: String(quote.value), change: 0, note: "From Rate Calculator"}}
+        currency={currencyName(quote)} amount={quote.value} onClose={() => setSheet(null)} onChat={() => {}}
+        onApply={(value) => {
+          const amount = Number(value);
+          setAmountText(String(amount));
+          pick(buildQuote(quote.brand, amount, quote.format, quote.currency, quote.rate));
+        }} />}
 
       {sheet === "brand" && (
         <BottomSheet label="Choose a gift card" onClose={() => setSheet(null)}>

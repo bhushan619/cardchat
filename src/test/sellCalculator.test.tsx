@@ -2,7 +2,9 @@ import { useState } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import SellCalculator from "@/components/customer/sell/SellCalculator";
-import { defaultSellQuote } from "@/lib/sellFlow";
+import { buildQuote, defaultSellQuote } from "@/lib/sellFlow";
+import { cardValues } from "@/lib/customerRateCatalog";
+import { faceValueLabel } from "@/lib/cardCurrency";
 
 afterEach(cleanup);
 function Calculator() {
@@ -12,6 +14,40 @@ function Calculator() {
 }
 
 describe("direct calculator amount entry", () => {
+  it("applies a supported amount from the trends selector and recalculates the quote", () => {
+    render(<Calculator />);
+    const input = screen.getByRole("textbox", { name: "Total card value" });
+    fireEvent.click(screen.getByRole("button", { name: "Choose amount range" }));
+    fireEvent.click(screen.getByRole("radio", { name: "$50" }));
+    expect(input).toHaveValue("100");
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(screen.getByRole("textbox", { name: "Total card value" })).toHaveValue("50");
+    expect(screen.getByText("35,050")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+  it("keeps the quote unchanged when an amount selection is closed without applying", () => {
+    render(<Calculator />);
+    fireEvent.click(screen.getByRole("button", { name: "Choose amount range" }));
+    fireEvent.click(screen.getByRole("radio", { name: "$50" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close selection" }));
+    expect(screen.getByRole("textbox", { name: "Total card value" })).toHaveValue("100");
+    expect(screen.getByText("70,100")).toBeInTheDocument();
+  });
+  it("uses the selected card format's supported amounts and rate", () => {
+    function ECodeCalculator() {
+      const [quote, setQuote] = useState(() => buildQuote(1, 100, 1, 0));
+      return <SellCalculator quote={quote} onQuote={setQuote} onBack={() => {}} onOrders={() => {}}
+        onAgent={() => {}} onSell={() => {}} busy={false} />;
+    }
+    render(<ECodeCalculator />);
+    fireEvent.click(screen.getByRole("button", { name: "Choose amount range" }));
+    const values = cardValues("iTunes US", "USD", "E-Code");
+    expect(screen.getAllByRole("radio").filter(r => r.closest('[aria-label="Choose amount range"]'))).toHaveLength(values.length);
+    fireEvent.click(screen.getByRole("radio", { name: faceValueLabel("USD", values[0]) }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(screen.getByRole("textbox", { name: "Total card value" })).toHaveValue(String(values[0]));
+    expect(screen.getByText(buildQuote(1, values[0], 1, 0).total.toLocaleString())).toBeInTheDocument();
+  });
   it("recalculates immediately from the textbox amount without confirmation", () => {
     render(<Calculator />);
     fireEvent.change(screen.getByRole("textbox", { name: "Total card value" }), { target: { value: "125" } });
