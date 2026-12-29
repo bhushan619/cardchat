@@ -101,7 +101,62 @@ function InfoRow({ label, children }: { label: string; children: React.ReactNode
   return <div className="flex items-start justify-between gap-3 text-xs"><dt className="text-muted-foreground">{label}</dt><dd className="text-right font-medium">{children}</dd></div>;
 }
 
-function OutreachChat({ customer, thread, agent, onBack }: { customer: NewCustomer; thread?: OutreachThread; agent: string; onBack: () => void }) {
+/** The outreach customer opened in the Conversations tab, with the signed-in agent and ways to leave it. */
+export function useOutreachConversation(enabled = true) {
+  const { role } = useAdminRole();
+  const state = useOutreachState();
+  const [params, set] = useUrlState();
+  const agent = ROLE_AGENT_NAME[role as OutreachRole] ?? ROLE_AGENT_NAME.agent;
+  const alias = enabled && !params.get("view") ? params.get("customer") : null;
+  const customer = alias ? state.customers.find((c) => c.alias === alias) : undefined;
+  return {
+    agent, customer,
+    thread: customer ? threadFor(state, customer.alias) : undefined,
+    /** Outreach conversations this agent owns, plus the one that is open, newest contact first. */
+    rows: state.threads
+      .filter((t) => t.agent === agent || t.alias === customer?.alias)
+      .sort((a, b) => lastContactAt(b) - lastContactAt(a))
+      .map((t) => t.alias)
+      .concat(customer && !threadFor(state, customer.alias) ? [customer.alias] : []),
+    open: (next: string) => set({ view: null, customer: next }),
+    close: () => set({ customer: null }),
+    back: () => set({ view: "new-customers", customer: null }),
+  };
+}
+
+/** New-customer rows at the top of the Conversations list. */
+export function OutreachConversationRows({ rows, activeAlias, onOpen }: { rows: string[]; activeAlias?: string; onOpen: (alias: string) => void }) {
+  const state = useOutreachState();
+  if (rows.length === 0) return null;
+  const ordered = activeAlias && rows.includes(activeAlias) ? [activeAlias, ...rows.filter((a) => a !== activeAlias)] : rows;
+  return (
+    <div aria-label="New customer conversations">
+      {ordered.map((alias) => {
+        const thread = threadFor(state, alias);
+        const last = thread?.messages[thread.messages.length - 1];
+        return (
+          <button
+            key={alias} type="button" onClick={() => onOpen(alias)} aria-label={`New customer conversation ${alias}`} aria-current={alias === activeAlias ? "true" : undefined}
+            className={cn("w-full border-b p-3 text-left transition-colors hover:bg-muted/50", alias === activeAlias && "border-l-2 border-l-accent bg-accent/5 ring-1 ring-inset ring-ring")}
+          >
+            <div className="flex items-center gap-2">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">{alias.slice(-2)}</div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-mono text-xs font-semibold">{alias}</span>
+                  <Badge variant="outline" className="px-1.5 py-0 text-[10px]">New customer</Badge>
+                </div>
+                <p className="truncate text-[11px] text-muted-foreground">{last ? last.text : "No messages yet"}</p>
+              </div>
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function OutreachChatWindow({ customer, thread, agent, onBack }: { customer: NewCustomer; thread?: OutreachThread; agent: string; onBack: () => void }) {
   const [draft, setDraft] = useState("");
   const [notice, setNotice] = useState<{ kind: "already" | "failed" | "blocked"; text: string; retry?: string } | null>(null);
   const access = chatAccess(customer, thread, agent);
@@ -126,7 +181,6 @@ function OutreachChat({ customer, thread, agent, onBack }: { customer: NewCustom
     : null;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
       <section aria-label="Outreach chat" className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onBack} aria-label="Back to New Customers"><ArrowLeft className="h-4 w-4" /></Button>
@@ -165,8 +219,13 @@ function OutreachChat({ customer, thread, agent, onBack }: { customer: NewCustom
           <p className="shrink-0 border-t bg-muted/40 px-4 py-3 text-xs text-muted-foreground">{readOnlyReason}</p>
         )}
       </section>
+  );
+}
 
-      <aside aria-label="Customer Info" className="w-full shrink-0 space-y-4 overflow-y-auto border-t p-4 lg:w-80 lg:border-l lg:border-t-0">
+export function OutreachCustomerPanel({ customer, thread }: { customer: NewCustomer; thread?: OutreachThread }) {
+  const status = contactStatus(thread);
+  return (
+      <aside aria-label="Customer Info" className="h-full w-full space-y-4 overflow-y-auto p-4">
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Customer Info</h3>
           <dl className="mt-2 space-y-1.5">
@@ -194,7 +253,6 @@ function OutreachChat({ customer, thread, agent, onBack }: { customer: NewCustom
         )}
         <PrototypeNote />
       </aside>
-    </div>
   );
 }
 
@@ -289,9 +347,9 @@ function NewCustomersTable({ agent }: { agent: string }) {
                   <TableCell>
                     <div className="flex items-center justify-end gap-1.5">
                       <Button variant="ghost" size="sm" className="h-8 gap-1 text-xs" onClick={() => set({ profile: c.alias })} aria-label={`View profile ${c.alias}`}><UserRound className="h-3.5 w-3.5" />View profile</Button>
-                      {access === "start" && <Button size="sm" className="h-8 text-xs" onClick={() => set({ customer: c.alias })} aria-label={`Start chat ${c.alias}`}>Start chat</Button>}
-                      {access === "open" && <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => set({ customer: c.alias })} aria-label={`Open chat ${c.alias}`}>Open chat</Button>}
-                      {access === "view" && <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => set({ customer: c.alias })} aria-label={`View chat ${c.alias}`}>View chat</Button>}
+                      {access === "start" && <Button size="sm" className="h-8 text-xs" onClick={() => set({ view: null, customer: c.alias })} aria-label={`Start chat ${c.alias}`}>Start chat</Button>}
+                      {access === "open" && <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => set({ view: null, customer: c.alias })} aria-label={`Open chat ${c.alias}`}>Open chat</Button>}
+                      {access === "view" && <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => set({ view: null, customer: c.alias })} aria-label={`View chat ${c.alias}`}>View chat</Button>}
                       {access === "blocked" && <span className="inline-flex h-8 items-center gap-1 px-2 text-[11px] text-muted-foreground"><Ban className="h-3 w-3" />Blocked you</span>}
                       {access === "assigned" && <span className="inline-flex h-8 items-center px-2 text-[11px] text-muted-foreground">Assigned</span>}
                     </div>
@@ -378,7 +436,6 @@ function ContactHistory() {
 export default function NewCustomerOutreach({ view, channel = "app" }: { view: OutreachView; channel?: ReplyChannel }) {
   const { role } = useAdminRole();
   const state = useOutreachState();
-  const [params, set] = useUrlState();
   const agent = ROLE_AGENT_NAME[role as OutreachRole] ?? ROLE_AGENT_NAME.agent;
   if (view === "response-times") return <ResponseTimes defaultChannel={channel} />;
   if (view === "contact-history") {
@@ -386,7 +443,5 @@ export default function NewCustomerOutreach({ view, channel = "app" }: { view: O
       ? <ContactHistory />
       : <p className="p-6 text-sm text-muted-foreground">Contact history is available to Super Admins and Team Leads.</p>;
   }
-  const customer = state.customers.find((c) => c.alias === params.get("customer"));
-  if (customer) return <OutreachChat key={customer.alias} customer={customer} thread={threadFor(state, customer.alias)} agent={agent} onBack={() => set({ customer: null })} />;
   return <NewCustomersTable agent={agent} />;
 }

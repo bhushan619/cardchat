@@ -88,7 +88,7 @@ import TransferReceiptImage from "@/components/admin/TransferReceiptImage";
 import CustomerAliasSelector from "@/components/admin/CustomerAliasSelector";
 import { pickBusinessNumberFor } from "@/lib/waBusinessNumbers";
 import { useAdminRole } from "@/contexts/AdminRoleContext";
-import NewCustomerOutreach, { OutreachTabs, useOutreachView } from "@/components/admin/NewCustomerOutreach";
+import NewCustomerOutreach, { OutreachChatWindow, OutreachConversationRows, OutreachCustomerPanel, OutreachTabs, useOutreachConversation, useOutreachView } from "@/components/admin/NewCustomerOutreach";
 import { useOrderStatus } from "@/hooks/useOrderStatus";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import {
@@ -302,6 +302,11 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
   }, [readConversations]);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // New-customer chat opened from the New Customers tab; it replaces the regular selection and vice versa.
+  const outreachChat = useOutreachConversation(channelFilter === "trtc");
+  const outreachAlias = outreachChat.customer?.alias;
+  useEffect(() => { if (outreachAlias) setSelectedId(null); }, [outreachAlias]);
+  useEffect(() => { if (selectedId && outreachAlias) outreachChat.close(); }, [selectedId]);
   const [favoriteVisit, setFavoriteVisit] = useState(0);
   const [customerNotes, setCustomerNotes] = useState<CustomerNotes>(() => {
     try {
@@ -1619,6 +1624,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
               </TooltipProvider>
             </div>
             <div className="flex-1 overflow-y-auto">
+              {channelFilter === "trtc" && <OutreachConversationRows rows={outreachChat.rows} activeAlias={outreachAlias} onOpen={outreachChat.open} />}
               {listItems.map((item, index) => {
                 const sectionHeader = renderListSection(index, item.data.id);
                 if (item.kind === "group") {
@@ -1825,7 +1831,9 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
 
           {/* Middle: Chat window */}
           <ResizablePanel id="chat" order={2} defaultSize={45} minSize={30} className="flex flex-col overflow-hidden">
-            {selectedGroup ? (
+            {outreachChat.customer ? (
+              <OutreachChatWindow key={outreachChat.customer.alias} customer={outreachChat.customer} thread={outreachChat.thread} agent={outreachChat.agent} onBack={outreachChat.back} />
+            ) : selectedGroup ? (
               <GroupThread
                 group={selectedGroup}
                 messages={selectedGroupMessages}
@@ -2549,6 +2557,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
           {/* Right panel: Tabbed Orders & Sales Order */}
           <ResizableHandle withHandle aria-label="Resize orders section" className="w-1.5 hover:bg-accent/40 data-[resize-handle-state=drag]:bg-accent" />
           <ResizablePanel id="orders" order={4} defaultSize={30} minSize={25} className="bg-card flex flex-col h-full overflow-hidden">
+            {outreachChat.customer ? <OutreachCustomerPanel customer={outreachChat.customer} thread={outreachChat.thread} /> : (
             <Tabs value={rightTab} onValueChange={setRightTab} className="flex flex-col h-full">
 
               <TabsList className="w-full rounded-none border-b bg-muted/30 h-12 p-0">
@@ -2842,6 +2851,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
               </TabsContent>
 
             </Tabs>
+            )}
 
           </ResizablePanel>
           </ResizablePanelGroup>

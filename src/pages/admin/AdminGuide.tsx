@@ -52,9 +52,9 @@ const guides: GuideSection[] = [
     steps: [
       { text: "Open 'App Messages' and choose the 'New Customers' tab. It lists App customers who registered in the last 7 days and have no completed trade; WhatsApp customers are not included." },
       { text: "Narrow the list with the customer ID search, the Registered date range, the contact status and the 'Never chatted' switch.", tip: "The automatic introduction message and sign-in help chats do not count as a chat." },
-      { text: "Click 'Start chat' and send your first message — type freely or pick a greeting quick reply. The first agent to write becomes that customer's agent." },
+      { text: "Click 'Start chat' — the customer's chat opens in the 'Conversations' tab — and send your first message — type freely or pick a greeting quick reply. The first agent to write becomes that customer's agent." },
       { text: "The status moves from 'Not contacted' to 'Contacted', and to 'Customer replied' once the customer answers in that conversation. The chat's side panel shows the outreach details." },
-      { text: "'Already contacted' means another agent wrote first, so your message is not sent and the chat is read only. 'Message not sent' means delivery failed — click 'Retry'.", tip: "'Start chat' is not offered when the customer has blocked you or is assigned to another agent." },
+      { text: "'Already contacted' means another agent wrote first, so your message is not sent and 'View chat' opens the conversation read only: only the first agent can message that customer. 'Message not sent' means delivery failed — click 'Retry'.", tip: "'Start chat' is not offered when the customer has blocked you or is assigned to another agent." },
       { text: "Super Admin and Team Lead: the 'Contact History' tab shows coverage, reply rate and first trades within 7 days, with 'Review' to read any conversation." },
     ],
   },
