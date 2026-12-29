@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cardRates } from "@/data/mock";
 import { acceptsFaceValue, filterCustomerRates, customerRates, findCustomerRate, rateCurrencies } from "@/lib/customerRateCatalog";
-import { buildQuote, brandName, currencyName, formatName, SELL_BRANDS, SELL_CURRENCIES, SELL_FORMATS, sellCardName } from "@/lib/sellFlow";
+import { buildQuote, brandName, currencyName, formatName, hasSellCurrency, SELL_BRANDS, SELL_CURRENCIES, SELL_FORMATS, sellCardName } from "@/lib/sellFlow";
 import { setVip, CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
 
 describe("V1/V2 shared rate catalog", () => {
@@ -50,6 +50,12 @@ describe("V1/V2 shared rate catalog", () => {
       expect(rate.note).toBe(source.remarks);
       const brand = SELL_BRANDS.findIndex((_, i) => sellCardName(i) === source.cardType);
       const quote = buildQuote(brand, 100, SELL_FORMATS.indexOf(source.cardFormat), SELL_CURRENCIES.indexOf(source.currency as typeof SELL_CURRENCIES[number]));
+      if (!hasSellCurrency(brand)) {
+        expect(brandName(quote)).toBe(rate.card);
+        expect(currencyName(quote)).toBeUndefined();
+        expect(quote.rate).toBe(0);
+        continue;
+      }
       expect(quote.rate).toBe(rate.rate);
       expect(quote.total).toBe(rate.rate * 100);
       expect(brandName(quote)).toBe(rate.card);

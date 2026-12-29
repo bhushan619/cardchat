@@ -1,16 +1,16 @@
 import { useState } from "react";
 import AlertsSalesSheet from "@/components/customer/AlertsSalesSheet";
-import HomeSheets from "@/components/customer/home/HomeSheets";
+import HomeSheets, { homeAgents } from "@/components/customer/home/HomeSheets";
 import { faceValueLabel } from "@/lib/cardCurrency";
-import { ArrowRight, Check, ChevronDown, CodeXml, CreditCard, Globe, Info, MessageCircleMore } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, CodeXml, CreditCard, Globe, Info, MessageCircleMore, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
-  buildQuote, brandName, currencyName, formatName, isValidAmountText,
-  sellCardName, SELL_BRANDS, SELL_CURRENCIES, SELL_FORMATS, type SellQuote,
+  buildQuote, brandName, currencyName, formatName, hasSellCurrency, isValidAmountText,
+  sellCardName, sellCurrencies, SELL_BRANDS, SELL_CURRENCIES, SELL_FORMATS, type SellQuote,
 } from "@/lib/sellFlow";
-import { rateCurrencies, rateFormats } from "@/lib/customerRateCatalog";
+import { rateFormats } from "@/lib/customerRateCatalog";
 import { BottomSheet, CardArt, QuoteHero, TopBar } from "./SellParts";
 
 type Props = {
@@ -23,6 +23,34 @@ type Props = {
   busy: boolean;
 };
 
+function UnavailableCard({ card }: { card: string }) {
+  return (
+    <section className="mt-6" aria-labelledby="unavailable-card-title">
+      <div role="status" className="rounded-2xl border border-primary/20 bg-primary/5 p-5 text-center">
+        <Info className="mx-auto h-8 w-8 text-primary" />
+        <h2 id="unavailable-card-title" className="mt-3 font-heading text-xl font-bold">Sorry, {card} is unavailable</h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">There is no currency available for this card right now. Please contact one of our agents for help.</p>
+      </div>
+      <h3 className="mb-3 mt-5 text-sm font-semibold">Contact an agent</h3>
+      <div className="space-y-2">
+        {homeAgents.map((agent) => (
+          <div key={agent.name} className="flex items-center gap-3 rounded-xl border bg-secondary p-3">
+            <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <User className="h-5 w-5" />
+              <span className={cn("absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-card", agent.online ? "bg-success" : "bg-muted-foreground")} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">{agent.name}</span>
+              <span className="block text-xs text-muted-foreground">{agent.reply}</span>
+            </span>
+            <span className={cn("text-xs font-medium", agent.online ? "text-primary" : "text-muted-foreground")}>{agent.online ? "Online" : "Offline"}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 const AMOUNT_PRESETS = [25, 50, 100, 300, 500, 1000];
 
 export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAgent, onSell, busy }: Props) {
@@ -30,6 +58,7 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
   const [sheet, setSheet] = useState<"brand" | "currency" | "amount" | null>(null);
   const [amountText, setAmountText] = useState(() => quote.value ? String(quote.value) : "");
   const field = "flex h-[3.25rem] w-full items-center gap-2.5 rounded-xl border bg-secondary px-3 font-bold";
+  const noCurrency = !hasSellCurrency(quote.brand);
 
   const pick = (next: SellQuote) => { onQuote(next); setSheet(null); };
 
@@ -46,11 +75,15 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
           </div>
           <div>
             <p className="mb-2 text-sm font-medium text-muted-foreground">Currency</p>
-            <button type="button" aria-label="Currency" onClick={() => setSheet("currency")} className={field}>
-              <Globe className="h-5 w-5" />{currencyName(quote)}<ChevronDown className="ml-auto h-4 w-4" />
+            <button type="button" aria-label="Currency" disabled={noCurrency} onClick={() => setSheet("currency")} className={cn(field, noCurrency && "cursor-not-allowed whitespace-nowrap opacity-60")}>
+              <Globe className="h-5 w-5" />{noCurrency ? "No currency" : currencyName(quote)}{!noCurrency && <ChevronDown className="ml-auto h-4 w-4" />}
             </button>
           </div>
         </div>
+        {noCurrency ? (
+          <UnavailableCard card={brandName(quote)} />
+        ) : (
+          <>
         <div className="mt-5">
           <p className="mb-2 text-sm font-medium text-muted-foreground">Card format</p>
           <div role="radiogroup" aria-label="Card format" className="grid h-12 grid-cols-2 rounded-xl bg-secondary">
@@ -113,8 +146,10 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
         <div className="mt-5">
           <QuoteHero quote={quote} />
         </div>
+          </>
+        )}
       </div>
-      {quote.value > 0 && (
+      {quote.value > 0 && !noCurrency && (
         <div className="shrink-0 space-y-2.5 border-t bg-background px-5 pb-6 pt-3">
           <Button className="h-[3.25rem] w-full rounded-2xl text-base" onClick={onAgent}><MessageCircleMore className="!size-5" />Chat with an Agent</Button>
           <div className="grid grid-cols-2 gap-2">
@@ -125,7 +160,7 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
           </div>
         </div>
       )}
-      {planning && <AlertsSalesSheet rate={{id: "calculator-plan", card: brandName(quote), currency: currencyName(quote), format: formatName(quote), rate: quote.rate, range: String(quote.value), change: 0, note: "From Rate Calculator"}} amount={quote.value} onClose={()=>setPlanning(false)} />}
+      {planning && !noCurrency && <AlertsSalesSheet rate={{id: "calculator-plan", card: brandName(quote), currency: currencyName(quote), format: formatName(quote), rate: quote.rate, range: String(quote.value), change: 0, note: "From Rate Calculator"}} amount={quote.value} onClose={()=>setPlanning(false)} />}
       {sheet === "amount" && <HomeSheets sheet="amount"
         rate={{id: "calculator-amount", card: brandName(quote), currency: currencyName(quote), format: formatName(quote), rate: quote.rate, range: String(quote.value), change: 0, note: "From Rate Calculator"}}
         currency={currencyName(quote)} amount={quote.value} onClose={() => setSheet(null)} onChat={() => {}}
@@ -146,10 +181,10 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
           ))}
         </BottomSheet>
       )}
-      {sheet === "currency" && (
+      {sheet === "currency" && !noCurrency && (
         <BottomSheet label="Choose a currency" onClose={() => setSheet(null)}>
           <h2 className="mb-3 font-heading text-2xl font-bold tracking-tight">Choose a currency</h2>
-          {SELL_CURRENCIES.map((name, j) => rateCurrencies(brandName(quote)).includes(name) && (
+          {SELL_CURRENCIES.map((name, j) => sellCurrencies(quote.brand).includes(name) && (
             <button key={name} type="button" onClick={() => pick(buildQuote(quote.brand, quote.value, quote.format, j))}
               className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-left font-medium", j === quote.currency && "bg-primary/10 text-primary")}>
               {name}{j === quote.currency && <Check className="ml-auto h-5 w-5" />}

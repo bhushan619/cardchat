@@ -70,6 +70,24 @@ describe("direct calculator amount entry", () => {
     expect(screen.getByRole("textbox", { name: "Your card value" })).toHaveValue("1000");
     expect(screen.getByText("701,000")).toBeInTheDocument();
   });
+  it("shows agents instead of a quote for Nordstrom and recovers when another card is chosen", () => {
+    render(<Calculator />);
+    fireEvent.click(screen.getByRole("button", { name: "Gift card" }));
+    fireEvent.click(screen.getByRole("button", { name: /Nordstrom/ }));
+    expect(screen.getByRole("button", { name: "Currency" })).toBeDisabled();
+    expect(screen.getByRole("heading", { name: "Sorry, Nordstrom is unavailable" })).toBeVisible();
+    expect(screen.getByText("Contact an agent")).toBeVisible();
+    for (const name of ["Agent Shera", "Justin Hardin", "Jamar Norton", "Darwin Alston"]) {
+      expect(screen.getByText(name)).toBeVisible();
+    }
+    expect(screen.queryByRole("textbox", { name: "Your card value" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sell Now" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Gift card" }));
+    fireEvent.click(screen.getByRole("button", { name: /iTunes US/ }));
+    expect(screen.getByRole("button", { name: "Currency" })).toBeEnabled();
+    expect(screen.getByRole("textbox", { name: "Your card value" })).toHaveValue("100");
+    expect(screen.getByText("70,100")).toBeInTheDocument();
+  });
   it("does not show the prototype rate-change control", () => {
     render(<Calculator />);
     expect(screen.queryByRole("switch", { name: "Simulate a rate change" })).not.toBeInTheDocument();

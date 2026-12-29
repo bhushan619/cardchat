@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import CustomerSellV2 from "@/pages/customer/CustomerSellV2";
 import HomeSheets from "@/components/customer/home/HomeSheets";
 import { customerRates } from "@/lib/customerRateCatalog";
-import { currencyName, formatName, quoteFromHomeRate, SELL_ORDERS_KEY, sellCardName } from "@/lib/sellFlow";
+import { currencyName, formatName, hasSellCurrency, quoteFromHomeRate, SELL_ORDERS_KEY, sellCardName } from "@/lib/sellFlow";
 
 afterEach(() => { cleanup(); sessionStorage.clear(); });
 describe("direct self-service sale", () => {
@@ -39,11 +39,23 @@ describe("direct self-service sale", () => {
       const quote = quoteFromHomeRate(rate, 100)!;
       expect(quote).not.toBeNull();
       expect(sellCardName(quote.brand)).toBe(rate.card);
+      if (!hasSellCurrency(quote.brand)) {
+        expect(currencyName(quote)).toBeUndefined();
+        expect(quote.rate).toBe(0);
+        continue;
+      }
       expect(currencyName(quote)).toBe(rate.currency);
       expect(formatName(quote)).toBe(rate.format);
       expect(quote.total).toBe(rate.rate * 100);
     }
     expect(quoteFromHomeRate(undefined, 100)).toBeNull();
     expect(quoteFromHomeRate(customerRates()[0], 0)).toBeNull();
+  });
+  it("keeps a no-currency Home card on the calculator instead of opening Sell Card", () => {
+    const rate = customerRates().find(r => r.card === "Nordstrom")!;
+    render(<MemoryRouter initialEntries={[{ pathname: "/customer/sell-v2", state: { directSaleRate: rate, directSaleAmount: 100 } }]}><CustomerSellV2 /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: "Rate Calculator" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Sorry, Nordstrom is unavailable" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Sell Card" })).not.toBeInTheDocument();
   });
 });

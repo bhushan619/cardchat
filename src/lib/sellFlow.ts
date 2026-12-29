@@ -1,12 +1,20 @@
 // Calculator-led sell flow (customer app, version 2). Prototype data only:
 // quotes, orders and wallet credits here are simulated and never reach the sales system.
 
-import { findCustomerRate, rateCards, customerRates, type HomeRate } from "@/lib/customerRateCatalog";
+import { findCustomerRate, rateCards, rateCurrencies, customerRates, type HomeRate } from "@/lib/customerRateCatalog";
 // Preserve the original four indexes so earlier saved receipts retain their identity.
 export const SELL_BRANDS = ["Razer", "iTunes", "Steam", "Amazon", ...rateCards.filter(c => !["Razer Gold", "iTunes US", "Steam US", "Amazon US"].includes(c))];
 export const sellCardName = (index: number) => ["Razer Gold", "iTunes US", "Steam US", "Amazon US"][index] ?? SELL_BRANDS[index];
 export const SELL_CURRENCIES = ["USD", "GBP", "EUR", "CAD", "AUD", "HKD"] as const;
 export const SELL_FORMATS = ["Physical", "E-Code"] as const;
+
+/** Cards kept selectable for agent help even when the calculator has no currency to quote. */
+export const SELL_CARDS_WITHOUT_CURRENCY = ["Nordstrom"];
+export const hasSellCurrency = (brand: number) => {
+  const card = sellCardName(brand);
+  return Boolean(card) && !SELL_CARDS_WITHOUT_CURRENCY.includes(card) && rateCurrencies(card).length > 0;
+};
+export const sellCurrencies = (brand: number) => hasSellCurrency(brand) ? rateCurrencies(sellCardName(brand)) : [];
 export const QUICK_VALUES = [50, 100, 200, 300, 400, 500];
 export const PHOTO_LIMIT = 10;
 export const RATE_CHANGE_STEP = 10;
@@ -36,7 +44,11 @@ export type SellOrder = SellQuote & {
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export function buildQuote(brand: number, value: number, format: number, currency: number, rateOverride?: number): SellQuote {
-  const selected = findCustomerRate(sellCardName(brand), SELL_CURRENCIES[currency], SELL_FORMATS[format]);
+  const card = sellCardName(brand);
+  if (card && !hasSellCurrency(brand)) {
+    return { brand, cardId: card, value, format, currency: -1, rate: 0, total: 0 };
+  }
+  const selected = findCustomerRate(card, SELL_CURRENCIES[currency], SELL_FORMATS[format]);
   const rate = rateOverride ?? selected.rate;
   return { brand, cardId: selected.card, value, format: SELL_FORMATS.indexOf(selected.format as typeof SELL_FORMATS[number]), currency: SELL_CURRENCIES.indexOf(selected.currency as typeof SELL_CURRENCIES[number]), rate, total: round2(rate * value) };
 }
@@ -81,7 +93,7 @@ export function photoCountValid(count: number): boolean {
 }
 
 export function canSubmitSale(draft: { quote: SellQuote; codes: string[]; photos: SellPhoto[]; confirmed: boolean }): boolean {
-  if (!draft.confirmed || draft.quote.value <= 0 || !hasAllCodes(draft.codes)) return false;
+  if (!hasSellCurrency(draft.quote.brand) || !draft.confirmed || draft.quote.value <= 0 || !hasAllCodes(draft.codes)) return false;
   return isPhysical(draft.quote) ? photoCountValid(draft.photos.length) : true;
 }
 

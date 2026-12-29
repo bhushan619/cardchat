@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   buildQuote, reviseQuote, canSubmitSale, hasAllCodes, createSellOrder, isOrderCompleted,
-  isValidAmountText, PROCESSING_MS, defaultSellQuote, formatName, brandName,
+  isValidAmountText, PROCESSING_MS, defaultSellQuote, formatName, brandName, currencyName,
+  hasSellCurrency, SELL_BRANDS, sellCardName,
 } from "@/lib/sellFlow";
 
 describe("sell flow quotes", () => {
@@ -10,6 +11,16 @@ describe("sell flow quotes", () => {
     expect(formatName(quote)).toBe("Physical");
     expect(brandName(quote)).toBe("iTunes US");
     expect(quote.rate).toBe(701);
+  });
+  it("keeps Nordstrom selectable without a currency or submittable quote", () => {
+    const brand = SELL_BRANDS.findIndex((_, index) => sellCardName(index) === "Nordstrom");
+    const quote = buildQuote(brand, 100, 1, 0);
+    expect(brandName(quote)).toBe("Nordstrom");
+    expect(hasSellCurrency(brand)).toBe(false);
+    expect(currencyName(quote)).toBeUndefined();
+    expect(quote.rate).toBe(0);
+    expect(quote.total).toBe(0);
+    expect(canSubmitSale({ quote, codes: ["A"], photos: [], confirmed: true })).toBe(false);
   });
   it("uses V1’s Razer Gold rate and available E-Code format", () => {
     const q = buildQuote(0, 100, 0, 0);

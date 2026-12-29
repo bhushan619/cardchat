@@ -10,7 +10,7 @@ import { SaleBanner, SellOrderDetail } from "@/components/customer/sell/SellStat
 import OrdersV2 from "@/components/customer/v2/OrdersV2";
 import { ACCOUNT_ORDERS, orderViews, sampleAnchor, timedSampleOrders } from "@/lib/customerOrders";
 import {
-  defaultSellQuote, createSellOrder, isOrderCompleted, loadSellOrders, saveSellOrders,
+  defaultSellQuote, createSellOrder, hasSellCurrency, isOrderCompleted, loadSellOrders, saveSellOrders,
   quoteFromHomeRate, type SellOrder as Order, type SellQuote,
 } from "@/lib/sellFlow";
 
@@ -27,12 +27,13 @@ export default function CustomerSellV2() {
   const [params] = useSearchParams();
   const location = useLocation();
   const [entryQuote] = useState(() => quoteFromHomeRate(location.state?.directSaleRate, location.state?.directSaleAmount));
+  const entryHasCurrency = entryQuote ? hasSellCurrency(entryQuote.brand) : false;
   const [quote, setQuote] = useState<SellQuote>(() => entryQuote ?? defaultSellQuote());
   const [orders, setOrders] = useState<Order[]>(loadSellOrders);
   const [now, setNow] = useState(() => Date.now());
   const [stack, setStack] = useState<Screen[]>(() => params.get("view") === "orders"
     ? [{ key: 0, page: "calc" }, { key: 1, page: "orders" }]
-    : entryQuote ? [{ key: 0, page: "calc" }, { key: 1, page: "order" }] : [{ key: 0, page: "calc" }]);
+    : entryHasCurrency ? [{ key: 0, page: "calc" }, { key: 1, page: "order" }] : [{ key: 0, page: "calc" }]);
   const [alerts, setAlerts] = useState<string[]>([]);
   const [simulateChange, setSimulateChange] = useState(false);
   const nextKey = useRef(2);
