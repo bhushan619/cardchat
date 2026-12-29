@@ -1,90 +1,16 @@
-import { ArrowRight, Check, Clock3, Loader, Plus, Wallet, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { formatDateTime } from "@/lib/dateTime";
-import { cn } from "@/lib/utils";
-import { formatClock, formatDuration, getTimingSettings, orderTiming } from "@/lib/orderTiming";
-import { brandName, currencyName, faceLabel, isOrderCompleted, type SellOrder } from "@/lib/sellFlow";
-import { InfoRow, LineItem, Points, StatusTag, TopBar } from "./SellParts";
+import { Wallet, X } from "lucide-react";
+import { brandName, faceLabel, type SellOrder } from "@/lib/sellFlow";
+import { Points } from "./SellParts";
+import { sellOrderView } from "@/lib/customerOrders";
+import { OrderDetail } from "@/components/customer/v2/OrdersV2";
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 
 type DetailProps = { order: SellOrder; now: number; onClose: () => void; onOrders: () => void; onAgain: () => void; onBrowse: () => void };
 
-/** Order progress while processing; the receipt once the points are credited. */
-export function SellOrderDetail({ order, now, onClose, onOrders, onAgain, onBrowse }: DetailProps) {
-  const done = isOrderCompleted(order, now);
-  const rules = getTimingSettings().rules;
-  const timing = orderTiming({ createdAt: order.submittedAt, endedAt: done ? order.completesAt : undefined, status: done ? "success" : "processing", targetMinutes: rules.targetMinutes, tiers: rules.tiers }, now);
-  if (done) {
-    return (
-      <>
-        <TopBar title="Sale Receipt" close onBack={onClose} onOrders={onOrders} />
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
-          <div className="pt-6 text-center">
-            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground ring-[10px] ring-primary/15"><Check className="h-9 w-9" strokeWidth={2.9} /></div>
-            <h2 className="font-heading text-2xl font-bold">Points credited</h2>
-            <p className="mt-1 font-heading text-3xl font-bold text-primary"><Points value={order.total + timing.compensation} plus /></p>
-            <p className="mt-1 text-sm text-muted-foreground">Added to your CardChat Wallet</p>
-          </div>
-          <div className="mt-7 rounded-2xl border bg-card p-4">
-            <div className="mb-1.5 border-b pb-3"><LineItem quote={order} tag={<StatusTag done />} /></div>
-            <InfoRow label="Order number">{order.id}</InfoRow>
-            <InfoRow label="Sale method">{order.agent ? "With an agent" : "Self-service"}</InfoRow>
-            <InfoRow label="Exchange rate">1 {currencyName(order)} = <Points value={order.rate} /></InfoRow>
-            <InfoRow label="Credited on">{formatDateTime(order.completesAt)}</InfoRow>
-            <InfoRow label="Processing time">{formatDuration(timing.durationMs)}</InfoRow>
-            <InfoRow label="Time overdue">{timing.overdue ? formatDuration(timing.overdueMs) : "On time"}</InfoRow>
-            {timing.compensation > 0 && (
-              <>
-                <InfoRow label="Sale credit"><Points value={order.total} plus /></InfoRow>
-                <InfoRow label="Delay compensation"><Points value={timing.compensation} plus /></InfoRow>
-              </>
-            )}
-          </div>
-        </div>
-        <div className="shrink-0 space-y-1.5 px-5 pb-6 pt-3">
-          <Button className="h-[3.25rem] w-full rounded-2xl text-base" onClick={onAgain}>Sell Another Card<ArrowRight className="!size-5" /></Button>
-          <Button variant="ghost" className="h-11 w-full text-primary hover:bg-primary/10 hover:text-primary" onClick={onOrders}>View My Orders</Button>
-        </div>
-      </>
-    );
-  }
-  const steps = [
-    { icon: Check, title: "Order submitted", text: "Your card details were sent automatically.", state: "past" },
-    { icon: Loader, title: "Processing", text: "We’re checking your gift card.", state: "now" },
-    { icon: Wallet, title: "Wallet credit", text: "Points will be added after approval.", state: "later" },
-  ];
-  return (
-    <>
-      <TopBar title="Order Details" close onBack={onClose} onOrders={onOrders} marked />
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
-        <div className="pt-4 text-center">
-          <div className="mx-auto mb-4 flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-warning/15 text-warning"><Clock3 className="h-9 w-9" /></div>
-          <h2 className="font-heading text-2xl font-bold">Sale in progress</h2>
-          <p className="mx-auto mt-2 max-w-[19rem] text-sm text-muted-foreground">Feel free to browse or sell another card. We’ll notify you when your points arrive.</p>
-        </div>
-        <div className="mt-6 rounded-2xl border bg-card p-4">
-          <div className="mb-1.5 border-b pb-3"><LineItem quote={order} tag={<StatusTag done={false} />} /></div>
-          <InfoRow label="Order number">{order.id}</InfoRow>
-          <InfoRow label="Estimated Points"><Points value={order.total} /></InfoRow>
-          <InfoRow label={timing.overdue ? "Overdue" : "Time left"}><span role="timer" aria-live="off" className={cn("tabular-nums", timing.overdue && "text-destructive")}>{formatClock(timing.overdue ? timing.overdueMs : timing.remainingMs)}</span></InfoRow>
-          <InfoRow label="Processing target">{rules.targetMinutes} minutes</InfoRow>
-        </div>
-        <ol className="mt-6 space-y-4">
-          {steps.map((s) => (
-            <li key={s.title} className={cn("flex gap-3", s.state === "later" && "opacity-50")}>
-              <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full", s.state === "past" ? "bg-primary text-primary-foreground" : s.state === "now" ? "bg-warning/15 text-warning" : "bg-secondary")}>
-                <s.icon className={cn("h-4 w-4", s.state === "now" && "animate-spin")} />
-              </span>
-              <div><b className="text-[15px]">{s.title}</b><p className="text-[13px] text-muted-foreground">{s.text}</p></div>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <div className="shrink-0 space-y-1.5 px-5 pb-6 pt-3">
-        <Button className="h-[3.25rem] w-full rounded-2xl text-base" onClick={onAgain}><Plus className="!size-5" />Sell Another Card</Button>
-        <Button variant="ghost" className="h-11 w-full text-primary hover:bg-primary/10 hover:text-primary" onClick={onBrowse}>Continue Browsing</Button>
-      </div>
-    </>
-  );
+/** Use the same order details and receipt as V2 My orders. */
+export function SellOrderDetail({ order, now, onClose, onOrders }: DetailProps) {
+  const { navigate } = useCustomerNavigation();
+  return <OrderDetail order={sellOrderView(order, now)} now={now} onBack={onClose} onOrders={onOrders} onSupport={() => navigate("/customer/chat")} />;
 }
 
 /** In-app notice shown on any screen of the flow when a sale is credited. */

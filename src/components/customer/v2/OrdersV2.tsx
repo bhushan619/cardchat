@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowUpRight, Check, ChevronRight, Clock3, Copy, Headset, Timer, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronRight, Clock3, Copy, Headset, MessageCircle, Timer, Wallet, X } from "lucide-react";
 import { toast } from "sonner";
 import { formatCompactPoints } from "@/components/PointsAmount";
-import { Points } from "@/components/customer/sell/SellParts";
+import { Points, TopBar } from "@/components/customer/sell/SellParts";
+import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
+import { customerContacts } from "@/data/mock";
 import { CardImage } from "@/components/customer/CardImage";
 import { sellCardName } from "@/lib/sellFlow";
 import { formatDateTime } from "@/lib/dateTime";
@@ -152,7 +154,7 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
   );
 }
 
-export function OrderDetail({ order, now = Date.now(), onBack, onSupport }: { order: OrderView; now?: number; onBack: () => void; onSupport: () => void }) {
+function LegacyOrderDetail({ order, now = Date.now(), onBack, onSupport }: { order: OrderView; now?: number; onBack: () => void; onSupport: () => void }) {
   const failed = order.status === "failed";
   const compensation = order.timing ? orderTiming(order.timing, now).compensation : 0;
   const reached = failed ? 1 : STATUS_ORDER.indexOf(order.status);
@@ -253,6 +255,79 @@ export function OrderDetail({ order, now = Date.now(), onBack, onSupport }: { or
   );
 }
 
+/** Reference layout shared by My orders and the calculator-led sale flow. */
+export function OrderDetail({ order, now = Date.now(), onBack, onSupport, onOrders }: {
+  order: OrderView; now?: number; onBack: () => void; onSupport: () => void; onOrders?: () => void;
+}) {
+  const { navigate } = useCustomerNavigation();
+  const [viewOrder, setViewOrder] = useState(false);
+  if (order.status === "failed" || viewOrder) return <LegacyOrderDetail order={order} now={now} onBack={viewOrder ? () => setViewOrder(false) : onBack} onSupport={onSupport} />;
+  const done = order.status === "success";
+  const timing = order.timing ? orderTiming(order.timing, now) : null;
+  const overdue = timing?.overdue ?? false;
+  const compensation = timing?.compensation ?? 0;
+  const agent = order.agentName ? customerContacts.find(a => a.name.toLowerCase().replace(/^agent\s+/, "") === order.agentName!.toLowerCase().replace(/^agent\s+/, "")) : undefined;
+  const chat = () => agent ? navigate("/customer/chat", { state: { chatId: String(agent.id) } }) : onSupport();
+  const tone = overdue ? "text-warning-foreground dark:text-warning" : "text-primary";
+  const progress = timing && order.timing ? Math.min(1, Math.max(0, timing.remainingMs / (order.timing.targetMinutes * 60_000))) : 0;
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      {done ? <header className="relative"><TopBar title="Sale Receipt" onBack={onBack} /><button type="button" aria-label="Wallet" onClick={() => navigate("/customer/me", { state: { openWallet: true } })} className="absolute right-3 top-2 rounded-full p-2 hover:bg-secondary"><Wallet className="h-[22px] w-[22px]" /></button></header>
+        : <TopBar title="Order Details" onBack={onBack} onOrders={onOrders ?? onBack} />}
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
+        {done ? <>
+          <div className="pb-6 pt-7 text-center">
+            <span className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground ring-[12px] ring-primary/10"><Check className="h-9 w-9" strokeWidth={3} /></span>
+            <h2 className="font-heading text-2xl font-bold">Sale completed</h2>
+            <p className="mt-1 font-heading text-[28px] font-bold text-primary"><Points value={order.payout + compensation} plus /></p>
+            <p className="mt-1 text-[13px] text-muted-foreground">Total credited to your wallet</p>
+          </div>
+          <section aria-label="Wallet activity">
+            <h2 className="mb-3 text-base font-bold">Wallet activity</h2>
+            <div className="divide-y rounded-2xl border bg-card px-4">
+              {[{ title: "Gift card sale", amount: order.payout, Icon: Wallet }, ...(compensation > 0 ? [{ title: "Delay compensation", amount: compensation, Icon: Timer }] : [])].map(({ title, amount, Icon }) => <div key={title} className="flex items-center gap-2.5 py-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
+                <div className="min-w-0 flex-1"><p className="text-[13px] font-bold">{title}</p><p className="mt-0.5 break-words text-[11px] text-muted-foreground">{order.id} · {formatDateTime(order.creditedAt ?? order.placedAt)}</p></div>
+                <span className="shrink-0 text-sm font-bold text-primary"><Points value={amount} plus /></span>
+              </div>)}
+            </div>
+          </section>
+          {timing && order.timing && <section aria-label="Processing time" className="mt-4 space-y-3 rounded-2xl bg-secondary/60 p-4">
+            <DetailRow label="Processing time">{formatDuration(timing.durationMs)}</DetailRow>
+            <DetailRow label="Processing target">{order.timing.targetMinutes} min</DetailRow>
+            <DetailRow label="Time overdue"><span className={cn(overdue && "text-warning-foreground dark:text-warning")}>{overdue ? formatDuration(timing.overdueMs) : "On time"}</span></DetailRow>
+            {compensation > 0 && <p className="border-t pt-3 text-[13px] leading-5 text-muted-foreground">You qualified for the {timing.tierMinutes}-minute tier. Only the highest eligible amount was added.</p>}
+          </section>}
+        </> : <>
+          <div className="flex items-center gap-2.5 pb-3 pt-3">
+            <OrderTile order={order} size={40} /><div className="min-w-0 flex-1"><p className="text-sm font-bold">{order.title}</p><p className="text-xs text-muted-foreground">{[order.format, order.faceValue].filter(Boolean).join(" · ")}</p></div>
+            <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-bold", overdue ? "bg-warning/15 text-warning-foreground dark:text-warning" : "bg-primary/10 text-primary")}>{order.status === "order_created" ? "Order Created" : "Processing"}</span>
+          </div>
+          {timing && <div className={cn("relative mx-auto mt-1 flex h-40 w-40 items-center justify-center", tone)}>
+            <svg viewBox="0 0 160 160" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true"><circle cx="80" cy="80" r="72" fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth="9" /><circle cx="80" cy="80" r="72" fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${2 * Math.PI * 72}`} strokeDashoffset={overdue ? 0 : 2 * Math.PI * 72 * (1 - progress)} /></svg>
+            <div className="relative flex flex-col items-center"><Timer className="mb-1 h-5 w-5" /><p role="timer" aria-live="off" className="font-heading text-[34px] font-bold leading-10 tabular-nums">{formatClock(overdue ? timing.overdueMs : timing.remainingMs)}</p><p className="text-[13px] font-bold">{overdue ? "Overdue" : "Time left"}</p></div>
+          </div>}
+          <div className="pb-5 pt-4 text-center"><h2 className="font-heading text-[22px] font-bold">{overdue ? "Still processing" : "Checking your card"}</h2><p className="mx-auto mt-2 max-w-[310px] text-[13px] leading-5 text-muted-foreground">{overdue ? "Your order is taking longer than expected. We’ll notify you when it’s done." : "You can leave this page. We’ll let you know when your order is complete."}</p></div>
+          <section aria-label="Order info" className="space-y-2.5 rounded-2xl border bg-card p-4">
+            <DetailRow label="Order number">{order.id}</DetailRow>
+            <DetailRow label="Sale method">{order.method ?? "Not recorded"}</DetailRow>
+            <DetailRow label="Created at">{formatDateTime(order.placedAt)}</DetailRow>
+            {order.timing && timing && <><DetailRow label="Processing target">{order.timing.targetMinutes} minutes</DetailRow><DetailRow label="Due by">{formatDateTime(timing.dueAt)}</DetailRow></>}
+            <div className="border-t pt-3"><DetailRow label="Estimated credit"><span className="font-heading text-lg font-bold"><Points value={order.payout} /></span></DetailRow></div>
+          </section>
+          {order.agentName && <div className="mt-4 flex items-center gap-2.5"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">{order.agentName[0]}</span><b className="text-sm">{order.agentName}</b><span className="flex-1 text-xs text-muted-foreground">Your agent</span>{agent && <button type="button" onClick={() => navigate(`/customer/agent/${agent.id}`)} className="flex items-center gap-1 text-xs font-bold text-primary">View profile<ChevronRight className="h-4 w-4" /></button>}</div>}
+          {overdue && <p className="mt-4 flex gap-2 text-xs leading-5 text-muted-foreground"><Wallet className="mt-0.5 h-4 w-4 shrink-0" />If your sale succeeds, any delay compensation will be credited automatically.</p>}
+        </>}
+      </div>
+      <div className="shrink-0 px-5 pb-6 pt-3">
+        <button type="button" onClick={done ? () => setViewOrder(true) : chat} className={cn("flex h-[52px] w-full items-center justify-center gap-2 rounded-xl text-sm font-bold", !done && overdue ? "border border-primary/20 bg-primary/10 text-primary" : "bg-primary text-primary-foreground")}>
+          {!done && <MessageCircle className="h-[18px] w-[18px]" />}{done ? "View Order" : agent ? `Chat with ${order.agentName}` : "Contact Support"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 const FILTER_TEXT: Record<OrderFilter, string> = { all: "All", active: "Active", success: STATUS_LABEL.success, failed: STATUS_LABEL.failed };
 
 /** V2 My orders: summary, status chips, grouped order cards and the order detail. The filter and open order live in the URL. */
@@ -269,7 +344,7 @@ export default function OrdersV2({ orders, now, onBack, onSupport, onSell }: {
   }, { replace: true });
 
   const open = orders.find((o) => o.id === params.get("order"));
-  if (open) return <OrderDetail order={open} now={now} onBack={() => setParam("order", null)} onSupport={onSupport} />;
+  if (open) return <OrderDetail key={open.id} order={open} now={now} onBack={() => setParam("order", null)} onOrders={() => setParam("order", null)} onSupport={onSupport} />;
 
   const summary = ordersSummary(orders, now);
   const shown = orders.filter((o) => matchesOrderFilter(o, filter));
