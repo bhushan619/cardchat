@@ -10,7 +10,7 @@ import { SaleBanner, SellOrderDetail } from "@/components/customer/sell/SellStat
 import OrdersV2 from "@/components/customer/v2/OrdersV2";
 import { ACCOUNT_ORDERS, orderViews, sampleAnchor, timedSampleOrders } from "@/lib/customerOrders";
 import {
-  defaultSellQuote, createSellOrder, hasSellCurrency, isOrderCompleted, loadSellOrders, saveSellOrders,
+  defaultSellQuote, createSellOrder, hasSellCurrency, isOrderCompleted, loadSellOrders, saveSellOrders, sellCardName,
   quoteFromHomeRate, type SellOrder as Order, type SellQuote,
 } from "@/lib/sellFlow";
 
@@ -89,6 +89,7 @@ export default function CustomerSellV2() {
               quote={quote} onQuote={setQuote} busy={busy}
               onBack={() => navigate("/customer")} onOrders={openOrders}
               onAgent={() => push({ page: "chat" })} onSell={() => push({ page: "order" })}
+              onContactAgent={agent => navigate("/customer/chat", { state: { v2Card: sellCardName(quote.brand), v2Agent: agent } })}
             />
           )}
           {screen.page === "order" && (

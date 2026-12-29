@@ -20,13 +20,14 @@ type Props = {
   onBack: () => void;
   onOrders: () => void;
   onAgent: () => void;
+  onContactAgent: (agent: string) => void;
   onSell: () => void;
   busy: boolean;
 };
 
 const AMOUNT_PRESETS = [25, 50, 100, 300, 500, 1000];
 
-export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAgent, onSell, busy }: Props) {
+export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAgent, onContactAgent, onSell, busy }: Props) {
   const [planning, setPlanning] = useState(false);
   const [sheet, setSheet] = useState<"brand" | "currency" | "amount" | null>(null);
   const [amountText, setAmountText] = useState(() => quote.value ? String(quote.value) : "");
@@ -54,7 +55,7 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
           </div>
         </div>
         {noCurrency ? (
-          <CardUnavailable card={brandName(quote)} />
+          <CardUnavailable card={brandName(quote)} onAgent={onContactAgent} />
         ) : (
           <>
         <div className="mt-5">

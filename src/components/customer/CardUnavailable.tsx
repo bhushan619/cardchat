@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { homeAgents } from "@/components/customer/home/HomeSheets";
 import { cn } from "@/lib/utils";
 
-export default function CardUnavailable({ card, className }: { card: string; className?: string }) {
+export default function CardUnavailable({ card, className, onAgent }: { card: string; className?: string; onAgent: (agent: string) => void }) {
   const titleId = useId();
   return (
     <section className={cn("mt-6", className)} aria-labelledby={titleId}>
@@ -16,7 +16,7 @@ export default function CardUnavailable({ card, className }: { card: string; cla
       <h3 className="mb-3 mt-5 text-sm font-semibold">Contact an agent</h3>
       <div className="space-y-2">
         {homeAgents.map((agent) => (
-          <div key={agent.name} className="flex items-center gap-3 rounded-xl border bg-secondary p-3">
+          <button key={agent.name} type="button" disabled={!agent.online} aria-label={agent.online ? `Chat with ${agent.name}` : `${agent.name} offline`} onClick={() => onAgent(agent.name)} className="flex w-full items-center gap-3 rounded-xl border bg-secondary p-3 text-left transition-colors enabled:hover:border-primary/40 enabled:hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50">
             <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <User className="h-5 w-5" />
               <span className={cn("absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-card", agent.online ? "bg-success" : "bg-muted-foreground")} />
@@ -26,7 +26,8 @@ export default function CardUnavailable({ card, className }: { card: string; cla
               <span className="block text-xs text-muted-foreground">{agent.reply}</span>
             </span>
             <span className={cn("text-xs font-medium", agent.online ? "text-primary" : "text-muted-foreground")}>{agent.online ? "Online" : "Offline"}</span>
-          </div>
+            {agent.online && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
+          </button>
         ))}
       </div>
     </section>

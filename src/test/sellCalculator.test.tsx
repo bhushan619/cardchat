@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import SellCalculator from "@/components/customer/sell/SellCalculator";
 import { buildQuote, defaultSellQuote } from "@/lib/sellFlow";
 import { cardValues } from "@/lib/customerRateCatalog";
 import { faceValueLabel } from "@/lib/cardCurrency";
 
 afterEach(cleanup);
-function Calculator() {
+function Calculator({ onContactAgent = () => {} }: { onContactAgent?: (agent: string) => void }) {
   const [quote, setQuote] = useState(defaultSellQuote);
   return <SellCalculator quote={quote} onQuote={setQuote} onBack={() => {}} onOrders={() => {}}
-    onAgent={() => {}} onSell={() => {}} busy={false} />;
+    onAgent={() => {}} onContactAgent={onContactAgent} onSell={() => {}} busy={false} />;
 }
 
 describe("direct calculator amount entry", () => {
@@ -37,7 +37,7 @@ describe("direct calculator amount entry", () => {
     function ECodeCalculator() {
       const [quote, setQuote] = useState(() => buildQuote(1, 100, 1, 0));
       return <SellCalculator quote={quote} onQuote={setQuote} onBack={() => {}} onOrders={() => {}}
-        onAgent={() => {}} onSell={() => {}} busy={false} />;
+        onAgent={() => {}} onContactAgent={() => {}} onSell={() => {}} busy={false} />;
     }
     render(<ECodeCalculator />);
     fireEvent.click(screen.getByRole("button", { name: "Choose amount range" }));
@@ -71,17 +71,22 @@ describe("direct calculator amount entry", () => {
     expect(screen.getByText("701,000")).toBeInTheDocument();
   });
   it("shows agents instead of a quote for Nordstrom and recovers when another card is chosen", () => {
-    render(<Calculator />);
+    const onContactAgent = vi.fn();
+    render(<Calculator onContactAgent={onContactAgent} />);
     fireEvent.click(screen.getByRole("button", { name: "Gift card" }));
     fireEvent.click(screen.getByRole("button", { name: /Nordstrom/ }));
     expect(screen.getByRole("button", { name: "Currency" })).toBeDisabled();
     expect(screen.getByRole("heading", { name: "Sorry, Nordstrom is unavailable" })).toBeVisible();
     expect(screen.getByText("Contact an agent")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Chat with Agent Shera" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Darwin Alston offline" })).toBeDisabled();
     for (const name of ["Agent Shera", "Justin Hardin", "Jamar Norton", "Darwin Alston"]) {
       expect(screen.getByText(name)).toBeVisible();
     }
     expect(screen.queryByRole("textbox", { name: "Your card value" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sell Now" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Chat with Agent Shera" }));
+    expect(onContactAgent).toHaveBeenCalledWith("Agent Shera");
     fireEvent.click(screen.getByRole("button", { name: "Gift card" }));
     fireEvent.click(screen.getByRole("button", { name: /iTunes US/ }));
     expect(screen.getByRole("button", { name: "Currency" })).toBeEnabled();
