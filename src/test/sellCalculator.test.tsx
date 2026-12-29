@@ -16,12 +16,12 @@ function Calculator() {
 describe("direct calculator amount entry", () => {
   it("applies a supported amount from the trends selector and recalculates the quote", () => {
     render(<Calculator />);
-    const input = screen.getByRole("textbox", { name: "Total card value" });
+    const input = screen.getByRole("textbox", { name: "Your card value" });
     fireEvent.click(screen.getByRole("button", { name: "Choose amount range" }));
     fireEvent.click(screen.getByRole("radio", { name: "$50" }));
     expect(input).toHaveValue("100");
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-    expect(screen.getByRole("textbox", { name: "Total card value" })).toHaveValue("50");
+    expect(screen.getByRole("textbox", { name: "Your card value" })).toHaveValue("50");
     expect(screen.getByText("35,050")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -30,7 +30,7 @@ describe("direct calculator amount entry", () => {
     fireEvent.click(screen.getByRole("button", { name: "Choose amount range" }));
     fireEvent.click(screen.getByRole("radio", { name: "$50" }));
     fireEvent.click(screen.getByRole("button", { name: "Close selection" }));
-    expect(screen.getByRole("textbox", { name: "Total card value" })).toHaveValue("100");
+    expect(screen.getByRole("textbox", { name: "Your card value" })).toHaveValue("100");
     expect(screen.getByText("70,100")).toBeInTheDocument();
   });
   it("uses the selected card format's supported amounts and rate", () => {
@@ -45,29 +45,29 @@ describe("direct calculator amount entry", () => {
     expect(screen.getAllByRole("radio").filter(r => r.closest('[aria-label="Choose amount range"]'))).toHaveLength(values.length);
     fireEvent.click(screen.getByRole("radio", { name: faceValueLabel("USD", values[0]) }));
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-    expect(screen.getByRole("textbox", { name: "Total card value" })).toHaveValue(String(values[0]));
+    expect(screen.getByRole("textbox", { name: "Your card value" })).toHaveValue(String(values[0]));
     expect(screen.getByText(buildQuote(1, values[0], 1, 0).total.toLocaleString())).toBeInTheDocument();
   });
   it("recalculates immediately from the textbox amount without confirmation", () => {
     render(<Calculator />);
-    fireEvent.change(screen.getByRole("textbox", { name: "Total card value" }), { target: { value: "125" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Your card value" }), { target: { value: "125" } });
     expect(screen.getByText("87,625")).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("textbox", { name: "Total card value" }), { target: { value: "125.5" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Your card value" }), { target: { value: "125.5" } });
     expect(screen.getByText("87,975.5")).toBeInTheDocument();
   });
   it("clears the estimate and sale actions when the amount is cleared", () => {
     render(<Calculator />);
-    fireEvent.change(screen.getByRole("textbox", { name: "Total card value" }), { target: { value: "" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Your card value" }), { target: { value: "" } });
     expect(screen.queryByText("70,100")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sell Now" })).not.toBeInTheDocument();
   });
   it("fills the textbox and recalculates when an amount shortcut is clicked", () => {
     render(<Calculator />);
     fireEvent.click(screen.getByRole("button", { name: /^50$/ }));
-    expect(screen.getByRole("textbox", { name: "Total card value" })).toHaveValue("50");
+    expect(screen.getByRole("textbox", { name: "Your card value" })).toHaveValue("50");
     expect(screen.getByText("35,050")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^1,000$/ }));
-    expect(screen.getByRole("textbox", { name: "Total card value" })).toHaveValue("1000");
+    expect(screen.getByRole("textbox", { name: "Your card value" })).toHaveValue("1000");
     expect(screen.getByText("701,000")).toBeInTheDocument();
   });
   it("does not show the prototype rate-change control", () => {

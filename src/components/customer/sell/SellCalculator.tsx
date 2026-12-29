@@ -80,7 +80,7 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
           </button>
         </div>
         <div className="mt-5">
-          <label htmlFor="total-card-value" className="mb-2 block text-sm font-medium text-muted-foreground">Total card value</label>
+          <label htmlFor="total-card-value" className="mb-2 block text-sm font-medium text-muted-foreground">Your card value</label>
           <div className="relative">
             <Input id="total-card-value" inputMode="decimal" placeholder="Enter an amount" value={amountText}
               onChange={(e) => {
