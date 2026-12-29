@@ -65,7 +65,7 @@ export default function AdminDirectTransfers() {
   const [verified, setVerified] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [amount, setAmount] = useState("");
-  const [pointsRate, setPointsRate] = useState(String(systemNairaRate));
+  const pointsRate = String(systemNairaRate);
   const [orderId, setOrderId] = useState("none");
   const [reason, setReason] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
@@ -98,7 +98,6 @@ export default function AdminDirectTransfers() {
     setAlias(null);
     resetBankDetails();
     setAmount("");
-    setPointsRate(String(systemNairaRate));
     setOrderId("none");
     setReason("");
     setFormError(null);
@@ -342,16 +341,11 @@ export default function AdminDirectTransfers() {
             </Section>
 
             <Section title="3. Transfer details" description={`${directTransferLimits.min.toLocaleString()}–${directTransferLimits.max.toLocaleString()} points per transfer.`}>
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="space-y-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="direct-transfer-amount">Transfer amount <span className="text-destructive">*</span></Label>
                   <Input id="direct-transfer-amount" aria-label="Transfer amount" inputMode="decimal" placeholder="0" value={amount} onChange={(event) => { setAmount(event.target.value.replace(/[^\d.]/g, "")); setFormError(null); }} />
                   <p className="text-[11px] text-muted-foreground">Points only · available balance is checked before sending</p>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="direct-transfer-rate">Points rate <span className="text-destructive">*</span></Label>
-                  <Input id="direct-transfer-rate" aria-label="Points rate" inputMode="decimal" value={pointsRate} onChange={(event) => { setPointsRate(event.target.value.replace(/[^\d.]/g, "")); setFormError(null); }} />
-                  {amount && Number(pointsRate) > 0 && <p className="text-[11px] text-muted-foreground">≈ ${(Number(amount) / Number(pointsRate)).toFixed(2)} USD equivalent</p>}
                 </div>
               </div>
             </Section>
