@@ -4,7 +4,7 @@ import SellOrder from "@/components/customer/sell/SellOrder";
 import { buildQuote, reviseQuote } from "@/lib/sellFlow";
 
 afterEach(cleanup);
-describe("Sell Card agent handoff", () => {
+describe("Sell Card confirmation", () => {
   const quote = buildQuote(0, 100, 1, 0);
   function setup(simulateChange = false) {
     const handoff = vi.fn();
@@ -15,10 +15,10 @@ describe("Sell Card agent handoff", () => {
     fireEvent.click(screen.getByRole("button", { name: "Confirm Sale" }));
     return handoff;
   }
-  it("hands the confirmed quote and prepared codes to agent selection", () => {
+  it("submits the confirmed quote and trimmed codes", () => {
     expect(setup()).toHaveBeenCalledExactlyOnceWith(quote, { photos: [], codes: ["CARD-CODE"] });
   });
-  it("requires the changed quote to be confirmed before agent selection", () => {
+  it("requires confirmation before submitting a changed quote", () => {
     const handoff = setup(true);
     expect(handoff).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Confirm & Sell" }));

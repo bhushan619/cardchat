@@ -1,0 +1,49 @@
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import CustomerSellV2 from "@/pages/customer/CustomerSellV2";
+import HomeSheets from "@/components/customer/home/HomeSheets";
+import { customerRates } from "@/lib/customerRateCatalog";
+import { currencyName, formatName, quoteFromHomeRate, SELL_ORDERS_KEY, sellCardName } from "@/lib/sellFlow";
+
+afterEach(() => { cleanup(); sessionStorage.clear(); });
+describe("direct self-service sale", () => {
+  it("opens Sell Card with Home's quote, then places one order and opens details on confirmation", () => {
+    const rate = customerRates().find(r => r.card === "Razer Gold" && r.currency === "USD" && r.format === "E-Code")!;
+    render(<MemoryRouter initialEntries={[{ pathname: "/customer/sell-v2", state: { directSaleRate: rate, directSaleAmount: 50 } }]}><CustomerSellV2 /></MemoryRouter>);
+    expect(screen.getByRole("heading", { name: "Sell Card" })).toBeVisible();
+    expect(JSON.parse(sessionStorage.getItem(SELL_ORDERS_KEY) ?? "[]")).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Confirm Sale" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Gift card code 1"), { target: { value: "CARD-ONE" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Confirm the quote" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm Sale" }));
+    expect(screen.getByRole("heading", { name: "Order Details" })).toBeVisible();
+    expect(screen.queryByRole("dialog", { name: "Sell this card" })).not.toBeInTheDocument();
+    const orders = JSON.parse(sessionStorage.getItem(SELL_ORDERS_KEY)!);
+    expect(orders).toHaveLength(1);
+    expect(orders[0]).toMatchObject({ cardId: "Razer Gold", value: 50, rate: rate.rate, total: 50 * rate.rate, agent: false });
+    fireEvent.click(within(screen.getByRole("heading", { name: "Order Details" }).parentElement!).getByRole("button", { name: "My orders" }));
+    expect(screen.getByRole("button", { name: `Order ${orders[0].id}` })).toBeVisible();
+  });
+  it("Sell now does not start an agent chat or submit an order from the Home modal", () => {
+    const onSellNow = vi.fn(), onChat = vi.fn();
+    render(<HomeSheets sheet="agent" rate={customerRates()[0]} currency="USD" onClose={vi.fn()} onApply={vi.fn()} onChat={onChat} onSellNow={onSellNow} />);
+    fireEvent.click(screen.getByRole("button", { name: "Sell now" }));
+    expect(onSellNow).toHaveBeenCalledTimes(1);
+    expect(onChat).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Start Chat with Agent Shera" }));
+    expect(onChat).toHaveBeenCalledWith("Agent Shera");
+  });
+  it("retains every supported Home card, currency, format and rate without reinterpreting old indexes", () => {
+    for (const rate of customerRates()) {
+      const quote = quoteFromHomeRate(rate, 100)!;
+      expect(quote).not.toBeNull();
+      expect(sellCardName(quote.brand)).toBe(rate.card);
+      expect(currencyName(quote)).toBe(rate.currency);
+      expect(formatName(quote)).toBe(rate.format);
+      expect(quote.total).toBe(rate.rate * 100);
+    }
+    expect(quoteFromHomeRate(undefined, 100)).toBeNull();
+    expect(quoteFromHomeRate(customerRates()[0], 0)).toBeNull();
+  });
+});

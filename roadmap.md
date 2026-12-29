@@ -177,3 +177,8 @@
 ## Correct card shade preview and restore Home
 - [x] Match the admin preview to the Home card, without preview numbers or filters and with both subtle shades.
 - [x] Restore Home graph labels, percentage badge and period controls; verify both screens.
+
+## Direct V2 sale flow
+- [x] Restore Confirm Sale → order creation → Order Details.
+- [x] Add Home modal Sell now with the selected quote and unchanged agent chat.
+- [x] Verify submission checks, quote carryover and order list on desktop and phone.

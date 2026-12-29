@@ -1,11 +1,11 @@
 // Calculator-led sell flow (customer app, version 2). Prototype data only:
 // quotes, orders and wallet credits here are simulated and never reach the sales system.
 
-import { findCustomerRate, rateCards } from "@/lib/customerRateCatalog";
+import { findCustomerRate, rateCards, customerRates, type HomeRate } from "@/lib/customerRateCatalog";
 // Preserve the original four indexes so earlier saved receipts retain their identity.
 export const SELL_BRANDS = ["Razer", "iTunes", "Steam", "Amazon", ...rateCards.filter(c => !["Razer Gold", "iTunes US", "Steam US", "Amazon US"].includes(c))];
 export const sellCardName = (index: number) => ["Razer Gold", "iTunes US", "Steam US", "Amazon US"][index] ?? SELL_BRANDS[index];
-export const SELL_CURRENCIES = ["USD", "GBP", "EUR", "CAD"] as const;
+export const SELL_CURRENCIES = ["USD", "GBP", "EUR", "CAD", "AUD", "HKD"] as const;
 export const SELL_FORMATS = ["Physical", "E-Code"] as const;
 export const QUICK_VALUES = [50, 100, 200, 300, 400, 500];
 export const PHOTO_LIMIT = 10;
@@ -43,6 +43,16 @@ export function buildQuote(brand: number, value: number, format: number, currenc
 
 /** Start on an available Physical card; Razer Gold's catalog entry is E-Code only. */
 export const defaultSellQuote = () => buildQuote(1, 100, 0, 0);
+
+/** Carry an available Home quote into self-service selling, retaining its selected rate. */
+export function quoteFromHomeRate(rate: HomeRate | undefined, amount: number | undefined): SellQuote | null {
+  if (!rate || !Number.isFinite(amount) || amount! <= 0 || !Number.isFinite(rate.rate) || rate.rate <= 0) return null;
+  const brand = SELL_BRANDS.findIndex((_, index) => sellCardName(index) === rate.card);
+  const currency = SELL_CURRENCIES.indexOf(rate.currency as typeof SELL_CURRENCIES[number]);
+  const format = SELL_FORMATS.indexOf(rate.format as typeof SELL_FORMATS[number]);
+  if (brand < 0 || currency < 0 || format < 0 || !customerRates().some(r => r.card === rate.card && r.currency === rate.currency && r.format === rate.format)) return null;
+  return buildQuote(brand, amount!, format, currency, rate.rate);
+}
 
 /** The quote a customer must re-confirm after the rate drops. */
 export function reviseQuote(q: SellQuote): SellQuote {
