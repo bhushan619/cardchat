@@ -8,6 +8,36 @@ import { currencyName, formatName, hasSellCurrency, quoteFromHomeRate, SELL_ORDE
 
 afterEach(() => { cleanup(); sessionStorage.clear(); });
 describe("direct self-service sale", () => {
+  it("carries Home's amount into Your card value and recalculates before confirmation", () => {
+    const rate = customerRates().find(r => r.card === "Razer Gold" && r.currency === "USD" && r.format === "E-Code")!;
+    render(<MemoryRouter initialEntries={[{ pathname: "/customer/sell-v2", state: { directSaleRate: rate, directSaleAmount: 50 } }]}><CustomerSellV2 /></MemoryRouter>);
+    const sale = within(screen.getByRole("heading", { name: "Sell Card" }).parentElement!.parentElement!);
+    const value = sale.getByRole("textbox", { name: "Your card value" });
+    expect(value).toHaveValue("50");
+    expect(sale.getByText("Estimated Points")).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Gift card code 1"), { target: { value: "CARD-ONE" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Confirm the quote" }));
+    fireEvent.change(value, { target: { value: "75.5" } });
+    expect(screen.getByRole("checkbox", { name: "Confirm the quote" })).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Confirm Sale" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Confirm the quote" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm Sale" }));
+    expect(JSON.parse(sessionStorage.getItem(SELL_ORDERS_KEY)!)[0]).toMatchObject({ value: 75.5, rate: rate.rate, total: Math.round(75.5 * rate.rate * 100) / 100 });
+  });
+  it("carries Calculator's amount into Sell Card and keeps edits in sync on Back", () => {
+    render(<MemoryRouter><CustomerSellV2 /></MemoryRouter>);
+    fireEvent.change(screen.getByRole("textbox", { name: "Your card value" }), { target: { value: "300" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sell Now" }));
+    const sale = within(screen.getByRole("heading", { name: "Sell Card" }).parentElement!.parentElement!);
+    const value = sale.getByRole("textbox", { name: "Your card value" });
+    expect(value).toHaveValue("300");
+    fireEvent.change(value, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Confirm the quote" }));
+    expect(screen.getByRole("button", { name: "Confirm Sale" })).toBeDisabled();
+    fireEvent.change(value, { target: { value: "150" } });
+    fireEvent.click(within(screen.getByRole("heading", { name: "Sell Card" }).parentElement!).getByRole("button", { name: "Back" }));
+    expect(within(screen.getByRole("heading", { name: "Rate Calculator" }).parentElement!.parentElement!).getByRole("textbox", { name: "Your card value" })).toHaveValue("150");
+  });
   it("opens Sell Card with Home's quote, then places one order and opens details on confirmation", () => {
     const rate = customerRates().find(r => r.card === "Razer Gold" && r.currency === "USD" && r.format === "E-Code")!;
     render(<MemoryRouter initialEntries={[{ pathname: "/customer/sell-v2", state: { directSaleRate: rate, directSaleAmount: 50 } }]}><CustomerSellV2 /></MemoryRouter>);

@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Eye, EyeOff, Info, KeyRound, Minus, PencilLine, Plus, RefreshCw, Trash2, Wallet, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
-  brandName, canSubmitSale, currencyName, faceLabel, isPhysical, reviseQuote, type SellPhoto, type SellQuote,
+  brandName, buildQuote, canSubmitSale, currencyName, faceLabel, isPhysical, isValidAmountText, reviseQuote, type SellPhoto, type SellQuote,
 } from "@/lib/sellFlow";
 import { BottomSheet, PhotoStill, Points, QuoteHero, TopBar } from "./SellParts";
 import { CardPhotos, PhotoLibrary } from "./SellPhotos";
@@ -31,6 +32,7 @@ export default function SellOrder({ quote, onQuote, onBack, onOrders, onSubmit, 
   const [preview, setPreview] = useState<number | null>(null);
   const [library, setLibrary] = useState(false);
   const [changed, setChanged] = useState(false);
+  const [amountText, setAmountText] = useState(() => quote.value ? String(quote.value) : "");
 
   const physical = isPhysical(quote);
   const ready = canSubmitSale({ quote, codes, photos, confirmed });
@@ -66,6 +68,21 @@ export default function SellOrder({ quote, onQuote, onBack, onOrders, onSubmit, 
       <TopBar title="Sell Card" onBack={onBack} onOrders={onOrders} />
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 pb-4">
         <QuoteHero quote={quote} kind="summary" />
+        <div>
+          <label htmlFor="sale-card-value" className="mb-2 block text-sm font-medium text-muted-foreground">Your card value</label>
+          <div className="relative">
+            <Input id="sale-card-value" inputMode="decimal" placeholder="Enter an amount" value={amountText}
+              onChange={(e) => {
+                const text = e.target.value;
+                if (text !== "" && !isValidAmountText(text)) return;
+                setAmountText(text);
+                setConfirmed(false);
+                onQuote(buildQuote(quote.brand, Number(text) || 0, quote.format, quote.currency, quote.rate));
+              }}
+              className="h-14 rounded-xl pr-16 font-heading text-2xl font-bold" />
+            <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">{currencyName(quote)}</span>
+          </div>
+        </div>
         {physical && <CardPhotos photos={photos} onEdit={() => setLibrary(true)} onRemove={removePhoto} onOpen={openPhoto} />}
         <section aria-label="Gift card codes">
           <div className="mb-2.5 flex items-center justify-between">

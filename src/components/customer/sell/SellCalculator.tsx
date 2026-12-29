@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AlertsSalesSheet from "@/components/customer/AlertsSalesSheet";
 import HomeSheets from "@/components/customer/home/HomeSheets";
 import CardUnavailable from "@/components/customer/CardUnavailable";
@@ -31,6 +31,9 @@ export default function SellCalculator({ quote, onQuote, onBack, onOrders, onAge
   const [planning, setPlanning] = useState(false);
   const [sheet, setSheet] = useState<"brand" | "currency" | "amount" | null>(null);
   const [amountText, setAmountText] = useState(() => quote.value ? String(quote.value) : "");
+  useEffect(() => {
+    setAmountText(previous => Number(previous) === quote.value ? previous : quote.value ? String(quote.value) : "");
+  }, [quote.value]);
   const field = "flex h-[3.25rem] w-full items-center gap-2.5 rounded-xl border bg-secondary px-3 font-bold";
   const noCurrency = !hasSellCurrency(quote.brand);
 

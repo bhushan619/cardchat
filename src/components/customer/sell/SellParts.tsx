@@ -56,12 +56,12 @@ export function QuoteHero({ quote, kind = "estimate" }: { quote: SellQuote; kind
       {kind === "summary" && (
         <>
           <p className="text-[15px]"><b>{brandName(quote)}</b> <span className="opacity-70">·</span> {formatName(quote)}</p>
-          <p className="text-[13px] text-white/80 mt-0.5">Total card value · {faceLabel(quote)}</p>
+          <p className="text-[13px] text-white/80 mt-0.5">Your card value · {faceLabel(quote)}</p>
           <div className="h-px bg-white/20 my-3" />
         </>
       )}
       <p className="text-[13px] font-medium text-white/90">
-        {kind === "chat" ? "Current Points" : kind === "summary" ? "Current Points" : "Estimated Points"}
+        {kind === "chat" ? "Current Points" : "Estimated Points"}
       </p>
       <p className={cn("font-heading font-bold tracking-tight mt-1", size)}>
         <Points value={quote.value ? quote.total : null} />
