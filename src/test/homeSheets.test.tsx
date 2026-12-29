@@ -1,7 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import CustomerHomeV2, { RefreshCountdown } from "@/pages/customer/CustomerHomeV2";
+import CustomerChat from "@/pages/customer/CustomerChat";
 import HomeSheets from "@/components/customer/home/HomeSheets";
 import { homeRates } from "@/components/customer/home/HomeRateParts";
 import { cardHasCurrency } from "@/lib/customerRateCatalog";
@@ -156,13 +157,19 @@ describe("V2 rate selection", () => {
   });
   it("shows no currency and agents when Nordstrom is selected in trends", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2?card=Nordstrom"]}><CustomerHomeV2 /></MemoryRouter>);
+    let dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("heading", { name: "Sorry, Nordstrom is unavailable" })).toBeVisible();
+    expect(within(dialog).getByText("Contact an agent")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Close unavailable card" }));
     expect(screen.getByRole("button", { name: "Select Gift card" })).toHaveTextContent("Nordstrom");
     expect(screen.getByRole("button", { name: "Select Currency" })).toHaveTextContent("No currency");
     expect(screen.getByRole("button", { name: "Select Currency" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Select Card type" })).toBeDisabled();
-    expect(screen.getByRole("heading", { name: "Sorry, Nordstrom is unavailable" })).toBeVisible();
-    expect(screen.getByText("Contact an agent")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Sell Nordstrom Card" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "View agents" }));
+    dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("button", { name: "Chat with Agent Shera" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Close unavailable card" }));
     fireEvent.click(screen.getByRole("button", { name: "Select Gift card" }));
     expect(screen.getByRole("radio", { name: "Nordstrom No currency" })).toBeInTheDocument();
   });
@@ -170,12 +177,23 @@ describe("V2 rate selection", () => {
     render(<MemoryRouter initialEntries={["/customer/home-v2"]}><CustomerHomeV2 /></MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: "Filter rates by gift card" }));
     fireEvent.click(screen.getByRole("radio", { name: "Nordstrom" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close unavailable card" }));
     expect(screen.getByRole("button", { name: "Filter rates by gift card" })).toHaveTextContent("Nordstrom");
     expect(screen.getByRole("button", { name: "Filter rates by currency" })).toHaveTextContent("No currency");
     expect(screen.getByRole("button", { name: "Filter rates by currency" })).toBeDisabled();
-    expect(screen.getByRole("heading", { name: "Sorry, Nordstrom is unavailable" })).toBeVisible();
-    expect(screen.getByText("Contact an agent")).toBeVisible();
     expect(screen.queryByRole("region", { name: "Live card offers" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "View agents" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("heading", { name: "Sorry, Nordstrom is unavailable" })).toBeVisible();
+    expect(within(dialog).getByText("Contact an agent")).toBeVisible();
+  });
+  it("opens a no-quote agent chat from the unavailable-card modal", () => {
+    render(<MemoryRouter initialEntries={["/customer/home-v2?card=Nordstrom"]}><Routes><Route path="/customer/home-v2" element={<CustomerHomeV2 />} /><Route path="/customer/chat" element={<CustomerChat />} /></Routes></MemoryRouter>);
+    expect(screen.getByRole("button", { name: "Darwin Alston offline" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Chat with Agent Shera" }));
+    expect(screen.getByRole("heading", { name: "Agent Shera" })).toBeVisible();
+    expect(screen.getByText("I'd like to sell my Nordstrom gift card")).toBeVisible();
+    expect(screen.getByLabelText("Message agent")).toBeInTheDocument();
   });
   it("does not allow an offline agent to replace the selected agent", () => {
     const onChat = vi.fn();

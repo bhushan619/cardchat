@@ -46,8 +46,8 @@ export default function CustomerChat() {
   }, [v2, agentChatId, params, setParams]);
 
   const rateState = location.state as any;
-  if (customerVersion(location.pathname, location.search) === "v2" && rateState?.v2Rate && rateState?.v2Agent) {
-    return <RateAgentChat rate={rateState.v2Rate} agent={rateState.v2Agent} />;
+  if (customerVersion(location.pathname, location.search) === "v2" && rateState?.v2Agent && (rateState?.v2Rate || rateState?.v2Card)) {
+    return <RateAgentChat rate={rateState.v2Rate} card={rateState.v2Card} agent={rateState.v2Agent} />;
   }
 
   if (selectedChat === OUTREACH_CHAT_ID) {
