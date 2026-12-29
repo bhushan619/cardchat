@@ -15,7 +15,9 @@ export function customerRates(vip = isVip(CURRENT_CUSTOMER_ALIAS)): HomeRate[] {
 }
 
 export const rateCards = [...new Set(cardRates.map(r => r.cardType))];
-export const rateCurrencies = (card: string) => [...new Set(cardRates.filter(r => r.cardType === card).map(r => r.currency))];
+export const CARDS_WITHOUT_CURRENCY = ["Nordstrom"];
+export const rateCurrencies = (card: string) => CARDS_WITHOUT_CURRENCY.includes(card) ? [] : [...new Set(cardRates.filter(r => r.cardType === card).map(r => r.currency))];
+export const cardHasCurrency = (card: string) => rateCurrencies(card).length > 0;
 export const rateFormats = (card: string, currency: string) => [...new Set(cardRates.filter(r => r.cardType === card && r.currency === currency).map(r => r.cardFormat))];
 export function findCustomerRate(card: string, currency: string, format: string) {
   const rates = customerRates();
