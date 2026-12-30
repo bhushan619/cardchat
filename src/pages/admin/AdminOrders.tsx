@@ -15,6 +15,11 @@ import { Button } from "@/components/ui/button";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import PointsAmount from "@/components/admin/PointsAmount";
+import { SelfServiceOrderDetails, SelfServiceStatusBadge } from "@/components/admin/SelfServiceOrders";
+import { useSellOrders } from "@/hooks/useSellOrders";
+import { useNow } from "@/lib/orderTiming";
+import { adminSellOrderRow, selfServiceOrders } from "@/lib/sellFlow";
+import { systemNairaRate } from "@/data/mock";
 
 const statusColors: Record<string, string> = {
   pending_sale: "bg-warning/10 text-warning",
@@ -27,6 +32,7 @@ const statusColors: Record<string, string> = {
 const sourceConfig: Record<string, { label: string; className: string }> = {
   "in-app": { label: "In-App", className: "bg-primary/10 text-primary" },
   whatsapp: { label: "WhatsApp", className: "bg-emerald-500/10 text-emerald-600" },
+  "self-service": { label: "Self-service", className: "bg-accent/10 text-accent" },
 };
 
 const transferStatusConfig: Record<string, { label: string; className: string }> = {
@@ -165,7 +171,10 @@ export default function AdminOrders() {
       return stored.map((order) => ({ id: order.orderId, customer: order.customer ?? "", cardType: order.cards.map((card) => card.cardType).join(", "), amount: order.totalFaceValue, nairaRate: 289, unitPrice: order.cr2 ?? 0, status: order.status as string, source: "in-app" as const, transferStatus: "not_transferred" as const, created: order.timestamp }));
     } catch { return []; }
   });
-  const orders = [...createdOrders, ...workflowOrders].map((order) => ({ ...order, status: resolveProcessingEntry(order.id, order.status, independentOrders.state, "buyerComplete" in order && order.buyerComplete === true).status }));
+  const sellOrders = useSellOrders();
+  const now = useNow();
+  const selfService = selfServiceOrders(sellOrders.orders);
+  const orders = [...selfService.map((order) => adminSellOrderRow(order, now, systemNairaRate)), ...[...createdOrders, ...workflowOrders].map((order) => ({ ...order, status: resolveProcessingEntry(order.id, order.status, independentOrders.state, "buyerComplete" in order && order.buyerComplete === true).status }))];
   const orderScroll = useHorizontalDragScroll();
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -323,6 +332,7 @@ export default function AdminOrders() {
               <SelectItem value="all">All sources</SelectItem>
               <SelectItem value="in-app">In-App</SelectItem>
               <SelectItem value="whatsapp">WhatsApp</SelectItem>
+              <SelectItem value="self-service">Self-service</SelectItem>
             </SelectContent>
           </Select>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -357,6 +367,7 @@ export default function AdminOrders() {
               {filtered.map((o) => {
                 const isExpanded = expandedId === o.id;
                 const details = mockOrderDetails[o.id];
+                const sellOrder = o.source === "self-service" ? selfService.find((order) => order.id === o.id) : undefined;
                 return (
                   <>
                     <tr
@@ -420,12 +431,24 @@ export default function AdminOrders() {
                         )}
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <span className={`status-badge ${statusColors[o.status] || ""}`}>
-                          {o.status.replace("_", " ")}
-                        </span>
+                        {sellOrder ? <SelfServiceStatusBadge order={sellOrder} now={now} /> : (
+                          <span className={`status-badge ${statusColors[o.status] || ""}`}>
+                            {o.status.replace("_", " ")}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-xs text-right text-muted-foreground">{formatDateTime(o.created)}</td>
                     </tr>
+                    {isExpanded && sellOrder && (
+                      <tr key={`${o.id}-self-service`}>
+                        <td colSpan={12} className="px-6 py-5 bg-muted/20">
+                          <div className="max-w-4xl">
+                            <h3 className="mb-4 text-sm font-bold">Order Details</h3>
+                            <SelfServiceOrderDetails order={sellOrder} now={now} onSimulate={sellOrders.simulate} />
+                          </div>
+                        </td>
+                      </tr>
+                    )}
                     {isExpanded && details && (
                       <tr key={`${o.id}-detail`}>
                         <td colSpan={12} className="px-6 py-5 bg-muted/20">

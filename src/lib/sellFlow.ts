@@ -1,6 +1,7 @@
 // Calculator-led sell flow (customer app, version 2). Prototype data only:
 // quotes, orders and wallet credits here are simulated and never reach the sales system.
 
+import { CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
 import { findCustomerRate, rateCards, rateCurrencies, cardHasCurrency, customerRates, type HomeRate } from "@/lib/customerRateCatalog";
 // Preserve the original four indexes so earlier saved receipts retain their identity.
 export const SELL_BRANDS = ["Razer", "iTunes", "Steam", "Amazon", ...rateCards.filter(c => !["Razer Gold", "iTunes US", "Steam US", "Amazon US"].includes(c))];
@@ -33,11 +34,21 @@ export type SellQuote = {
   total: number;
 };
 
+export const SELL_ORDERS_EVENT = "sell-orders-updated";
+export const SELL_FAILURE_REASONS = ["Card already redeemed", "Card code invalid", "Card photo unclear", "Card value does not match"] as const;
+export type SellOrderStatus = "processing" | "success" | "failed";
+
 export type SellOrder = SellQuote & {
   id: string;
   agent: boolean;
   submittedAt: number;
   completesAt: number;
+  /** Simulation: stop the demo auto-completion so the order waits past its target. */
+  held?: boolean;
+  /** Simulated result recorded by the customer demo controls or an admin. */
+  outcome?: { status: "success" | "failed"; at: number; reason?: string };
+  /** The customer messaged an agent about this delayed order. */
+  help?: { agent: string; at: number };
 };
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -106,7 +117,39 @@ export function createSellOrder(quote: SellQuote, agent: boolean, existing: Sell
   return { ...quote, id: nextOrderId(existing, now), agent, submittedAt: now, completesAt: now + PROCESSING_MS };
 }
 
-export const isOrderCompleted = (order: SellOrder, now: number) => now >= order.completesAt;
+/** A recorded outcome wins; a held order keeps processing; otherwise the demo completes it on its own. */
+export function sellOrderStatus(order: SellOrder, now: number): SellOrderStatus {
+  if (order.outcome) return order.outcome.status;
+  if (order.held) return "processing";
+  return now >= order.completesAt ? "success" : "processing";
+}
+
+/** When the order stopped processing, if it has. */
+export function sellOrderEndedAt(order: SellOrder, now: number): number | undefined {
+  if (order.outcome) return order.outcome.at;
+  return sellOrderStatus(order, now) === "success" ? order.completesAt : undefined;
+}
+
+export const isOrderCompleted = (order: SellOrder, now: number) => sellOrderStatus(order, now) === "success";
+
+/** Record a simulated result; only an order that is still processing can be resolved. */
+export function resolveSellOrder(orders: SellOrder[], id: string, status: "success" | "failed", now: number, reason?: string): SellOrder[] {
+  return orders.map((o) => o.id === id && sellOrderStatus(o, now) === "processing"
+    ? { ...o, outcome: { status, at: now, ...(status === "failed" ? { reason: reason?.trim() || SELL_FAILURE_REASONS[0] } : {}) } }
+    : o);
+}
+
+/** Simulate a timeout: keep the order processing and move its start so the target has just passed. */
+export function timeOutSellOrder(orders: SellOrder[], id: string, now: number, targetMinutes: number): SellOrder[] {
+  return orders.map((o) => o.id === id && sellOrderStatus(o, now) === "processing"
+    ? { ...o, held: true, submittedAt: Math.min(o.submittedAt, now - targetMinutes * 60_000 - 1000) }
+    : o);
+}
+
+/** Note which agent the customer messaged about a delayed order; the first message is kept. */
+export function recordSellOrderHelp(orders: SellOrder[], id: string, agent: string, now: number): SellOrder[] {
+  return orders.map((o) => o.id === id && !o.help ? { ...o, help: { agent, at: now } } : o);
+}
 
 export function loadSellOrders(): SellOrder[] {
   try {
@@ -121,7 +164,33 @@ export function loadSellOrders(): SellOrder[] {
 export function saveSellOrders(orders: SellOrder[]): void {
   try {
     sessionStorage.setItem(SELL_ORDERS_KEY, JSON.stringify(orders));
+    window.dispatchEvent(new Event(SELL_ORDERS_EVENT));
   } catch {
     // Storage full or blocked: the orders stay in memory for this visit.
   }
+}
+
+/** The prototype account that places V2 sales. */
+export const SELF_SERVICE_ALIAS = CURRENT_CUSTOMER_ALIAS;
+export const SELF_SERVICE_SOURCE = "self-service";
+
+/** Sales placed without an agent, newest first as stored. */
+export const selfServiceOrders = (orders: SellOrder[]) => orders.filter((o) => !o.agent);
+
+const ADMIN_STATUS: Record<SellOrderStatus, string> = { processing: "in_trade", success: "success", failed: "order_cancelled" };
+
+/** A self-service order as a row of the admin Orders table. */
+export function adminSellOrderRow(order: SellOrder, now: number, pointsRate: number) {
+  return {
+    id: order.id,
+    customer: SELF_SERVICE_ALIAS,
+    cardType: brandName(order),
+    amount: order.value,
+    nairaRate: pointsRate,
+    unitPrice: order.rate,
+    status: ADMIN_STATUS[sellOrderStatus(order, now)],
+    source: SELF_SERVICE_SOURCE,
+    transferStatus: "not_transferred" as const,
+    created: new Date(order.submittedAt).toISOString(),
+  };
 }

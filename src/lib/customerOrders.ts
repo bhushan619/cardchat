@@ -3,7 +3,7 @@
 import { parseDateTime } from "@/lib/dateTime";
 import { perUnitLabel } from "@/lib/cardCurrency";
 import { getTimingSettings, MINUTE_MS, type TimedOrder } from "@/lib/orderTiming";
-import { brandName, currencyName, faceLabel, formatName, isOrderCompleted, SELL_BRANDS, type SellOrder } from "@/lib/sellFlow";
+import { brandName, currencyName, faceLabel, formatName, sellOrderEndedAt, sellOrderStatus, SELL_BRANDS, type SellOrder } from "@/lib/sellFlow";
 
 export type CustomerVisibleStatus = "order_created" | "order_processing" | "success" | "failed";
 
@@ -54,6 +54,12 @@ export type OrderView = {
   /** Processing clock, for orders that recorded when they were created and ended. */
   timing?: TimedOrder;
   agentName?: string;
+  /** Why a failed order was rejected, when recorded. */
+  failureReason?: string;
+  /** Set for session sales, which can be driven by the simulation controls. */
+  sellOrderId?: string;
+  /** Agent the customer already messaged about this delayed order. */
+  helpAgent?: string;
 };
 
 const toNumber = (text: string) => Number(text.replace(/,/g, "")) || 0;
@@ -75,7 +81,8 @@ export function accountOrderView(order: CustomerOrder): OrderView {
 }
 
 export function sellOrderView(order: SellOrder, now: number, rules = getTimingSettings().rules): OrderView {
-  const done = isOrderCompleted(order, now);
+  const state = sellOrderStatus(order, now);
+  const endedAt = sellOrderEndedAt(order, now);
   return {
     id: order.id,
     title: brandName(order),
@@ -85,11 +92,14 @@ export function sellOrderView(order: SellOrder, now: number, rules = getTimingSe
     rate: order.rate,
     rateUnit: perUnitLabel(currencyName(order)),
     payout: order.total,
-    status: done ? "success" : "order_processing",
+    status: state === "processing" ? "order_processing" : state,
     placedAt: order.submittedAt,
-    creditedAt: done ? order.completesAt : undefined,
+    creditedAt: state === "success" ? endedAt : undefined,
     method: order.agent ? "With an agent" : "Self-service",
-    timing: { createdAt: order.submittedAt, endedAt: done ? order.completesAt : undefined, status: done ? "success" : "processing", targetMinutes: rules.targetMinutes, tiers: rules.tiers },
+    timing: { createdAt: order.submittedAt, endedAt, status: state, targetMinutes: rules.targetMinutes, tiers: rules.tiers },
+    failureReason: order.outcome?.reason,
+    sellOrderId: order.id,
+    helpAgent: order.help?.agent,
   };
 }
 

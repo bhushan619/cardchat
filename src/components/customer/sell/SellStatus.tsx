@@ -2,15 +2,15 @@ import { Wallet, X } from "lucide-react";
 import { brandName, faceLabel, type SellOrder } from "@/lib/sellFlow";
 import { Points } from "./SellParts";
 import { sellOrderView } from "@/lib/customerOrders";
-import { OrderDetail } from "@/components/customer/v2/OrdersV2";
+import { OrderDetail, type OrderSimulation } from "@/components/customer/v2/OrdersV2";
 import { useCustomerNavigation } from "@/hooks/useCustomerNavigation";
 
-type DetailProps = { order: SellOrder; now: number; onClose: () => void; onOrders: () => void; onAgain: () => void; onBrowse: () => void };
+type DetailProps = { order: SellOrder; now: number; onClose: () => void; onOrders: () => void; onAgain: () => void; onBrowse: () => void; onSimulate?: (orderId: string, action: OrderSimulation) => void; onHelp?: (orderId: string, agent: string) => void };
 
 /** Use the same order details and receipt as V2 My orders. */
-export function SellOrderDetail({ order, now, onClose, onOrders }: DetailProps) {
+export function SellOrderDetail({ order, now, onClose, onOrders, onSimulate, onHelp }: DetailProps) {
   const { navigate } = useCustomerNavigation();
-  return <OrderDetail order={sellOrderView(order, now)} now={now} onBack={onClose} onOrders={onOrders} onSupport={() => navigate("/customer/chat")} />;
+  return <OrderDetail order={sellOrderView(order, now)} now={now} onBack={onClose} onOrders={onOrders} onSupport={() => navigate("/customer/chat")} onSimulate={onSimulate} onHelp={onHelp} />;
 }
 
 /** In-app notice shown on any screen of the flow when a sale is credited. */

@@ -48,17 +48,22 @@ export function CardUnavailablePrompt({ card, onContact, className }: { card: st
 }
 
 export function CardUnavailableSheet({ card, onClose, onChat }: { card: string; onClose: () => void; onChat: (agent: string) => void }) {
+  return <AgentHelpSheet title={`Sorry, ${card} is unavailable`} text="There is no currency available for this card right now. Please contact one of our agents for help." closeLabel="Close unavailable card" onClose={onClose} onChat={onChat} />;
+}
+
+/** Bottom sheet that explains a problem and lists the agents the customer can message. */
+export function AgentHelpSheet({ title, text, closeLabel, onClose, onChat }: { title: string; text: string; closeLabel: string; onClose: () => void; onChat: (agent: string) => void }) {
   return (
     <Dialog open onOpenChange={open => !open && onClose()}>
       <DialogContent hideClose className="v2-home-sheet flex !max-h-[85dvh] flex-col gap-3">
         <div className="mx-auto -mt-2 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/40" />
         <div className="flex items-start justify-between gap-3">
-          <DialogTitle className="text-xl">Sorry, {card} is unavailable</DialogTitle>
-          <button type="button" aria-label="Close unavailable card" onClick={onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted"><X className="h-4 w-4" /></button>
+          <DialogTitle className="text-xl">{title}</DialogTitle>
+          <button type="button" aria-label={closeLabel} onClick={onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted"><X className="h-4 w-4" /></button>
         </div>
         <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-center">
           <Info className="mx-auto h-7 w-7 text-primary" />
-          <DialogDescription className="mt-2 text-sm leading-relaxed">There is no currency available for this card right now. Please contact one of our agents for help.</DialogDescription>
+          <DialogDescription className="mt-2 text-sm leading-relaxed">{text}</DialogDescription>
         </div>
         <h3 className="mt-1 text-sm font-semibold">Contact an agent</h3>
         <div className="min-h-0 space-y-2 overflow-y-auto" aria-label="Available agents">

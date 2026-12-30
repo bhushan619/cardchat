@@ -1,4 +1,5 @@
 import AssignedSalesPanel from "@/components/admin/AssignedSalesPanel";
+import SelfServiceOrdersPanel from "@/components/admin/SelfServiceOrders";
 import { assignedSalePlans, planningAgents, useSalePlans } from "@/lib/alertsSales";
 import FavoriteCardsPanel from "@/components/admin/FavoriteCardsPanel";
 import { favoriteDemoConversation } from "@/lib/cardFavorites";
@@ -2079,6 +2080,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
                   </div>
                 </header>
 
+                {channelFilter === "trtc" && !isGuestConversation(selectedConvo) && <SelfServiceOrdersPanel alias={selectedConvo.alias} />}
                 {channelFilter === "trtc" && planAgent && !isGuestConversation(selectedConvo) && <AssignedSalesPanel key={`${selectedId}-${planAgent}`} plans={salePlans} alias={selectedConvo.alias} agent={planAgent} />}
                 {/* Group members bar */}
                 {isGroupChat && (

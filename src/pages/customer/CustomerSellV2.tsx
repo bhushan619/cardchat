@@ -8,9 +8,10 @@ import SellOrder from "@/components/customer/sell/SellOrder";
 import { releaseDevicePhotos } from "@/components/customer/sell/SellPhotos";
 import { SaleBanner, SellOrderDetail } from "@/components/customer/sell/SellStatus";
 import OrdersV2 from "@/components/customer/v2/OrdersV2";
+import { getTimingSettings } from "@/lib/orderTiming";
 import { ACCOUNT_ORDERS, orderViews, sampleAnchor, timedSampleOrders } from "@/lib/customerOrders";
 import {
-  defaultSellQuote, createSellOrder, hasSellCurrency, isOrderCompleted, loadSellOrders, saveSellOrders, sellCardName,
+  defaultSellQuote, createSellOrder, hasSellCurrency, isOrderCompleted, loadSellOrders, recordSellOrderHelp, resolveSellOrder, saveSellOrders, sellCardName, sellOrderStatus, timeOutSellOrder,
   quoteFromHomeRate, type SellOrder as Order, type SellQuote,
 } from "@/lib/sellFlow";
 
@@ -76,7 +77,17 @@ export default function CustomerSellV2() {
     return order;
   }, [orders]);
 
-  const busy = orders.some((o) => !isOrderCompleted(o, now));
+  const change = (update: (current: Order[]) => Order[]) => {
+    const next = update(loadSellOrders());
+    setOrders(next);
+    saveSellOrders(next);
+  };
+  const simulate = (id: string, action: "success" | "failed" | "timeout") => change((current) => action === "timeout"
+    ? timeOutSellOrder(current, id, Date.now(), getTimingSettings().rules.targetMinutes)
+    : resolveSellOrder(current, id, action, Date.now()));
+  const recordHelp = (id: string, agent: string) => change((current) => recordSellOrderHelp(current, id, agent, Date.now()));
+
+  const busy = orders.some((o) => sellOrderStatus(o, now) === "processing");
   const alertOrder = orders.find((o) => o.id === alerts[0]);
   const top = stack.length - 1;
 
@@ -111,13 +122,13 @@ export default function CustomerSellV2() {
             <OrdersV2
               orders={orderViews(ACCOUNT_ORDERS, orders, now, timedSampleOrders(sampleAnchor()))} now={now}
               onBack={() => params.get("view") === "orders" && stack.length === 2 ? navigate("/customer/me-v2") : back()}
-              onSupport={() => navigate("/customer/chat")} onSell={toCalculator}
+              onSupport={() => navigate("/customer/chat")} onSell={toCalculator} onSimulate={simulate} onHelp={recordHelp}
             />
           )}
           {screen.page === "detail" && (() => {
             const order = orders.find((o) => o.id === screen.orderId);
             return order ? (
-              <SellOrderDetail order={order} now={now} onClose={back} onOrders={openOrders} onAgain={toCalculator} onBrowse={toCalculator} />
+              <SellOrderDetail order={order} now={now} onClose={back} onOrders={openOrders} onAgain={toCalculator} onBrowse={toCalculator} onSimulate={simulate} onHelp={recordHelp} />
             ) : null;
           })()}
         </div>
