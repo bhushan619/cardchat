@@ -101,7 +101,7 @@ export default function CustomerHomeV2() {
       </Dialog>
       </div>
       <div className="mt-0.5 flex items-center justify-end gap-1">
-      <CardFavoriteStar card={rate.card} compact />
+      <CardFavoriteStar card={rate.card} currency={currency} compact />
       <CollapsibleTrigger className="flex min-h-8 items-center justify-end gap-1 rounded-lg px-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <span>{trendOpen ? "Hide chart" : "Show chart"}</span>
         <ChevronDown className={`h-3.5 w-3.5 transition-transform ${trendOpen ? "rotate-180" : ""}`} />

@@ -1,6 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { useAdminRole } from "@/contexts/AdminRoleContext";
-import { canExportFavorites, downloadFavorites, favoriteDemoConversation, favoritesCsv, matchingFavorites, useFavoriteState } from "@/lib/cardFavorites";
+import { canExportFavorites, downloadFavorites, favoriteDemoConversation, favoriteKey, favoritesCsv, matchingFavorites, useFavoriteState } from "@/lib/cardFavorites";
 import { rateCards } from "@/lib/customerRateCatalog";
 import { useState, useEffect } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
@@ -284,7 +284,7 @@ export default function AdminCustomers() {
 
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <Select value={favoriteFilter} onValueChange={setFavoriteFilter}><SelectTrigger aria-label="Filter customers by favorite card" className="w-52"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All favorite cards</SelectItem>{Array.from(new Set([...rateCards, ...Object.values(favorites).flat().map(item => item.card)])).map(card => <SelectItem key={card} value={card}>{card}</SelectItem>)}</SelectContent></Select>
-          <p className="text-xs text-muted-foreground">Favorites are card-only · currency is not saved · App customers only</p>
+          <p className="text-xs text-muted-foreground">Favorites save card and currency · App customers only</p>
         </div>
 
         <div className="flex items-end gap-3 flex-wrap mb-4">
@@ -417,7 +417,7 @@ export default function AdminCustomers() {
                       <Coins className="w-3 h-3 text-accent" />{c.walletBalance.toLocaleString()}
                     </span>
                   </TableCell>
-                  <TableCell className="min-w-48"><div className="flex flex-wrap gap-1">{c.channel === "trtc" ? (favorites[c.alias] ?? []).map(item => <Badge key={item.card} variant="secondary" className={item.card === favoriteFilter ? "border-accent text-accent" : ""}>{item.card}</Badge>) : "—"}{c.channel === "trtc" && !(favorites[c.alias]?.length) && <span className="text-xs text-muted-foreground">No favorite cards yet</span>}</div></TableCell>
+                  <TableCell className="min-w-48"><div className="flex flex-wrap gap-1">{c.channel === "trtc" ? (favorites[c.alias] ?? []).map(item => <Badge key={favoriteKey(item.card, item.currency)} variant="secondary" className={item.card === favoriteFilter ? "border-accent text-accent" : ""}>{item.card} · {item.currency}</Badge>) : "—"}{c.channel === "trtc" && !(favorites[c.alias]?.length) && <span className="text-xs text-muted-foreground">No favorite cards yet</span>}</div></TableCell>
                   <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{c.channel === "trtc" ? formatDateTime(matchingFavorites(favorites[c.alias] ?? [], favoriteFilter).map(item => item.addedAt).sort().at(-1)) : "—"}</TableCell>
                   <TableCell className="text-sm">{c.agentName}</TableCell>
                   <TableCell className="text-right text-xs text-muted-foreground whitespace-nowrap">{formatDateTime(c.lastActive)}</TableCell>

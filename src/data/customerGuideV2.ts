@@ -4,10 +4,10 @@ import type { GuideTopic } from "@/components/customer/account/GuideV2";
 /** User guide for the new customer app (V2); shown in the app and, read-only, in the admin panel. */
 export const customerGuideV2: GuideTopic[] = [
   { id: "favorite-cards", title: "Favorite Cards", icon: Star, description: "Save up to 10 separate cards for faster rate checks.", steps: [
-    { text: "Tap the star beneath the card artwork in Home's trends section to save or remove that card. Stars do not appear on rate rows." },
+    { text: "Tap the star beside Hide/Show chart in Home's trends section to save or remove that card and its selected currency. Stars do not appear on rate rows." },
     { text: "Tap the star in Home's top bar to open Favorite Cards. Add Favorite lets you pick more cards, up to 10." },
-    { text: "Favorites save only the card, not its currency, format or face value. Each card stays separate; iTunes is not grouped under Apple." },
-    { text: "Open a saved card to see its current rates and select the currency and other trading options. A card without rates stays saved with 'No rates right now'." },
+    { text: "Favorites save the card and selected currency, not its format or face value. The same card can be saved in different currencies; iTunes is not grouped under Apple." },
+    { text: "Open a saved card to see its current rates for the saved currency and select the other trading options. A card without rates in that currency shows 'No rates'." },
     { text: "Tap a saved star to remove it, then Undo to restore it. Use the pencil to select and remove several cards." },
     { text: "Your agent sees the updated list after reopening your App conversation. This prototype saves favorites only for the session." },
   ] },
