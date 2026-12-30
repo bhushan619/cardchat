@@ -1,3 +1,5 @@
+import AssignedSalesPanel from "@/components/admin/AssignedSalesPanel";
+import { assignedSalePlans, planningAgents, useSalePlans } from "@/lib/alertsSales";
 import FavoriteCardsPanel from "@/components/admin/FavoriteCardsPanel";
 import { favoriteDemoConversation } from "@/lib/cardFavorites";
 import { formatDateTime } from "@/lib/dateTime";
@@ -267,6 +269,10 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
   const guestThreads = useGuestThreads();
   const appConversations = useMemo(() => [...rawConversations, favoriteDemoConversation, ...guestConversations(guestThreads)], [guestThreads]);
   const { role } = useAdminRole();
+  const salePlans = useSalePlans();
+  const [previewPlanAgent, setPreviewPlanAgent] = useState("Agent Shera");
+  const [onlyAssignedPlans, setOnlyAssignedPlans] = useState(false);
+  const planAgent = role === "agent" ? "Mike Agent" : role === "finance" ? "" : previewPlanAgent;
   const outreachView = useOutreachView();
   const [tagDefs, setTagDefs] = useState<CustomerTagDef[]>(() => getActiveCustomerTags());
   useEffect(() => {
@@ -602,9 +608,9 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
         const line = pickBusinessNumberFor(c.id);
         matchesAgentScope = line.assignedAgent === currentAgentName;
       }
-      return matchesSearch && matchesAgentScope;
+      return matchesSearch && matchesAgentScope && (channelFilter !== "trtc" || !onlyAssignedPlans || assignedSalePlans(salePlans, c.alias, planAgent).length > 0);
     });
-  }, [conversationsWithTabs, customerSearch, channelFilter, role]);
+  }, [conversationsWithTabs, customerSearch, channelFilter, role, onlyAssignedPlans, salePlans, planAgent]);
 
   const filteredGroups = useMemo(() => {
     if (channelFilter !== "whatsapp") return [];
@@ -1623,8 +1629,12 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
                 </Tooltip>
               </TooltipProvider>
             </div>
+            {channelFilter === "trtc" && planAgent && <div className="space-y-2 border-b p-2">
+              {(role === "super_admin" || role === "team_lead") && <div><p className="mb-1 text-[10px] text-muted-foreground">Prototype: preview an assigned agent</p><Select value={previewPlanAgent} onValueChange={setPreviewPlanAgent}><SelectTrigger aria-label="Preview assigned agent" className="h-8 text-xs"><SelectValue /></SelectTrigger><SelectContent>{planningAgents.map(agent => <SelectItem key={agent} value={agent}>{agent}</SelectItem>)}</SelectContent></Select></div>}
+              <Button size="sm" variant={onlyAssignedPlans ? "secondary" : "outline"} aria-pressed={onlyAssignedPlans} onClick={() => setOnlyAssignedPlans(!onlyAssignedPlans)} className="h-8 w-full text-xs">Assigned sales only</Button>
+            </div>}
             <div className="flex-1 overflow-y-auto">
-              {channelFilter === "trtc" && <OutreachConversationRows rows={outreachChat.rows} activeAlias={outreachAlias} onOpen={outreachChat.open} />}
+              {channelFilter === "trtc" && !onlyAssignedPlans && <OutreachConversationRows rows={outreachChat.rows} activeAlias={outreachAlias} onOpen={outreachChat.open} />}
               {listItems.map((item, index) => {
                 const sectionHeader = renderListSection(index, item.data.id);
                 if (item.kind === "group") {
@@ -1741,6 +1751,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
                         <div className="flex items-center">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span className="text-xs font-semibold truncate">{c.alias}</span>
+                            {channelFilter === "trtc" && assignedSalePlans(salePlans, c.alias, planAgent).length > 0 && <Badge variant="secondary" className="text-[9px]">{assignedSalePlans(salePlans, c.alias, planAgent).length} sales</Badge>}
                             {isGuestConversation(c) && <Badge variant="outline" className="shrink-0 border-warning/40 bg-warning/10 text-warning px-1.5 py-0 text-[10px]">Guest</Badge>}
                             {c.channel === "whatsapp" && c.waNickname && (
                               <span
@@ -2068,6 +2079,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
                   </div>
                 </header>
 
+                {channelFilter === "trtc" && planAgent && !isGuestConversation(selectedConvo) && <AssignedSalesPanel key={`${selectedId}-${planAgent}`} plans={salePlans} alias={selectedConvo.alias} agent={planAgent} />}
                 {/* Group members bar */}
                 {isGroupChat && (
                   <div className="flex items-center gap-2 px-5 py-2 border-b bg-muted/40 shrink-0 overflow-x-auto">

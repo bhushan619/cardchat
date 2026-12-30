@@ -1,8 +1,10 @@
 import type { HomeRate } from "@/lib/customerRateCatalog";
+import { useEffect, useState } from "react";
+import { CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
 
 export type PlanMode = "alert" | "target" | "timed";
 export type SalePlan = {
-  id: string; mode: PlanMode; rate: HomeRate; amount: number; target: number;
+  id: string; customerAlias?: string; mode: PlanMode; rate: HomeRate; amount: number; target: number;
   agent: string; when: string; authorized: boolean; status: "waiting" | "cancelled";
 };
 export const planLabels: Record<PlanMode, string> = { alert: "Price alert", target: "Target sale", timed: "Timed sale" };
@@ -26,4 +28,20 @@ export function loadSalePlans(): SalePlan[] {
 export function saveSalePlans(plans: SalePlan[]): void {
   fallback = plans;
   try { sessionStorage.setItem(key, JSON.stringify(plans)); } catch { /* Current-tab fallback only. */ }
+  window.dispatchEvent(new Event("sale-plans-updated"));
+}
+
+export const planningAgents = ["Agent Shera", "Justin Hardin", "Jamar Norton", "Darwin Alston", "Mike Agent"];
+/** Legacy plans belong to the sample V2 account that originally created them. */
+export function assignedSalePlans(plans: SalePlan[], alias: string, agent: string): SalePlan[] {
+  return plans.filter(p => p.mode !== "alert" && !!agent && p.agent === agent && (p.customerAlias ?? CURRENT_CUSTOMER_ALIAS) === alias);
+}
+export function useSalePlans() {
+  const [plans, setPlans] = useState(loadSalePlans);
+  useEffect(() => {
+    const refresh = () => setPlans(loadSalePlans());
+    window.addEventListener("sale-plans-updated", refresh);
+    return () => window.removeEventListener("sale-plans-updated", refresh);
+  }, []);
+  return plans;
 }

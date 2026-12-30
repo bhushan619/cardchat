@@ -9,9 +9,10 @@ import { PointsAmount } from "@/components/PointsAmount";
 import { formatDateTime } from "@/lib/dateTime";
 import { faceValueLabel } from "@/lib/cardCurrency";
 import type { HomeRate } from "@/lib/customerRateCatalog";
-import { loadSalePlans, saveSalePlans, planError, planLabels, type PlanMode, type SalePlan } from "@/lib/alertsSales";
+import { loadSalePlans, saveSalePlans, planError, planLabels, planningAgents, type PlanMode, type SalePlan } from "@/lib/alertsSales";
 
-const agents = ["Agent Shera", "Justin Hardin", "Jamar Norton", "Darwin Alston"];
+import { CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
+const agents = planningAgents;
 export default function AlertsSalesSheet({ rate, amount, agent = "", onClose }: { rate: HomeRate; amount: number; agent?: string; onClose: () => void }) {
   const [mode, setMode] = useState<PlanMode>(agent ? "target" : "alert");
   const [selectedRate, setSelectedRate] = useState(rate);
@@ -30,7 +31,7 @@ export default function AlertsSalesSheet({ rate, amount, agent = "", onClose }: 
     event.preventDefault();
     const invalid = planError(mode, selectedAmount, Number(target), selectedAgent, when);
     if (invalid) { setError(invalid); return; }
-    const record: SalePlan = { id: editing ?? crypto.randomUUID(), mode, rate: selectedRate, amount: selectedAmount, target: Number(target), agent: mode === "alert" ? "" : selectedAgent, when: mode === "alert" ? "" : when, authorized: mode !== "alert" && authorized, status: "waiting" };
+    const record: SalePlan = { id: editing ?? crypto.randomUUID(), customerAlias: CURRENT_CUSTOMER_ALIAS, mode, rate: selectedRate, amount: selectedAmount, target: Number(target), agent: mode === "alert" ? "" : selectedAgent, when: mode === "alert" ? "" : when, authorized: mode !== "alert" && authorized, status: "waiting" };
     update([record, ...plans.filter(p => p.id !== record.id)]); setSaved(true); setEditing(null); setView("list"); setError(null);
   };
   const edit = (p: SalePlan) => { setMode(p.mode); setSelectedRate(p.rate); setSelectedAmount(p.amount); setTarget(String(p.target)); setSelectedAgent(p.agent); setWhen(p.when); setAuthorized(p.authorized); setEditing(p.id); setError(null); setView("form"); };

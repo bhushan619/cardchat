@@ -182,3 +182,7 @@
 - [x] Restore Confirm Sale → order creation → Order Details.
 - [x] Add Home modal Sell now with the selected quote and unchanged agent chat.
 - [x] Verify submission checks, quote carryover and order list on desktop and phone.
+
+## Assigned sales in agent chat
+- [x] Add customer identity and agent-scoped plan matching to the shared prototype store.
+- [x] Add an assigned-sales chat panel and conversation filter, then test and verify the customer-to-admin flow.
