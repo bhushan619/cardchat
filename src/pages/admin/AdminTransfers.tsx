@@ -24,6 +24,7 @@ type Status = "pending" | "successful" | "failed" | "processing";
 type Transfer = {
   id: string;
   orderId: string;
+  reason: string;
   alias: string;
   amount: number;
   pointsRate: number;
@@ -50,6 +51,7 @@ const seed: Transfer[] = customerWallets.flatMap((w, i) => {
     return {
       id: `${20260311 + ((idx) % 8)}${String(200 + idx).padStart(4, "0")}`,
       orderId: orderPool[idx % orderPool.length],
+      reason: "Order payment",
       alias: w.alias,
       amount: Math.round((w.totalWithdrawals / count) * (0.5 + (j * 0.2))),
       pointsRate: 280 + ((idx * 7) % 41),
@@ -236,11 +238,12 @@ export default function AdminTransfers() {
         </div>
 
         <div className="bg-card border rounded-xl overflow-hidden">
-          <Table className="min-w-[1150px]">
+          <Table className="min-w-[1280px]">
             <TableHeader>
               <TableRow className="bg-muted/50">
                 <TableHead className="text-xs font-semibold">Transfer ID</TableHead>
                 <TableHead className="text-xs font-semibold">Customer</TableHead>
+                <TableHead className="text-xs font-semibold">Reason</TableHead>
                 <TableHead className="text-xs font-semibold text-right">Amount</TableHead>
                 <TableHead className="text-xs font-semibold text-right">Current Balance</TableHead>
                 <TableHead className="text-xs font-semibold text-right">Pts Rate</TableHead>
@@ -268,6 +271,7 @@ export default function AdminTransfers() {
                         <span className="text-sm font-medium">{w.alias}</span>
                       </div>
                     </TableCell>
+                    <TableCell className="max-w-[180px] truncate text-xs text-muted-foreground" title={w.reason}>{w.reason}</TableCell>
                     <TableCell className="text-right text-sm font-semibold"><span className="inline-flex items-center gap-0.5 justify-end"><Coins className="w-3 h-3" />{w.amount.toLocaleString()}</span></TableCell>
                     <TableCell className="text-right text-sm"><span className="inline-flex items-center gap-0.5 justify-end text-muted-foreground"><Coins className="w-3 h-3" />{(balanceByAlias[w.alias] ?? 0).toLocaleString()}</span></TableCell>
                     <TableCell className="text-right text-xs font-mono text-muted-foreground">{w.pointsRate}</TableCell>
@@ -294,7 +298,7 @@ export default function AdminTransfers() {
               })}
               {filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={11} className="text-center py-10 text-muted-foreground text-sm">
+                  <TableCell colSpan={12} className="text-center py-10 text-muted-foreground text-sm">
                     No transfers match your filters
                   </TableCell>
                 </TableRow>
@@ -318,7 +322,7 @@ export default function AdminTransfers() {
                       {totals.balance.toLocaleString()}
                     </span>
                   </TableCell>
-                  <TableCell colSpan={7} />
+                  <TableCell colSpan={8} />
                 </TableRow>
               </TableFooter>
             )}
