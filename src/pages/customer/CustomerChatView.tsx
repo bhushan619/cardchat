@@ -80,7 +80,7 @@ const REPORT_REASONS = [
 ];
 
 
-export default function CustomerChatView({ onBack }: { onBack: () => void }) {
+export default function CustomerChatView({ onBack, agentName = "CardChat Support" }: { onBack: () => void; agentName?: string }) {
   const { navigate, version } = useCustomerNavigation();
   const v2 = version === "v2";
   const { isBlocked } = useBlockedAgents();
@@ -91,7 +91,6 @@ export default function CustomerChatView({ onBack }: { onBack: () => void }) {
   const [expanded, setExpanded] = useState(true);
 
   // Safety: report / block / unblock
-  const [agentName] = useState("CardChat Support");
   const [reportOpen, setReportOpen] = useState(false);
   const [reportMessageId, setReportMessageId] = useState<string | null>(null);
   const [reportedIds, setReportedIds] = useState<string[]>([]);
@@ -427,7 +426,7 @@ export default function CustomerChatView({ onBack }: { onBack: () => void }) {
       {/* Order Details Modal */}
       {showOrder && v2 && (
         <BottomSheet label="Order details" onClose={() => setShowOrder(false)}>
-          <OrderDetail order={accountOrderView({ id: selectedOrder.id, cardType: selectedOrder.cardType, totalFaceValue: selectedOrder.amount, rate: selectedOrder.rate, totalPayout: selectedOrder.payout, status: selectedOrder.status, date: "2026-03-18T10:37:00", bank: "" })} onBack={() => setShowOrder(false)} onSupport={() => setShowOrder(false)} />
+          <OrderDetail order={accountOrderView({ id: selectedOrder.id, cardType: selectedOrder.cardType, totalFaceValue: selectedOrder.amount, rate: selectedOrder.rate, totalPayout: selectedOrder.payout, status: selectedOrder.status, date: "2026-03-18T10:37:00", bank: "" })} onBack={() => setShowOrder(false)} />
         </BottomSheet>
       )}
       {showOrder && !v2 && (

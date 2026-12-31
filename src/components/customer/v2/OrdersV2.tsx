@@ -17,6 +17,7 @@ import { formatClock, formatDuration, orderTiming } from "@/lib/orderTiming";
 import { cn } from "@/lib/utils";
 import { Chip, V2TopBar, v2Primary } from "./V2Kit";
 import { AgentHelpSheet } from "@/components/customer/CardUnavailable";
+import ContactSupportSheet from "@/components/customer/ContactSupport";
 
 export type OrderSimulation = "success" | "failed" | "timeout";
 type OrderActions = {
@@ -265,13 +266,18 @@ function LegacyOrderDetail({ order, now = Date.now(), onBack, onSupport }: { ord
 }
 
 /** Reference layout shared by My orders and the calculator-led sale flow. */
-export function OrderDetail({ order, now = Date.now(), onBack, onSupport, onOrders, onSimulate, onHelp }: {
-  order: OrderView; now?: number; onBack: () => void; onSupport: () => void; onOrders?: () => void;
+export function OrderDetail({ order, now = Date.now(), onBack, onOrders, onSimulate, onHelp }: {
+  order: OrderView; now?: number; onBack: () => void; onOrders?: () => void;
 } & OrderActions) {
   const { navigate } = useCustomerNavigation();
   const [viewOrder, setViewOrder] = useState(false);
   const [agentSheet, setAgentSheet] = useState(false);
-  if (order.status === "failed" || viewOrder) return <LegacyOrderDetail order={order} now={now} onBack={viewOrder ? () => setViewOrder(false) : onBack} onSupport={onSupport} />;
+  const [supportSheet, setSupportSheet] = useState(false);
+  const support = supportSheet ? <ContactSupportSheet orderId={order.id} onClose={() => setSupportSheet(false)} /> : null;
+  if (order.status === "failed" || viewOrder) return <>
+    <LegacyOrderDetail order={order} now={now} onBack={viewOrder ? () => setViewOrder(false) : onBack} onSupport={() => setSupportSheet(true)} />
+    {support}
+  </>;
   const done = order.status === "success";
   const timing = order.timing ? orderTiming(order.timing, now) : null;
   const overdue = timing?.overdue ?? false;
@@ -279,7 +285,7 @@ export function OrderDetail({ order, now = Date.now(), onBack, onSupport, onOrde
   const agent = order.agentName ? customerContacts.find(a => a.name.toLowerCase().replace(/^agent\s+/, "") === order.agentName!.toLowerCase().replace(/^agent\s+/, "")) : undefined;
   // A delayed order without an agent lets the customer pick one and sends them the order details.
   const canMessageAgent = !done && overdue && !order.agentName && !!timing;
-  const chat = () => agent ? navigate("/customer/chat", { state: { chatId: String(agent.id) } }) : canMessageAgent ? setAgentSheet(true) : onSupport();
+  const chat = () => agent ? navigate("/customer/chat", { state: { chatId: String(agent.id) } }) : canMessageAgent ? setAgentSheet(true) : setSupportSheet(true);
   const messageAgent = (name: string) => {
     if (!timing) return;
     if (order.sellOrderId) onHelp?.(order.sellOrderId, name);
@@ -351,6 +357,7 @@ export function OrderDetail({ order, now = Date.now(), onBack, onSupport, onOrde
           {!done && <MessageCircle className="h-[18px] w-[18px]" />}{done ? "View Order" : agent ? `Chat with ${order.agentName}` : canMessageAgent ? "Message an agent" : "Contact Support"}
         </button>
       </div>
+      {support}
       {agentSheet && <AgentHelpSheet title="Message an agent" text={`Order ${order.id} has passed its processing target. Choose an agent and we’ll send them the order details.`} closeLabel="Close agent list" onClose={() => setAgentSheet(false)} onChat={messageAgent} />}
     </div>
   );
@@ -359,8 +366,8 @@ export function OrderDetail({ order, now = Date.now(), onBack, onSupport, onOrde
 const FILTER_TEXT: Record<OrderFilter, string> = { all: "All", active: "Active", success: STATUS_LABEL.success, failed: STATUS_LABEL.failed };
 
 /** V2 My orders: summary, status chips, grouped order cards and the order detail. The filter and open order live in the URL. */
-export default function OrdersV2({ orders, now, onBack, onSupport, onSell, onSimulate, onHelp }: {
-  orders: OrderView[]; now: number; onBack: () => void; onSupport: () => void; onSell: () => void;
+export default function OrdersV2({ orders, now, onBack, onSell, onSimulate, onHelp }: {
+  orders: OrderView[]; now: number; onBack: () => void; onSell: () => void;
 } & OrderActions) {
   const [params, setParams] = useSearchParams();
   const raw = params.get("filter") as OrderFilter;
@@ -372,7 +379,7 @@ export default function OrdersV2({ orders, now, onBack, onSupport, onSell, onSim
   }, { replace: true });
 
   const open = orders.find((o) => o.id === params.get("order"));
-  if (open) return <OrderDetail key={open.id} order={open} now={now} onBack={() => setParam("order", null)} onOrders={() => setParam("order", null)} onSupport={onSupport} onSimulate={onSimulate} onHelp={onHelp} />;
+  if (open) return <OrderDetail key={open.id} order={open} now={now} onBack={() => setParam("order", null)} onOrders={() => setParam("order", null)} onSimulate={onSimulate} onHelp={onHelp} />;
 
   const summary = ordersSummary(orders, now);
   const shown = orders.filter((o) => matchesOrderFilter(o, filter));

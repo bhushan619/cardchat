@@ -14,6 +14,7 @@ import { creditedTotal, ME_REWARD_ALIAS, useRewardState } from "@/lib/newUserRew
 import { bestFinish, compactVolume, highestAward, ME_ALIAS, MY_HISTORY, tierLevel } from "@/lib/rankingV2";
 import { cn } from "@/lib/utils";
 import EditProfileV2 from "@/components/customer/account/EditProfileV2";
+import ContactSupportSheet from "@/components/customer/ContactSupport";
 import { loadProfileV2, saveProfileV2 } from "@/lib/customerProfileV2";
 import { maskEmail } from "@/lib/authV2";
 
@@ -23,10 +24,11 @@ const RANKING = "/customer/ranking-v2";
 
 /** New-version Me page beside the current one; its sections open the current Me page's screens. */
 export default function CustomerMeV2() {
-  const { navigate, destination, version } = useCustomerNavigation();
+  const { navigate, version } = useCustomerNavigation();
   const [shown, setShown] = useState(true);
   const [profile, setProfile] = useState(loadProfileV2);
   const [editing, setEditing] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
   const rewardMe = useRewardState().participants.find((p) => p.alias === ME_REWARD_ALIAS);
   const rewardCredit = rewardMe ? creditedTotal(rewardMe) : 0;
   const openSection = (section: string) => navigate(CURRENT_ME, { state: { openSection: section } });
@@ -70,7 +72,7 @@ export default function CustomerMeV2() {
             </p>
             {profile.whatsapp && <p className="mt-1 text-xs text-muted-foreground">WhatsApp · {profile.whatsapp}</p>}
           </div>
-          <Link to={destination("/customer/chat")} aria-label="Contact support" className="rounded-full p-2 hover:bg-secondary"><Headset className="h-6 w-6" /></Link>
+          <button type="button" onClick={() => setSupportOpen(true)} aria-label="Contact support" className="rounded-full p-2 hover:bg-secondary"><Headset className="h-6 w-6" /></button>
         </header>
 
         <section className="relative mt-7" aria-label="Available points">
@@ -155,6 +157,7 @@ export default function CustomerMeV2() {
         </Link>
       </div>
       {editing && <EditProfileV2 profile={profile} onClose={() => setEditing(false)} onSave={next => { saveProfileV2(next); setProfile(next); setEditing(false); toast.success("Profile updated"); }} />}
+      {supportOpen && <ContactSupportSheet onClose={() => setSupportOpen(false)} />}
     </CustomerLayout>
   );
 }

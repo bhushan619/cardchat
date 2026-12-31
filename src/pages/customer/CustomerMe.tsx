@@ -27,6 +27,7 @@ import { isVip, CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
 import { Crown, ChevronLeft } from "lucide-react";
 import PasskeySettings from "@/components/customer/PasskeySettings";
 import { AccountHeader } from "@/components/customer/account/AccountParts";
+import ContactSupportSheet from "@/components/customer/ContactSupport";
 import { PointMark, PointsAmount } from "@/components/PointsAmount";
 import { BankAccountsV2, SecurityV2, SettingsV2 } from "@/components/customer/account/AccountScreensV2";
 
@@ -59,6 +60,7 @@ export default function CustomerMe() {
   const [newBankName, setNewBankName] = useState("");
   const [newAccountNumber, setNewAccountNumber] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<CustomerOrder | null>(null);
+  const [supportOrderId, setSupportOrderId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<"all" | CustomerVisibleStatus>("all");
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [editStep, setEditStep] = useState<"info" | "verify_current" | "verify_new" | "success">("info");
@@ -913,11 +915,12 @@ export default function CustomerMe() {
           </div>
 
           {selectedOrder.status === "failed" && (
-            <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+            <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90" onClick={() => setSupportOrderId(selectedOrder.id)}>
               Contact Support
             </Button>
           )}
         </div>
+        {supportOrderId && <ContactSupportSheet orderId={supportOrderId} onClose={() => setSupportOrderId(null)} />}
       </div>
     );
   }

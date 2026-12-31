@@ -122,7 +122,7 @@ export default function CustomerSellV2() {
             <OrdersV2
               orders={orderViews(ACCOUNT_ORDERS, orders, now, timedSampleOrders(sampleAnchor()))} now={now}
               onBack={() => params.get("view") === "orders" && stack.length === 2 ? navigate("/customer/me-v2") : back()}
-              onSupport={() => navigate("/customer/chat")} onSell={toCalculator} onSimulate={simulate} onHelp={recordHelp}
+              onSell={toCalculator} onSimulate={simulate} onHelp={recordHelp}
             />
           )}
           {screen.page === "detail" && (() => {

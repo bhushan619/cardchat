@@ -46,6 +46,10 @@ export default function CustomerChat() {
   }, [v2, agentChatId, params, setParams]);
 
   const rateState = location.state as any;
+  if (rateState?.supportAgent) {
+    if (v2) return <RateAgentChat agent={rateState.supportAgent} support supportOrderId={rateState.supportOrderId} />;
+    return <CustomerChatView agentName={rateState.supportAgent} onBack={() => navigate("/customer/chat", { replace: true, state: null })} />;
+  }
   if (customerVersion(location.pathname, location.search) === "v2" && rateState?.v2Agent && (rateState?.v2Rate || rateState?.v2Card || rateState?.v2Order)) {
     return <RateAgentChat rate={rateState.v2Rate} card={rateState.v2Card} order={rateState.v2Order} agent={rateState.v2Agent} />;
   }
