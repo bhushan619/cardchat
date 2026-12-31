@@ -1,3 +1,4 @@
+import { publishSessionKey, shareSessionKey } from "@/lib/sharedSession";
 import { useEffect, useState } from "react";
 
 /**
@@ -213,12 +214,14 @@ export function getOutreachState(): OutreachState {
     }
   } catch { /* fall through to fresh sample data */ }
   const fresh = seedOutreach(Date.now());
-  saveOutreachState(fresh);
+  saveOutreachState(fresh, false);
   return fresh;
 }
-export function saveOutreachState(state: OutreachState) {
+shareSessionKey(KEY, EVENT, () => { memory = null; });
+/** `share` is false only when writing fresh sample data. */
+export function saveOutreachState(state: OutreachState, share = true) {
   memory = state;
-  try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch { /* keep the current-tab copy */ }
+  try { sessionStorage.setItem(KEY, JSON.stringify(state)); if (share) publishSessionKey(KEY); } catch { /* keep the current-tab copy */ }
   if (typeof window !== "undefined") window.dispatchEvent(new Event(EVENT));
 }
 export const resetOutreachState = () => saveOutreachState(seedOutreach(Date.now()));

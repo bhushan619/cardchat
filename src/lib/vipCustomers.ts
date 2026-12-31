@@ -1,3 +1,4 @@
+import { publishSessionKey, shareSessionKey } from "@/lib/sharedSession";
 // Shared VIP customer store (prototype: sessionStorage-backed, volatile).
 // Administrators set / cancel a customer's VIP status from the Customers page.
 
@@ -5,6 +6,7 @@ const KEY = "cardchat_vip_customers_v2";
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
+shareSessionKey(KEY, undefined, () => listeners.forEach((l) => l()));
 
 // Seed: customers already tagged "VIP" in mock data (incl. the demo customer app account).
 const SEED = ["A7X3KP", "R4P8TN", "W8T4FJ", "J4D9KP"];
@@ -46,6 +48,7 @@ export function setVip(alias: string, vip: boolean) {
     ? Array.from(new Set([...current, alias]))
     : current.filter((a) => a !== alias);
   write(next);
+  publishSessionKey(KEY);
   listeners.forEach((l) => l());
 }
 

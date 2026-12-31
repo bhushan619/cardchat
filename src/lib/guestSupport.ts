@@ -1,3 +1,4 @@
+import { publishSessionKey, shareSessionKey } from "@/lib/sharedSession";
 import { useEffect, useState } from "react";
 import type { conversations } from "@/data/mock";
 
@@ -15,12 +16,14 @@ export interface GuestThread {
   source: "sign_in_help";
   messages: SupportMessage[];
 }
+shareSessionKey(KEY, EVENT);
 export function loadGuestThreads(): GuestThread[] {
   try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); }
   catch { return []; }
 }
 function save(threads: GuestThread[]) {
   sessionStorage.setItem(KEY, JSON.stringify(threads));
+  publishSessionKey(KEY);
   window.dispatchEvent(new Event(EVENT));
 }
 export function startGuestThread(email = ""): GuestThread {

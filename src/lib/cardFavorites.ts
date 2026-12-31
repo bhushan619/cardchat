@@ -1,3 +1,4 @@
+import { publishSessionKey, shareSessionKey } from "@/lib/sharedSession";
 import { useEffect, useState } from "react";
 import { conversations } from "@/data/mock";
 import { rateCards, rateCurrencies, customerRates, findCustomerRate } from "@/lib/customerRateCatalog";
@@ -10,6 +11,7 @@ export type CardFavorite = { card: string; currency: string; addedAt: string };
 export type FavoriteState = Record<string, CardFavorite[]>;
 const listeners = new Set<() => void>();
 let fallback: FavoriteState | undefined;
+shareSessionKey(FAVORITES_KEY, undefined, () => listeners.forEach(listener => listener()));
 let storageUnavailable = false;
 
 /** An explicit sample conversation for the same account used by V2 Home. No financial effects. */
@@ -85,7 +87,7 @@ export function getFavoriteState(): FavoriteState {
 export function setCustomerFavorites(alias: string, list: CardFavorite[]) {
   const state = { ...getFavoriteState(), [alias]: list.slice(0, FAVORITES_LIMIT) };
   fallback = state;
-  try { sessionStorage.setItem(FAVORITES_KEY, JSON.stringify(state)); storageUnavailable = false; } catch { storageUnavailable = true; }
+  try { sessionStorage.setItem(FAVORITES_KEY, JSON.stringify(state)); storageUnavailable = false; publishSessionKey(FAVORITES_KEY); } catch { storageUnavailable = true; }
   listeners.forEach(listener => listener());
 }
 export function useFavoriteState() {

@@ -38,3 +38,16 @@ describe("orders shared between tabs of the same browser", () => {
     expect(sessionStorage.getItem("adminAuth")).toBeNull();
   });
 });
+
+describe("a newly opened tab asks for everything at once", () => {
+  beforeEach(() => sessionStorage.clear());
+
+  it("sends each record it holds, then says it is done", () => {
+    sessionStorage.setItem(SELL_ORDERS_KEY, order("C"));
+    const reply = vi.fn();
+    receiveSharedMessage({ type: "hello" }, reply);
+    const types = reply.mock.calls.map(([m]) => m.type);
+    expect(reply).toHaveBeenCalledWith(expect.objectContaining({ type: "snapshot", key: SELL_ORDERS_KEY, value: order("C") }));
+    expect(types[types.length - 1]).toBe("done");
+  });
+});

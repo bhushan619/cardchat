@@ -1,6 +1,7 @@
 // Order processing targets, delay compensation and the admin Processing Times report.
 // Prototype only: settings and records are session-scoped samples. Compensation shown here is
 // simulated and never changes a wallet; real credits need server-side records linked to the order.
+import { publishSessionKey, shareSessionKey } from "@/lib/sharedSession";
 import { useEffect, useState } from "react";
 
 export const MINUTE_MS = 60_000;
@@ -204,12 +205,14 @@ function store(): Store {
     if (parsed?.settings?.rules && Array.isArray(parsed.records)) return (memory = parsed);
   } catch { /* fall through to fresh sample data */ }
   const fresh: Store = { settings: { version: 1, rules: DEFAULT_TIMING_RULES, history: [] }, records: seedProcessingRecords(Date.now()) };
-  write(fresh);
+  write(fresh, false);
   return fresh;
 }
-function write(next: Store) {
+shareSessionKey(KEY, EVENT, () => { memory = null; });
+/** `share` is false only when writing fresh sample data. */
+function write(next: Store, share = true) {
   memory = next;
-  try { sessionStorage.setItem(KEY, JSON.stringify(next)); } catch { /* keep the current-tab copy */ }
+  try { sessionStorage.setItem(KEY, JSON.stringify(next)); if (share) publishSessionKey(KEY); } catch { /* keep the current-tab copy */ }
   if (typeof window !== "undefined") window.dispatchEvent(new Event(EVENT));
 }
 

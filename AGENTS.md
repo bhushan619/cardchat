@@ -40,4 +40,4 @@
 
 - Share order-linked buyer selections and acceptance results through orderBuyers across Orders and admin chat; never infer a buyer from the support agent or fabricate a buyer for unassigned orders.
 
-- Share session-scoped stores that both customer and admin screens read (self-service orders, sale plans, order buyers) through sharedSession, which mirrors sessionStorage between open tabs over BroadcastChannel; data still ends with the browser session and never reaches other devices.
+- Share every session-scoped store that both customer and admin screens read through sharedSession (BroadcastChannel mirror of sessionStorage, hydrated in main.tsx before first render); publish real changes only, never sample-data seeding, and clear any in-memory copy in onAdopt. Data still ends with the browser session and never reaches other devices.

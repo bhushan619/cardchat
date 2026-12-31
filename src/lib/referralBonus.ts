@@ -1,3 +1,4 @@
+import { publishSessionKey, shareSessionKey } from "@/lib/sharedSession";
 // Referral bonus configuration (prototype — persisted in sessionStorage)
 
 export type ReferralBonusSettings = {
@@ -22,6 +23,8 @@ const defaultReferralBonus: ReferralBonusSettings = {
   codeValidityDays: 7,
 };
 
+shareSessionKey(KEY);
+
 export function getReferralBonus(): ReferralBonusSettings {
   try {
     const raw = sessionStorage.getItem(KEY);
@@ -35,6 +38,7 @@ export function getReferralBonus(): ReferralBonusSettings {
 export function setReferralBonus(s: ReferralBonusSettings) {
   try {
     sessionStorage.setItem(KEY, JSON.stringify(s));
+    publishSessionKey(KEY);
   } catch {
     /* ignore */
   }

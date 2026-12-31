@@ -1,3 +1,4 @@
+import { publishSessionKey, shareSessionKey } from "@/lib/sharedSession";
 import { useEffect, useState } from "react";
 
 /** New User 7-Day Trading Reward: rules, statuses and the session-scoped prototype store. */
@@ -191,14 +192,16 @@ export function getRewardState(): RewardState {
     }
   } catch { /* fall through to a fresh state */ }
   const fresh = seed(Date.now());
-  saveRewardState(fresh);
+  saveRewardState(fresh, false);
   return fresh;
 }
 
 let memory: RewardState | null = null;
-export function saveRewardState(state: RewardState) {
+shareSessionKey(KEY, EVENT, () => { memory = null; });
+/** `share` is false only when writing fresh sample data, which must not replace another tab's records. */
+export function saveRewardState(state: RewardState, share = true) {
   memory = state;
-  try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch { /* keep the current-tab copy */ }
+  try { sessionStorage.setItem(KEY, JSON.stringify(state)); if (share) publishSessionKey(KEY); } catch { /* keep the current-tab copy */ }
   if (typeof window !== "undefined") window.dispatchEvent(new Event(EVENT));
 }
 const current = () => memory ?? (memory = getRewardState());
