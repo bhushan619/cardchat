@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { publishSessionKey, shareSessionKey } from "@/lib/sharedSession";
 
 export type OrderBuyer = { id?: string; name: string; information?: string; rate?: number; status: "pending" | "accepted" | "review"; selectedAt: string; acceptedAt?: string };
 export const ORDER_BUYERS_KEY = "cc_order_buyers";
 const EVENT = "order-buyers-updated";
+shareSessionKey(ORDER_BUYERS_KEY, EVENT);
 // Existing Orders fixtures, shared with the agent view. Never assign these to new orders.
 const samples: Record<string, OrderBuyer> = {
   "ORD-20260318-001": { name: "Liu Yang", status: "accepted", selectedAt: "2026-03-18T10:37:00", acceptedAt: "2026-03-18T10:38:00" },
@@ -15,6 +17,7 @@ export function loadOrderBuyers(): Record<string, OrderBuyer> {
 }
 export function saveOrderBuyer(orderId: string, buyer: OrderBuyer) {
   sessionStorage.setItem(ORDER_BUYERS_KEY, JSON.stringify({ ...loadOrderBuyers(), [orderId]: buyer }));
+  publishSessionKey(ORDER_BUYERS_KEY);
   window.dispatchEvent(new Event(EVENT));
 }
 export function updateOrderBuyerResult(orderId: string, result: string, at = new Date().toISOString()) {

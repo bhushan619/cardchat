@@ -39,3 +39,5 @@
 - Keep card-only favorites and their session store in src/lib/cardFavorites across V2, Customers and App Messages; conversation panels snapshot on open, and export permissions are prototype-only until server authorization exists.
 
 - Share order-linked buyer selections and acceptance results through orderBuyers across Orders and admin chat; never infer a buyer from the support agent or fabricate a buyer for unassigned orders.
+
+- Share session-scoped stores that both customer and admin screens read (self-service orders, sale plans, order buyers) through sharedSession, which mirrors sessionStorage between open tabs over BroadcastChannel; data still ends with the browser session and never reaches other devices.

@@ -11,7 +11,7 @@ import OrdersV2 from "@/components/customer/v2/OrdersV2";
 import { getTimingSettings } from "@/lib/orderTiming";
 import { ACCOUNT_ORDERS, orderViews, sampleAnchor, timedSampleOrders } from "@/lib/customerOrders";
 import {
-  defaultSellQuote, createSellOrder, hasSellCurrency, isOrderCompleted, loadSellOrders, recordSellOrderHelp, resolveSellOrder, saveSellOrders, sellCardName, sellOrderStatus, timeOutSellOrder,
+  defaultSellQuote, createSellOrder, hasSellCurrency, isOrderCompleted, loadSellOrders, recordSellOrderHelp, resolveSellOrder, SELL_ORDERS_EVENT, saveSellOrders, sellCardName, sellOrderStatus, timeOutSellOrder,
   quoteFromHomeRate, type SellOrder as Order, type SellQuote,
 } from "@/lib/sellFlow";
 
@@ -55,6 +55,13 @@ export default function CustomerSellV2() {
     const timer = setTimeout(() => setAlerts((prev) => prev.filter((id) => !fresh.includes(id))), BANNER_MS);
     return () => clearTimeout(timer);
   }, [now, orders]);
+
+  // Pick up results recorded in another tab of the same browser, such as an admin outcome.
+  useEffect(() => {
+    const refresh = () => setOrders(loadSellOrders());
+    window.addEventListener(SELL_ORDERS_EVENT, refresh);
+    return () => window.removeEventListener(SELL_ORDERS_EVENT, refresh);
+  }, []);
 
   const make = (screen: NewScreen): Screen => ({ ...screen, key: nextKey.current++ }) as Screen;
   const push = (screen: NewScreen) => setStack((prev) => [...prev, make(screen)]);

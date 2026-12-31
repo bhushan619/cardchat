@@ -1,3 +1,4 @@
+import { publishSessionKey, shareSessionKey } from "@/lib/sharedSession";
 import type { HomeRate } from "@/lib/customerRateCatalog";
 import { useEffect, useState } from "react";
 import { CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
@@ -21,13 +22,14 @@ export function planError(mode: PlanMode, amount: number, target: number, agent:
 }
 const key = "cardchat_alerts_sales_prototype";
 let fallback: SalePlan[] = [];
+shareSessionKey(key, "sale-plans-updated");
 export function loadSalePlans(): SalePlan[] {
   try { const raw = sessionStorage.getItem(key); const parsed = raw ? JSON.parse(raw) : fallback; return Array.isArray(parsed) ? parsed : []; }
   catch { return fallback; }
 }
 export function saveSalePlans(plans: SalePlan[]): void {
   fallback = plans;
-  try { sessionStorage.setItem(key, JSON.stringify(plans)); } catch { /* Current-tab fallback only. */ }
+  try { sessionStorage.setItem(key, JSON.stringify(plans)); publishSessionKey(key); } catch { /* Current-tab fallback only. */ }
   window.dispatchEvent(new Event("sale-plans-updated"));
 }
 

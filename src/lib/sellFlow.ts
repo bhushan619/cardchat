@@ -2,6 +2,7 @@
 // quotes, orders and wallet credits here are simulated and never reach the sales system.
 
 import { CURRENT_CUSTOMER_ALIAS } from "@/lib/vipCustomers";
+import { publishSessionKey, shareSessionKey } from "@/lib/sharedSession";
 import { findCustomerRate, rateCards, rateCurrencies, cardHasCurrency, customerRates, type HomeRate } from "@/lib/customerRateCatalog";
 // Preserve the original four indexes so earlier saved receipts retain their identity.
 export const SELL_BRANDS = ["Razer", "iTunes", "Steam", "Amazon", ...rateCards.filter(c => !["Razer Gold", "iTunes US", "Steam US", "Amazon US"].includes(c))];
@@ -151,6 +152,8 @@ export function recordSellOrderHelp(orders: SellOrder[], id: string, agent: stri
   return orders.map((o) => o.id === id && !o.help ? { ...o, help: { agent, at: now } } : o);
 }
 
+shareSessionKey(SELL_ORDERS_KEY, SELL_ORDERS_EVENT);
+
 export function loadSellOrders(): SellOrder[] {
   try {
     const raw = sessionStorage.getItem(SELL_ORDERS_KEY);
@@ -164,6 +167,7 @@ export function loadSellOrders(): SellOrder[] {
 export function saveSellOrders(orders: SellOrder[]): void {
   try {
     sessionStorage.setItem(SELL_ORDERS_KEY, JSON.stringify(orders));
+    publishSessionKey(SELL_ORDERS_KEY);
     window.dispatchEvent(new Event(SELL_ORDERS_EVENT));
   } catch {
     // Storage full or blocked: the orders stay in memory for this visit.
