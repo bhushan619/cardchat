@@ -331,6 +331,10 @@ export function OrderDetail({ order, now = Date.now(), onBack, onOrders, onSimul
             <div className="relative flex flex-col items-center"><Timer className="mb-1 h-5 w-5" /><p role="timer" aria-live="off" className="font-heading text-[34px] font-bold leading-10 tabular-nums">{formatClock(overdue ? timing.overdueMs : timing.remainingMs)}</p><p className="text-[13px] font-bold">{overdue ? "Overdue" : "Time left"}</p></div>
           </div>}
           <div className="pb-5 pt-4 text-center"><h2 className="font-heading text-[22px] font-bold">{overdue ? "Still processing" : "Checking your card"}</h2><p className="mx-auto mt-2 max-w-[310px] text-[13px] leading-5 text-muted-foreground">{overdue ? "Your order is taking longer than expected. We’ll notify you when it’s done." : "You can leave this page. We’ll let you know when your order is complete."}</p></div>
+          {overdue && <section role="status" aria-label="Delay compensation reminder" className="mb-4 flex items-center gap-3 rounded-2xl border-2 border-primary/40 bg-primary/10 p-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Wallet className="h-5 w-5" /></span>
+            <div><p className="text-base font-bold text-foreground">Your patience counts.</p><p className="mt-1 text-[13px] font-medium leading-5 text-foreground">Eligible delay compensation is automatic after a successful sale.</p></div>
+          </section>}
           <section aria-label="Order info" className="space-y-2.5 rounded-2xl border bg-card p-4">
             <DetailRow label="Order number">{order.id}</DetailRow>
             <DetailRow label="Sale method">{order.method ?? "Not recorded"}</DetailRow>
@@ -349,7 +353,6 @@ export function OrderDetail({ order, now = Date.now(), onBack, onOrders, onSimul
               ))}
             </div>
           </div>}
-          {overdue && <p className="mt-4 flex gap-2 text-xs leading-5 text-muted-foreground"><Wallet className="mt-0.5 h-4 w-4 shrink-0" />If your sale succeeds, any delay compensation will be credited automatically.</p>}
         </>}
       </div>
       <div className="shrink-0 px-5 pb-6 pt-3">
