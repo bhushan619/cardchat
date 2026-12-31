@@ -1,5 +1,7 @@
+import { useOrderBuyers, updateOrderBuyerResult } from "@/lib/orderBuyers";
+import OrderBuyerDetails, { BuyerSummary } from "@/components/admin/OrderBuyerDetails";
 import AssignedSalesPanel from "@/components/admin/AssignedSalesPanel";
-import SelfServiceOrdersPanel from "@/components/admin/SelfServiceOrders";
+import SelfServiceOrdersPanel, { SelfServiceFollowUpMessages } from "@/components/admin/SelfServiceOrders";
 import { assignedSalePlans, planningAgents, useSalePlans } from "@/lib/alertsSales";
 import FavoriteCardsPanel from "@/components/admin/FavoriteCardsPanel";
 import { favoriteDemoConversation } from "@/lib/cardFavorites";
@@ -267,6 +269,7 @@ const MOCK_OCR_CODES = ["XJVK-2P9M-4QHR-7TLB", "X7N3-9LMK-2WQV-8CHP", "AAPL-4827
 type CustomerNotes = Record<string, { remark: string; tags: string[] }>;
 
 export default function AdminMessages({ channelFilter = "trtc" }: { channelFilter?: "trtc" | "whatsapp" } = {}) {
+  const orderBuyers = useOrderBuyers();
   const guestThreads = useGuestThreads();
   const appConversations = useMemo(() => [...rawConversations, favoriteDemoConversation, ...guestConversations(guestThreads)], [guestThreads]);
   const { role } = useAdminRole();
@@ -1307,6 +1310,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
           ? simulatedResult
           : results[Math.floor(Math.random() * results.length)];
       setCardlightResults((prev) => ({ ...prev, [orderId]: resolvedResult }));
+      updateOrderBuyerResult(orderId, resolvedResult);
       if (resolvedResult === "successful") {
         independentOrders.update(orderId, "in_trade", false, "buyer_complete");
       }
@@ -1476,6 +1480,8 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
           </div>
           <p className="text-[10px] text-muted-foreground mt-1">{header.desc}</p>
         </div>
+
+        {statusOrder && <div className="px-3 pt-3"><BuyerSummary orderId={statusOrder.id} buyer={orderBuyers[statusOrder.id]} /></div>}
 
         {/* Card info */}
         {statusOrder && (
@@ -2119,6 +2125,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
 
                 {/* Messages */}
                 <div className="flex-1 overflow-y-auto p-5 space-y-3">
+                  {channelFilter === "trtc" && !isGuestConversation(selectedConvo) && <SelfServiceFollowUpMessages alias={selectedConvo.alias} />}
                   {localMessages.map((msg, msgIdx) => {
                     if (msg.isSystemNote) {
                       return (
@@ -2677,6 +2684,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
                                   </div>
                                 </div>
                               </div>
+                              <div className="py-2"><BuyerSummary orderId={o.id} buyer={orderBuyers[o.id]} /></div>
                               {section === "Active" && <div className="px-2.5 pb-2.5">
                                 <OrderProcessingActions entry={o} onAction={(action) => processListedOrder(o, action)} />
                               </div>}
@@ -2903,11 +2911,6 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
                   const cardNumber =
                     detailOrder.cardNumbers.length > 0 ? detailOrder.cardNumbers.join(", ") : fallbackCardNumber;
                   const orderCode = detailOrder.id;
-                  const mockNicknames = ["肖捺", "王伟", "李娜", "Chen Yu", "Zhang Min", "Liu Yang"];
-                  const buyerNickname =
-                    (detailOrder as any).buyerNickname ||
-                    (detailOrder as any).buyer ||
-                    mockNicknames[seedNum % mockNicknames.length];
                   const cardStatusMap: Record<string, string> = {
                     "0": "Pending",
                     "1": "Verified",
@@ -3152,25 +3155,7 @@ export default function AdminMessages({ channelFilter = "trtc" }: { channelFilte
                         </div>
                       </div>
 
-                      {/* Buyer Details — full width below the grid */}
-                      <div className="pt-4 border-t">
-                        <h4 className="font-heading font-semibold text-sm mb-3">Buyer Details</h4>
-                        <div className="grid grid-cols-2 gap-x-8 gap-y-2.5 max-w-2xl">
-                          {[
-                            ["Buyer Nickname", buyerNickname],
-                            ["Card Status", cardStatus],
-                            ["Checked", checked],
-                            ["Create Time", createTime],
-                          ]
-                            .filter(([, v]) => v !== "—" && v !== "" && v != null)
-                            .map(([label, value]) => (
-                              <div key={label} className="flex justify-between text-sm">
-                                <span className="text-muted-foreground">{label}</span>
-                                <span className="font-medium break-all">{value}</span>
-                              </div>
-                            ))}
-                        </div>
-                      </div>
+                      <OrderBuyerDetails buyer={orderBuyers[detailOrder.id]} />
                     </div>
                   );
                 })()}

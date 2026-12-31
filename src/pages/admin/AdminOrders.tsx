@@ -1,5 +1,8 @@
 import { formatDateTime } from "@/lib/dateTime";
-import { useState } from "react";
+import { Fragment, useState } from "react";
+import OrderBuyerDetails from "@/components/admin/OrderBuyerDetails";
+import { useOrderBuyers } from "@/lib/orderBuyers";
+import { orderAmounts, orderMatchesDates } from "@/lib/adminOrderDetails";
 import { useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import ProcessingTimes from "@/components/admin/ProcessingTimes";
@@ -155,15 +158,20 @@ function CopyableValue({ value }: { value: string }) {
   return (
     <span className="inline-flex items-center gap-1 font-medium">
       {value}
-      <button onClick={handleCopy} className="text-muted-foreground hover:text-primary transition-colors">
+      <button aria-label={`Copy ${value}`} onClick={handleCopy} className="text-muted-foreground hover:text-primary transition-colors">
         <Copy className="w-3 h-3" />
       </button>
     </span>
   );
 }
 
+function DetailRow({ label, children, divided = false }: { label: string; children: React.ReactNode; divided?: boolean }) {
+  return <div className={cn("flex justify-between items-center gap-4", divided && "py-3 first:pt-0")}><dt className="text-muted-foreground shrink-0">{label}</dt><dd className="text-right font-medium">{children}</dd></div>;
+}
+
 export default function AdminOrders() {
   const independentOrders = useIndependentOrders();
+  const buyers = useOrderBuyers();
   const [viewParams, setViewParams] = useSearchParams();
   const [createdOrders] = useState(() => {
     try {
@@ -203,13 +211,14 @@ export default function AdminOrders() {
       o.customer.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === "all" || o.status === statusFilter;
     const matchesType = cardTypeFilter === "all" || o.cardType === cardTypeFilter;
-    return matchesSearch && matchesStatus && matchesType && orderMatchesSource(o.source, sourceFilter);
+    return matchesSearch && matchesStatus && matchesType && orderMatchesSource(o.source, sourceFilter) && orderMatchesDates(o.created, dateFrom, dateTo);
   });
 
   const handleExportCSV = () => {
     const headers = [
       "Alias",
-      "Card Type",
+      "Order ID",
+      "Card Code",
       "Source",
       "Transfer Status",
       "Points price",
@@ -221,10 +230,10 @@ export default function AdminOrders() {
       "Created",
     ];
     const rows = filtered.map((o) => {
-      const cardRateCny = o.nairaRate ? Number(o.unitPrice) / Number(o.nairaRate) : 0;
-      const totalRelease = Number(o.nairaRate || 0) * cardRateCny * Number(o.amount || 0);
+      const { cardRate: cardRateCny, totalRelease } = orderAmounts(o);
       return [
         o.customer,
+        o.id,
         o.cardType,
         o.source || "in-app",
         o.transferStatus || "not_transferred",
@@ -232,7 +241,7 @@ export default function AdminOrders() {
         cardRateCny ? cardRateCny.toFixed(4) : "—",
         `Pts ${o.nairaRate}`,
         `$${o.amount}`,
-        `Pts ${totalRelease.toFixed(2)}`,
+        totalRelease === null ? "—" : `Pts ${totalRelease.toFixed(2)}`,
         o.status,
         formatDateTime(o.created),
       ];
@@ -262,7 +271,7 @@ export default function AdminOrders() {
   if (processingView) {
     return (
       <AdminLayout>
-        <div className="p-6">
+        <div className="p-4 sm:p-6 min-w-0">
           <div className="mb-6">
             <h1 className="font-heading text-xl font-bold">Orders</h1>
             <p className="text-sm text-muted-foreground">Order processing times and delay compensation</p>
@@ -276,8 +285,8 @@ export default function AdminOrders() {
 
   return (
     <AdminLayout>
-      <div className="p-6">
-        <div className="flex items-center justify-between mb-6">
+      <div className="p-4 sm:p-6 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
             <h1 className="font-heading text-xl font-bold">Orders</h1>
             <p className="text-sm text-muted-foreground">All orders across agents</p>
@@ -289,7 +298,7 @@ export default function AdminOrders() {
         {sectionTabs}
 
         <div className="flex items-center gap-3 mb-4 flex-wrap">
-          <div className="relative max-w-sm flex-1 min-w-[220px]">
+          <div className="relative max-w-sm flex-1 min-w-0 w-full">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Search by order ID, customer..."
@@ -340,7 +349,7 @@ export default function AdminOrders() {
             <span>to</span>
             <DateTimePicker value={dateTo} onChange={setDateTo} placeholder="To date & time" />
           </div>
-          <Button size="sm" className="gap-1.5 bg-accent text-accent-foreground hover:bg-accent/90" onClick={() => {}}>
+          <Button size="sm" className="gap-1.5" onClick={() => {}}>
             <Search className="w-3.5 h-3.5" /> Search
           </Button>
         </div>
@@ -353,6 +362,7 @@ export default function AdminOrders() {
                 <th className="text-left text-xs font-semibold text-muted-foreground px-4 py-3">Alias</th>
                 <th className="text-left text-xs font-semibold text-muted-foreground px-4 py-3">Order ID</th>
                 <th className="text-center text-xs font-semibold text-muted-foreground px-4 py-3">Source</th>
+                <th className="text-left text-xs font-semibold text-muted-foreground px-4 py-3">Card Code</th>
                 <th className="text-center text-xs font-semibold text-muted-foreground px-4 py-3">Transfer</th>
                 <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-3">Points price</th>
                 <th className="text-right text-xs font-semibold text-muted-foreground px-4 py-3">Card Rate (CNY)</th>
@@ -368,8 +378,9 @@ export default function AdminOrders() {
                 const isExpanded = expandedId === o.id;
                 const details = mockOrderDetails[o.id];
                 const sellOrder = o.source === "self-service" ? selfService.find((order) => order.id === o.id) : undefined;
+                const amounts = orderAmounts(o);
                 return (
-                  <>
+                  <Fragment key={o.id}>
                     <tr
                       key={o.id}
                       onClick={() => setExpandedId(isExpanded ? null : o.id)}
@@ -384,14 +395,14 @@ export default function AdminOrders() {
                       </td>
                       <td className="px-4 py-3 text-sm font-medium">{o.customer}</td>
                       <td className="px-4 py-3 text-sm text-muted-foreground">
-                        <div>{o.cardType}</div>
-                        <div className="text-[10px] text-muted-foreground">{o.id}</div>
+                        <span className="inline-flex items-center gap-2 max-w-[190px]"><span className="truncate font-medium text-foreground" title={o.id}>{o.id}</span><button type="button" aria-label={`Copy order ${o.id}`} onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(o.id); }}><Copy className="h-3 w-3 shrink-0" /></button></span>
                       </td>
                       <td className="px-4 py-3 text-center">
                         <span className={`status-badge ${sourceConfig[o.source || "in-app"]?.className || ""}`}>
                           {sourceConfig[o.source || "in-app"]?.label || o.source || "In-App"}
                         </span>
                       </td>
+                      <td className="px-4 py-3 text-sm font-medium"><span className="block max-w-[180px] truncate" title={o.cardType}>{o.cardType}</span></td>
                       <td className="px-4 py-3 text-center">
                         <span
                           className={`status-badge ${transferStatusConfig[o.transferStatus || "not_transferred"]?.className || ""}`}
@@ -407,7 +418,7 @@ export default function AdminOrders() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm text-right">
-                        {o.nairaRate ? (Number(o.unitPrice) / Number(o.nairaRate)).toFixed(4) : "—"}
+                        {amounts.cardRate === null ? "—" : amounts.cardRate.toFixed(4)}
                       </td>
                       <td className="px-4 py-3 text-sm text-right">
                         <span className="inline-flex items-center gap-0.5 justify-end">
@@ -417,18 +428,7 @@ export default function AdminOrders() {
                       </td>
                       <td className="px-4 py-3 text-sm text-right">${o.amount}</td>
                       <td className="px-4 py-3 text-sm text-right">
-                        {o.nairaRate ? (
-                          <span className="inline-flex items-center gap-0.5 justify-end font-semibold">
-                            <Coins className="w-3 h-3" />
-                            {(
-                              Number(o.nairaRate) *
-                              (Number(o.unitPrice) / Number(o.nairaRate)) *
-                              Number(o.amount)
-                            ).toLocaleString(undefined, { maximumFractionDigits: 2 })}
-                          </span>
-                        ) : (
-                          "—"
-                        )}
+                        {amounts.totalRelease === null ? "—" : <PointsAmount value={amounts.totalRelease.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} className="font-semibold" />}
                       </td>
                       <td className="px-4 py-3 text-center">
                         {sellOrder ? <SelfServiceStatusBadge order={sellOrder} now={now} /> : (
@@ -441,187 +441,50 @@ export default function AdminOrders() {
                     </tr>
                     {isExpanded && sellOrder && (
                       <tr key={`${o.id}-self-service`}>
-                        <td colSpan={12} className="px-6 py-5 bg-muted/20">
-                          <div className="max-w-4xl">
+                        <td colSpan={13} className="px-6 py-5 bg-muted/20">
+                          <div>
                             <h3 className="mb-4 text-sm font-bold">Order Details</h3>
                             <SelfServiceOrderDetails order={sellOrder} now={now} onSimulate={sellOrders.simulate} />
                           </div>
                         </td>
                       </tr>
                     )}
-                    {isExpanded && details && (
+                    {isExpanded && !sellOrder && (
                       <tr key={`${o.id}-detail`}>
-                        <td colSpan={12} className="px-6 py-5 bg-muted/20">
-                          <div className="animate-slide-up space-y-5">
-                            {/* Order Details Title */}
-                            <h3 className="text-sm font-bold">Order Details</h3>
-
-                            {/* Two-column grid */}
-                            <div className="grid grid-cols-2 gap-8">
-                              {/* Product Information */}
-                              <div className="space-y-3">
-                                <p className="text-sm font-semibold text-center">Product Information</p>
-                                <div className="space-y-2.5">
-                                  <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Creation time</span>
-                                    <span className="font-medium">{formatDateTime(details.creationTime)}</span>
-                                  </div>
-                                  <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Card type</span>
-                                    <span className="font-medium">{o.cardType}</span>
-                                  </div>
-                                  <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Card face value</span>
-                                    <span className="font-medium">{details.cardFaceValue}</span>
-                                  </div>
-                                  <div className="flex justify-between text-sm items-center">
-                                    <span className="text-muted-foreground">Card number</span>
-                                    <span className="inline-flex items-center gap-1.5 font-medium font-mono">
-                                      {shownCardNumbers.has(o.id) ? details.cardNumber : maskCard(details.cardNumber)}
-                                      <button
-                                        onClick={() => toggleCardNumber(o.id)}
-                                        className="text-muted-foreground hover:text-primary transition-colors"
-                                        aria-label={shownCardNumbers.has(o.id) ? "Hide card code" : "Show card code"}
-                                      >
-                                        {shownCardNumbers.has(o.id) ? (
-                                          <EyeOff className="w-3 h-3" />
-                                        ) : (
-                                          <Eye className="w-3 h-3" />
-                                        )}
-                                      </button>
-                                      <button
-                                        onClick={() => navigator.clipboard.writeText(details.cardNumber)}
-                                        className="text-muted-foreground hover:text-primary transition-colors"
-                                      >
-                                        <Copy className="w-3 h-3" />
-                                      </button>
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between text-sm items-start">
-                                    <span className="text-muted-foreground pt-1">Card image</span>
-                                    <div className="w-16 h-12 bg-muted rounded border flex items-center justify-center">
-                                      <CreditCard className="w-5 h-5 text-muted-foreground" />
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Order Information */}
-                              <div className="space-y-3">
-                                <p className="text-sm font-semibold text-center">Order Information</p>
-                                <div className="space-y-2.5">
-                                  <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Order receiving time</span>
-                                    <span className="font-medium">{formatDateTime(details.orderReceivingTime)}</span>
-                                  </div>
-                                  <div className="flex justify-between text-sm items-center">
-                                    <span className="text-muted-foreground">Order id</span>
-                                    <CopyableValue value={o.id} />
-                                  </div>
-                                  <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Order face value</span>
-                                    <span className="font-medium">{details.orderFaceValue}</span>
-                                  </div>
-                                  <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Order unit price</span>
-                                    <span className="font-medium">
-                                      {(o.nairaRate
-                                        ? Number(o.unitPrice) / Number(o.nairaRate)
-                                        : details.orderUnitPrice
-                                      ).toLocaleString(undefined, { maximumFractionDigits: 4 })}
-                                    </span>
-                                  </div>
-                                  <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Order amount</span>
-                                    <span className="font-medium">
-                                      {(
-                                        details.orderFaceValue *
-                                        (o.nairaRate
-                                          ? Number(o.unitPrice) / Number(o.nairaRate)
-                                          : details.orderUnitPrice)
-                                      ).toLocaleString(undefined, { maximumFractionDigits: 2 })}
-                                    </span>
-                                  </div>
-
-                                  {(() => {
-                                    const cardRateCny = o.nairaRate
-                                      ? Number(o.unitPrice) / Number(o.nairaRate)
-                                      : details.orderUnitPrice;
-                                    const totalRelease =
-                                      Number(details.nairaRate) * cardRateCny * Number(details.orderFaceValue);
-                                    return (
-                                      <>
-                                        <div className="flex justify-between text-sm">
-                                          <span className="text-muted-foreground">Card Rate (CNY)</span>
-                                          <span className="font-medium">
-                                            {cardRateCny.toLocaleString(undefined, { maximumFractionDigits: 4 })}
-                                          </span>
-                                        </div>
-                                        <div className="flex justify-between text-sm">
-                                          <span className="text-muted-foreground">Settlement coin</span>
-                                          <span className="font-medium">{details.settlementCoin}</span>
-                                        </div>
-                                        <div className="flex justify-between text-sm">
-                                          <span className="text-muted-foreground">Settle face value</span>
-                                          <span className="font-medium">{details.settleFaceValue}</span>
-                                        </div>
-                                        <div className="flex justify-between text-sm">
-                                          <span className="text-muted-foreground">Settle rate</span>
-                                          <span className="font-medium">{details.settleRate}</span>
-                                        </div>
-                                        <div className="flex justify-between text-sm">
-                                          <span className="text-muted-foreground">Settlement amount</span>
-                                          <span className="font-medium">
-                                            <PointsAmount value={details.settleRate * details.settleFaceValue} />
-                                          </span>
-                                        </div>
-                                        <div className="flex justify-between text-sm border-t pt-2 mt-1">
-                                          <span className="text-muted-foreground font-medium">Total Release</span>
-                                          <span className="font-bold inline-flex items-center gap-0.5">
-                                            <Coins className="w-3 h-3" />
-                                            {totalRelease.toLocaleString(undefined, { maximumFractionDigits: 2 })}
-                                          </span>
-                                        </div>
-                                        <p className="text-[9px] text-muted-foreground text-right">
-                                          Points Rate × Card Rate (CNY) × Card Amount
-                                        </p>
-                                      </>
-                                    );
-                                  })()}
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Divider */}
-                            <div className="border-t" />
-
-                            {/* Buyer Details */}
-                            <div className="space-y-3">
-                              <p className="text-sm font-bold">Buyer Details</p>
-                              <div className="grid grid-cols-2 gap-x-8 gap-y-2.5 max-w-2xl">
-                                <div className="flex justify-between text-sm">
-                                  <span className="text-muted-foreground">Buyer Nickname</span>
-                                  <span className="font-medium">{details.buyerNickname}</span>
-                                </div>
-                                <div className="flex justify-between text-sm">
-                                  <span className="text-muted-foreground">Card Status</span>
-                                  <span className="font-medium">{details.cardStatus}</span>
-                                </div>
-                                <div className="flex justify-between text-sm">
-                                  <span className="text-muted-foreground">Checked</span>
-                                  <span className="font-medium">{details.checked}</span>
-                                </div>
-                                <div className="flex justify-between text-sm">
-                                  <span className="text-muted-foreground">Create Time</span>
-                                  <span className="font-medium">{formatDateTime(details.createTime)}</span>
-                                </div>
-                              </div>
-                            </div>
+                        <td colSpan={13} className="px-5 py-5 bg-muted/20">
+                          <div className="grid grid-cols-[1fr_1.45fr_1fr] gap-4 items-stretch" aria-label={`Order details ${o.id}`}>
+                            <section aria-label="Product Information" className="rounded-xl border bg-card p-5">
+                              <h3 className="mb-5 text-sm font-semibold">Product Information</h3>
+                              <dl className="space-y-6 text-sm">
+                                <DetailRow label="Creation Time">{formatDateTime(details?.creationTime ?? o.created)}</DetailRow>
+                                <DetailRow label="Card Type">{o.cardType}</DetailRow>
+                                <DetailRow label="Card Face Value">{Number(o.amount).toFixed(2)}</DetailRow>
+                                <DetailRow label="Card Number">{details ? <span className="inline-flex items-center gap-2 font-mono">{shownCardNumbers.has(o.id) ? details.cardNumber : maskCard(details.cardNumber)}<button aria-label={shownCardNumbers.has(o.id) ? "Hide card code" : "Show card code"} onClick={() => toggleCardNumber(o.id)}>{shownCardNumbers.has(o.id) ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}</button><button aria-label="Copy card number" onClick={() => navigator.clipboard.writeText(details.cardNumber)}><Copy className="h-3.5 w-3.5" /></button></span> : "Not recorded"}</DetailRow>
+                              </dl>
+                            </section>
+                            <section aria-label="Order Information" className="rounded-xl border bg-card p-5">
+                              <h3 className="mb-5 text-sm font-semibold">Order Information</h3>
+                              <dl className="divide-y text-sm">
+                                <DetailRow label="Order receiving time" divided>{formatDateTime(details?.orderReceivingTime ?? o.created)}</DetailRow>
+                                <DetailRow label="Order id" divided><CopyableValue value={o.id} /></DetailRow>
+                                <DetailRow label="Order face value" divided>{Number(o.amount).toFixed(2)}</DetailRow>
+                                <DetailRow label="Order unit price" divided>{amounts.cardRate?.toFixed(4) ?? "—"}</DetailRow>
+                                <DetailRow label="Order amount" divided>{amounts.cardRate === null ? "—" : (o.amount * amounts.cardRate).toFixed(2)}</DetailRow>
+                                <DetailRow label="Points price" divided><PointsAmount value={o.unitPrice} /></DetailRow>
+                                <DetailRow label="Points rate" divided><PointsAmount value={o.nairaRate} /></DetailRow>
+                                <DetailRow label="Settlement coin" divided>{details?.settlementCoin ?? "Not recorded"}</DetailRow>
+                                <DetailRow label="Settle face value" divided>{details?.settleFaceValue ?? "Not recorded"}</DetailRow>
+                                <DetailRow label="Settle rate" divided>{details?.settleRate ?? "Not recorded"}</DetailRow>
+                                <DetailRow label="Settlement amount" divided>{details ? <PointsAmount value={details.settleRate * details.settleFaceValue} /> : "Not recorded"}</DetailRow>
+                                <DetailRow label="Total Release" divided><span className="text-success">{amounts.totalRelease === null ? "—" : <PointsAmount value={amounts.totalRelease.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} />}</span></DetailRow>
+                              </dl>
+                            </section>
+                            <OrderBuyerDetails buyer={buyers[o.id]} />
                           </div>
                         </td>
                       </tr>
                     )}
-                  </>
+                  </Fragment>
                 );
               })}
             </tbody>
@@ -629,23 +492,14 @@ export default function AdminOrders() {
               <tfoot>
                 <tr className="border-t bg-muted/50 font-semibold">
                   <td className="px-2" />
-                  <td className="px-4 py-3 text-xs" colSpan={8}>
+                  <td className="px-4 py-3 text-xs" colSpan={9}>
                     Total ({filtered.length} orders)
                   </td>
 
                   <td className="px-4 py-3 text-sm text-right">
                     <span className="inline-flex items-center gap-0.5 justify-end">
                       <Coins className="w-3 h-3" />
-                      {filtered
-                        .reduce(
-                          (a, o) =>
-                            a +
-                            (o.nairaRate
-                              ? Number(o.nairaRate) * (Number(o.unitPrice) / Number(o.nairaRate)) * Number(o.amount || 0)
-                              : 0),
-                          0,
-                        )
-                        .toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                      {filtered.reduce((sum, order) => sum + (orderAmounts(order).totalRelease ?? 0), 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}
                     </span>
                   </td>
                   <td colSpan={2} />

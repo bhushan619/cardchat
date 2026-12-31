@@ -12,6 +12,8 @@ import {
   type SellOrder,
 } from "@/lib/sellFlow";
 import { cn } from "@/lib/utils";
+import OrderBuyerDetails, { BuyerSummary } from "./OrderBuyerDetails";
+import { useOrderBuyers } from "@/lib/orderBuyers";
 
 type Simulate = (id: string, action: "success" | "failed" | "timeout", reason?: string) => void;
 
@@ -36,24 +38,25 @@ export function SelfServiceStatusBadge({ order, now }: { order: SellOrder; now: 
 
 /** Details of one self-service order with the prototype outcome controls, shared by Orders and the customer's chat. */
 export function SelfServiceOrderDetails({ order, now, onSimulate }: { order: SellOrder; now: number; onSimulate: Simulate }) {
+  const buyers = useOrderBuyers();
   const [reason, setReason] = useState<string>(SELL_FAILURE_REASONS[0]);
   const { status, timing, label, targetMinutes } = selfServiceStatusLabel(order, now);
   const processing = status === "processing";
   return (
     <section aria-label={`Self-service order ${order.id}`} className="space-y-5">
-      <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
-        <div className="space-y-2.5">
-          <p className="text-sm font-semibold">Order</p>
-          <Row label="Order number">{order.id}</Row>
+      <div className="grid gap-4 lg:grid-cols-[1fr_1.45fr_1fr]">
+        <section className="space-y-4 rounded-xl border bg-card p-5">
+          <p className="text-sm font-semibold">Product Information</p>
           <Row label="Customer">{SELF_SERVICE_ALIAS}</Row>
           <Row label="Sale method">Self-service</Row>
           <Row label="Card">{brandName(order)} · {formatName(order)} · {currencyName(order)}</Row>
           <Row label="Card value">{faceLabel(order)}</Row>
           <Row label="Card rate"><PointsAmount value={order.rate} iconClassName="h-3 w-3" /></Row>
           <Row label={status === "success" ? "Sale credit" : "Estimated credit"}><PointsAmount value={order.total} iconClassName="h-3 w-3" /></Row>
-        </div>
-        <div className="space-y-2.5">
-          <p className="text-sm font-semibold">Processing</p>
+        </section>
+        <section className="space-y-4 rounded-xl border bg-card p-5">
+          <p className="text-sm font-semibold">Order Information</p>
+          <Row label="Order number">{order.id}</Row>
           <Row label="Status"><span className={cn("status-badge", badgeTone[label])}>{label}</span></Row>
           <Row label="Created">{formatDateTime(order.submittedAt)}</Row>
           <Row label="Processing target">{targetMinutes} minutes</Row>
@@ -64,7 +67,8 @@ export function SelfServiceOrderDetails({ order, now, onSimulate }: { order: Sel
           {status === "success" && timing.compensation > 0 && <Row label="Delay compensation"><PointsAmount value={timing.compensation} plus iconClassName="h-3 w-3" /></Row>}
           {status === "failed" && <Row label="Failure reason">{order.outcome?.reason ?? "Not recorded"}</Row>}
           {order.help && <Row label="Customer message">Sent to {order.help.agent} · {formatDateTime(order.help.at)}</Row>}
-        </div>
+        </section>
+        <OrderBuyerDetails buyer={buyers[order.id]} />
       </div>
       <p className="text-xs text-muted-foreground">Card photos and codes are not kept in this prototype. No wallet is credited.</p>
       {processing && (
@@ -88,6 +92,7 @@ export function SelfServiceOrderDetails({ order, now, onSimulate }: { order: Sel
 /** Self-service orders of the customer whose chat is open, each with its details. */
 export default function SelfServiceOrdersPanel({ alias }: { alias: string }) {
   const { orders, simulate } = useSellOrders();
+  const buyers = useOrderBuyers();
   const now = useNow();
   const [open, setOpen] = useState(false);
   const [viewId, setViewId] = useState<string | null>(null);
@@ -103,7 +108,8 @@ export default function SelfServiceOrdersPanel({ alias }: { alias: string }) {
         <div className="max-h-72 space-y-2 overflow-y-auto px-4 pb-3">
           {!own.length && <p className="text-xs text-muted-foreground">This customer has not placed a self-service order in this session.</p>}
           {own.map((o) => (
-            <article key={o.id} aria-label={`Order ${o.id}`} className="flex items-center gap-3 rounded-lg border bg-card p-3 text-xs">
+            <article key={o.id} aria-label={`Order ${o.id}`} className="space-y-3 rounded-lg border bg-card p-3 text-xs">
+              <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1 space-y-0.5">
                 <p className="font-semibold">{brandName(o)} · {faceLabel(o)} · {formatName(o)}</p>
                 <p className="text-muted-foreground">{o.id} · {formatDateTime(o.submittedAt)}</p>
@@ -111,12 +117,14 @@ export default function SelfServiceOrdersPanel({ alias }: { alias: string }) {
               </div>
               <SelfServiceStatusBadge order={o} now={now} />
               <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => setViewId(o.id)}>View details</Button>
+              </div>
+              <BuyerSummary orderId={o.id} buyer={buyers[o.id]} />
             </article>
           ))}
         </div>
       )}
       <Dialog open={!!viewed} onOpenChange={(next) => !next && setViewId(null)}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-6xl max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Order details</DialogTitle>
             <DialogDescription>Self-service order placed by {alias} without an agent.</DialogDescription>
@@ -126,4 +134,27 @@ export default function SelfServiceOrdersPanel({ alias }: { alias: string }) {
       </Dialog>
     </section>
   );
+}
+
+/** Session-only counterpart of the customer's order-help message, with admin-only buyer data. */
+export function SelfServiceFollowUpMessages({ alias }: { alias: string }) {
+  const { orders, simulate } = useSellOrders();
+  const buyers = useOrderBuyers();
+  const now = useNow();
+  const [viewId, setViewId] = useState<string | null>(null);
+  const own = alias === SELF_SERVICE_ALIAS ? selfServiceOrders(orders).filter((o) => o.help) : [];
+  const viewed = own.find((o) => o.id === viewId);
+  if (!own.length) return null;
+  return <>
+    {own.map((order) => <article key={order.id} aria-label={`Customer order follow-up ${order.id}`} className="max-w-lg space-y-3 rounded-2xl rounded-bl-sm border border-primary/30 bg-primary/5 p-4">
+      <p className="text-xs font-semibold text-primary">{alias} · sent to {order.help.agent}</p>
+      <p className="text-sm font-semibold">My order is taking longer than expected</p>
+      <p className="text-sm">{brandName(order)} · {formatName(order)} · {faceLabel(order)}</p>
+      <p className="flex items-center gap-2 text-sm">Estimated credit · <PointsAmount value={order.total} iconClassName="h-3 w-3" /></p>
+      <BuyerSummary orderId={order.id} buyer={buyers[order.id]} />
+      <div className="flex items-center justify-between gap-3"><p className="text-[10px] text-muted-foreground">Sent from Order Details · {formatDateTime(order.help.at)}</p><Button size="sm" variant="outline" onClick={() => setViewId(order.id)}>Open order</Button></div>
+      <p className="text-[10px] text-muted-foreground">Session simulation · buyer details are visible only in admin.</p>
+    </article>)}
+    <Dialog open={!!viewed} onOpenChange={(open) => !open && setViewId(null)}><DialogContent className="max-w-6xl max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Order details</DialogTitle><DialogDescription>Customer follow-up for self-service order {viewId}.</DialogDescription></DialogHeader>{viewed && <SelfServiceOrderDetails order={viewed} now={now} onSimulate={simulate} />}</DialogContent></Dialog>
+  </>;
 }

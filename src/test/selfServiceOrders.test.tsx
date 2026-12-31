@@ -1,12 +1,14 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import SelfServiceOrdersPanel from "@/components/admin/SelfServiceOrders";
+import SelfServiceOrdersPanel, { SelfServiceFollowUpMessages } from "@/components/admin/SelfServiceOrders";
 import { sellOrderView } from "@/lib/customerOrders";
 import { orderTiming } from "@/lib/orderTiming";
 import {
   adminSellOrderRow, buildQuote, createSellOrder, loadSellOrders, PROCESSING_MS, recordSellOrderHelp, resolveSellOrder, saveSellOrders,
   selfServiceOrders, sellOrderStatus, SELF_SERVICE_ALIAS, timeOutSellOrder,
 } from "@/lib/sellFlow";
+
+import { saveOrderBuyer, updateOrderBuyerResult } from "@/lib/orderBuyers";
 
 const now = Date.now();
 const order = createSellOrder(buildQuote(1, 100, 0, 0), false, [], now);
@@ -71,3 +73,17 @@ describe("self-service orders in the customer's chat", () => {
     expect(container).toBeEmptyDOMElement();
   });
 });
+
+ it("shows the customer follow-up with the order's accepted buyer, never the support agent as buyer", () => {
+    saveSellOrders(recordSellOrderHelp([timeOutSellOrder([order], order.id, now, 10)[0]], order.id, "Agent Shera", now));
+    saveOrderBuyer(order.id, { name: "GRTEAM", id: "s1", status: "pending", selectedAt: new Date(now).toISOString() });
+    updateOrderBuyerResult(order.id, "successful", new Date(now).toISOString());
+    render(<SelfServiceFollowUpMessages alias={SELF_SERVICE_ALIAS} />);
+    const card = within(screen.getByRole("article", { name: `Customer order follow-up ${order.id}` }));
+    expect(card.getByText("My order is taking longer than expected")).toBeInTheDocument();
+    expect(card.getByText(`Order number · ${order.id}`)).toBeInTheDocument();
+    expect(card.getByText("GRTEAM")).toBeInTheDocument();
+    expect(card.getByText(/Accepted ·/)).toBeInTheDocument();
+    fireEvent.click(card.getByRole("button", { name: "Open order" }));
+    expect(within(screen.getByRole("dialog")).getByText("GRTEAM")).toBeInTheDocument();
+ });

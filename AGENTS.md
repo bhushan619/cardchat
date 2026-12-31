@@ -37,3 +37,5 @@
 - Keep order processing targets, delay-compensation levels, rule versions and their session store in src/lib/orderTiming, and first-reply rounds in src/lib/responseTimes, shared by the V2 order screens, Settings, Orders Processing Times and Messages Response Times so every screen agrees; compensation is simulated and must never credit a wallet.
 
 - Keep card-only favorites and their session store in src/lib/cardFavorites across V2, Customers and App Messages; conversation panels snapshot on open, and export permissions are prototype-only until server authorization exists.
+
+- Share order-linked buyer selections and acceptance results through orderBuyers across Orders and admin chat; never infer a buyer from the support agent or fabricate a buyer for unassigned orders.

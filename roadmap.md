@@ -186,3 +186,8 @@
 ## Assigned sales in agent chat
 - [x] Add customer identity and agent-scoped plan matching to the shared prototype store.
 - [x] Add an assigned-sales chat panel and conversation filter, then test and verify the customer-to-admin flow.
+
+## Orders reference and buyer follow-up
+- [x] Match the Orders row and three-panel expanded details to the reference, retaining transfer and simulation controls.
+- [x] Show order-linked buyer acceptance details in agent chat and preserve them for the session.
+- [x] Test shared totals/date filtering and buyer records; verify both admin views.

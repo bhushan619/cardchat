@@ -1,3 +1,4 @@
+import { saveOrderBuyer, updateOrderBuyerResult } from "@/lib/orderBuyers";
 import { formatDateTime } from "@/lib/dateTime";
 import { exceedsAdvertisedRate, getOrderCardRate } from "@/lib/cardRateWarning";
 import { useState, useEffect } from "react";
@@ -351,6 +352,7 @@ export default function CardlightPanel({
 
   const handleConfirmSell = () => {
     if (saleOrderId) {
+      if (confirmSeller) saveOrderBuyer(saleOrderId, { id: confirmSeller.id, name: confirmSeller.seller, information: confirmSeller.information, rate: confirmSeller.rate, status: "pending", selectedAt: new Date().toISOString() });
       updateOrderList(
         orderList.map((o) =>
           o.id === saleOrderId ? { ...o, status: "Selling", cardlightResult: "pending" as CardlightResult } : o,
@@ -366,6 +368,7 @@ export default function CardlightPanel({
       const webhookDelay = 3000 + Math.random() * 3000;
       const capturedOrderId = saleOrderId;
       setTimeout(() => {
+        updateOrderBuyerResult(capturedOrderId, plannedResult);
         setOrderList((prev) => {
           const updated = prev.map((o) =>
             o.id === capturedOrderId
